@@ -6,6 +6,10 @@ import { PLATFORM_LABEL, SOURCE_LABEL, fullDate, timeAgo } from "@/lib/format";
 import { VerdictTag, scoreColor } from "@/components/proof/marks";
 import { Counts, Score } from "@/components/dashboard/score";
 import { CopyCommand } from "@/components/copy-command";
+import { DeclarationPanel } from "@/components/dashboard/declaration-panel";
+import { getLatestDeclaration, getScanDataUse, getStoreConnections } from "@/lib/store/data";
+import { rowToDeclaration } from "@/lib/store/declarations";
+import { compareDeclaration } from "@shipcheck/core";
 
 export const metadata: Metadata = { title: "Scan history" };
 
@@ -13,6 +17,12 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
   const { org: slug, appId } = await params;
   const org = await getOrg(slug);
   const { app, scans } = await getApp(org.id, appId);
+  const [declaration, connections] = await Promise.all([
+    getLatestDeclaration(app.id, app.platform === "android" ? "google_play" : "app_store"),
+    getStoreConnections(org.id),
+  ]);
+  const latestUse = scans[0] && declaration ? await getScanDataUse(scans[0].id) : null;
+  const latestMismatches = latestUse && declaration ? compareDeclaration(latestUse, rowToDeclaration(declaration)) : null;
   const latest = scans[0];
   const history = scans.slice(0, 30).reverse();
 
@@ -64,6 +74,14 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
           </div>
         </figure>
       )}
+
+      <DeclarationPanel org={org} app={app} declaration={declaration} asc={connections.find((c) => c.type === "asc")}
+        latest={
+          latestMismatches
+            ? { scanId: scans[0]!.id, missing: latestMismatches.length, blockers: latestMismatches.filter((m) => m.severity === "blocker").length }
+            : null
+        }
+      />
 
       <h2 className="mt-10 text-[18px] font-bold">Scan history</h2>
       {scans.length === 0 ? (

@@ -69,7 +69,7 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
       const raw = readText(p) ?? "";
       const data = (parsePlist(Buffer.from(raw)) ?? {}) as PrivacyManifest;
       const inBuild = !pbx ? undefined : syncedGroups || pbx.includes(basename(p));
-      return { path: rel(root, p), owner: "app" as const, data, inBuild };
+      return { path: rel(root, p), owner: "app" as string, data, inBuild };
     });
 
   // ---- entitlements
@@ -81,6 +81,14 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
 
   // ---- SDKs
   const linkedSdks = detectIosSdks(root, iosDir);
+  // SDKs' own privacy manifests (CocoaPods sources checked in or installed): what each SDK says it collects.
+  for (const sdk of linkedSdks) {
+    if (sdk.via !== "pod" || !sdk.filesAvailable || !sdk.hasPrivacyManifest) continue;
+    for (const p of walk(join(iosDir, "Pods", sdk.name), { exts: [".xcprivacy"], skipDirs: new Set() })) {
+      const data = (parsePlist(Buffer.from(readText(p) ?? "")) ?? {}) as PrivacyManifest;
+      privacyManifests.push({ path: rel(root, p), owner: sdk.name, data, inBuild: true });
+    }
+  }
 
   // ---- code usage
   const sources = walk(iosDir, { exts: SOURCE_EXTS });

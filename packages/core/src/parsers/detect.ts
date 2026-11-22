@@ -1,4 +1,5 @@
 import { readdirSync, statSync } from "node:fs";
+import { attachDeclarationFiles } from "../declarations/load.js";
 import { join, resolve } from "node:path";
 import type { AppFacts, Framework, Platform } from "../types.js";
 import { exists, readText } from "../util/fs.js";
@@ -38,6 +39,8 @@ export function parseInput(input: string, opts: DetectOptions = {}): AppFacts[] 
   if (wantAndroid && androidDir) {
     for (const mod of findAppModules(androidDir)) results.push(parseAndroidProject(path, androidDir, framework, mod));
   }
+
+  for (const f of results) attachDeclarationFiles(f, path);
 
   if (!results.length) {
     if (framework === "expo") {

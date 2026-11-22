@@ -1,9 +1,16 @@
 import type { AppFacts, Finding, Policy, Rule, ScanReport } from "./types.js";
 import { BUILTIN_RULES } from "./rules/index.js";
+import { buildDataUse } from "./declarations/data-use.js";
 import defaultPolicy from "./config/policy.json";
 
 export const VERSION = "0.1.0";
 export const DEFAULT_POLICY = defaultPolicy as Policy;
+
+/** notAudited notes for a build that handles data but had no store declaration to compare with. The dashboard compares instead. */
+export const NO_DECLARATION = {
+  app_store: "App Store privacy label wasn't compared (IOS-PRIV-005): add .shipcheck/app-privacy.json, or add the label in the dashboard.",
+  google_play: "Google Play Data safety form wasn't compared (AND-DS-001): add .shipcheck/data-safety.csv (Play Console export), or upload it in the dashboard.",
+} as const;
 
 const SEV_ORDER = { blocker: 0, warning: 1, info: 2 } as const;
 
@@ -19,6 +26,11 @@ export function runRules(facts: AppFacts, opts: RunOptions = {}): ScanReport {
   const rules = (opts.rules ?? BUILTIN_RULES).filter((r) => ruleApplies(r, facts) && !opts.disabled?.includes(r.id));
   const ctx = { policy: opts.policy ?? DEFAULT_POLICY, now: opts.now ?? new Date() };
   const findings: ScanReport["findings"] = [];
+  const dataUse = buildDataUse(facts);
+  if (dataUse?.sources.length) {
+    const declared = dataUse.store === "app_store" ? facts.storeDeclarations?.appStore : facts.storeDeclarations?.googlePlay;
+    if (!declared) facts.notAudited.push(NO_DECLARATION[dataUse.store]);
+  }
   for (const rule of rules) {
     let results: Omit<Finding, "ruleId">[] = [];
     try {
@@ -46,6 +58,7 @@ export function runRules(facts: AppFacts, opts: RunOptions = {}): ScanReport {
       root: facts.root,
     },
     findings,
+    dataUse,
     summary: summarize(findings),
   };
 }

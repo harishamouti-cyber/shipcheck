@@ -1,0 +1,4 @@
+{
+  "collectsData": true,
+  "dataTypes": ["Email Address", "Crash Data", "Other Diagnostic Data"]
+}

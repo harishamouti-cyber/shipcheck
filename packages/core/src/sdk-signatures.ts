@@ -13,6 +13,14 @@ export type SdkSignature = {
   npm?: string[];
   pub?: string[];
   collects: string[];
+  /** Play Data safety response IDs (PSL_…) the vendor documents as collected by default. Falls back to mapping `collects`. */
+  playCollects?: string[];
+  /**
+   * Set when `collects` / `playCollects` were checked against the vendor's own disclosure page
+   * (date checked). Only verified lists can raise a blocker in IOS-PRIV-005 / AND-DS-001.
+   */
+  verified?: { apple?: string; play?: string };
+  playDocs?: string;
   /** Protected iOS resources this SDK requests by itself (ids from ios-resources.ts). */
   impliesResources?: string[];
   privacyDocs?: string;
@@ -24,23 +32,34 @@ export const SDK_SIGNATURES: SdkSignature[] = [
     ios: { pods: ["FirebaseAnalytics", "Firebase/Analytics"], frameworks: ["FirebaseAnalytics"] },
     android: { gradle: ["com.google.firebase:firebase-analytics"] },
     npm: ["@react-native-firebase/analytics"], pub: ["firebase_analytics"],
-    collects: ["DeviceID", "ProductInteraction", "OtherUsageData", "CoarseLocation"],
-    privacyDocs: "https://firebase.google.com/docs/ios/app-store-data-collection",
+    // Google Analytics for Firebase ships no privacy manifest; defaults per https://support.google.com/analytics/answer/10285841
+    collects: ["DeviceID", "CoarseLocation", "PurchaseHistory", "ProductInteraction"],
+    playCollects: ["PSL_DEVICE_ID", "PSL_APPROX_LOCATION", "PSL_PURCHASE_HISTORY", "PSL_USER_INTERACTION"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
+    privacyDocs: "https://support.google.com/analytics/answer/10285841",
+    playDocs: "https://support.google.com/analytics/answer/11582702",
   },
   {
     id: "firebase-crashlytics", name: "Firebase Crashlytics", category: "crash", tracking: false,
     ios: { pods: ["FirebaseCrashlytics", "Firebase/Crashlytics"], frameworks: ["FirebaseCrashlytics"] },
     android: { gradle: ["com.google.firebase:firebase-crashlytics"] },
     npm: ["@react-native-firebase/crashlytics"], pub: ["firebase_crashlytics"],
-    collects: ["CrashData", "DeviceID"],
+    collects: ["CrashData", "OtherDiagnosticData"],
+    playCollects: ["PSL_CRASH_LOGS", "PSL_PERFORMANCE_DIAGNOSTICS", "PSL_DEVICE_ID"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
     privacyDocs: "https://firebase.google.com/docs/ios/app-store-data-collection",
+    playDocs: "https://firebase.google.com/docs/android/play-data-disclosure",
   },
   {
     id: "firebase-messaging", name: "Firebase Cloud Messaging", category: "messaging", tracking: false,
     ios: { pods: ["FirebaseMessaging", "Firebase/Messaging"], frameworks: ["FirebaseMessaging"] },
     android: { gradle: ["com.google.firebase:firebase-messaging"] },
     npm: ["@react-native-firebase/messaging"], pub: ["firebase_messaging"],
-    collects: ["DeviceID"],
+    collects: ["DeviceID", "OtherDiagnosticData", "OtherDataTypes"],
+    playCollects: ["PSL_DEVICE_ID"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
+    privacyDocs: "https://firebase.google.com/docs/ios/app-store-data-collection",
+    playDocs: "https://firebase.google.com/docs/android/play-data-disclosure",
   },
   {
     id: "google-mobile-ads", name: "Google Mobile Ads (AdMob)", category: "ads", tracking: true,
@@ -48,7 +67,10 @@ export const SDK_SIGNATURES: SdkSignature[] = [
     android: { gradle: ["com.google.android.gms:play-services-ads"] },
     npm: ["react-native-google-mobile-ads"], pub: ["google_mobile_ads"],
     collects: ["DeviceID", "AdvertisingData", "ProductInteraction", "CoarseLocation", "CrashData", "PerformanceData"],
+    playCollects: ["PSL_APPROX_LOCATION", "PSL_USER_INTERACTION", "PSL_PERFORMANCE_DIAGNOSTICS", "PSL_DEVICE_ID"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
     privacyDocs: "https://developers.google.com/admob/ios/privacy/data-disclosure",
+    playDocs: "https://developers.google.com/admob/android/privacy/play-data-disclosure",
   },
   {
     id: "facebook-sdk", name: "Meta (Facebook) SDK", category: "attribution", tracking: true,

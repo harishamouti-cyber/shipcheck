@@ -9,6 +9,10 @@ import { ControlStrip, RegMark, SEVERITY, SeverityMark, VerdictStamp } from "@/c
 import { Score } from "@/components/dashboard/score";
 import { cn } from "@/lib/utils";
 import { ExplainFinding } from "@/components/dashboard/explain";
+import { DeclarationCheck } from "@/components/dashboard/declaration-check";
+import { getLatestDeclaration, getScanDataUse } from "@/lib/store/data";
+import { NO_DECLARATION, compareDeclaration, summarize } from "@shipcheck/core";
+import { rowToDeclaration } from "@/lib/store/declarations";
 
 export const metadata: Metadata = { title: "Scan" };
 
@@ -28,7 +32,21 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
     getScanOutcome(scanId),
     listRejections(org.id),
   ]);
-  const delta = previousScore === null ? null : scan.score - previousScore;
+  const [dataUse, declaration] = await Promise.all([
+    getScanDataUse(scan.id),
+    getLatestDeclaration(app.id, app.platform === "android" ? "google_play" : "app_store"),
+  ]);
+  // The "not compared" note is replaced by the live comparison below.
+  const hidden = new Set<string>(Object.values(NO_DECLARATION));
+  const notAudited = scan.not_audited.filter((n) => !hidden.has(n));
+  // Declaration mismatches are worked out live (the declaration can change after the scan).
+  const declMismatches = dataUse && declaration ? compareDeclaration(dataUse, rowToDeclaration(declaration)) : [];
+  const declBlockers = declMismatches.filter((m) => m.severity === "blocker").length;
+  // Score and stamp include them, scored exactly like any other finding.
+  const shown = declMismatches.length
+    ? summarize([...findings, ...declMismatches].map((f) => ({ ruleId: "", severity: f.severity, confidence: f.confidence, message: "", evidence: [] })))
+    : { score: scan.score, verdict: scan.verdict };
+  const delta = previousScore === null || declMismatches.length ? null : scan.score - previousScore;
   const groups = ORDER.map((sev) => ({ sev, items: findings.filter((f) => f.severity === sev) })).filter((g) => g.items.length);
 
   const meta: [string, React.ReactNode][] = [
@@ -73,11 +91,14 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
             </dl>
           </div>
           <div className="flex items-center gap-8 lg:flex-col lg:items-end lg:gap-4">
-            <VerdictStamp verdict={scan.verdict} detail={`${scan.blocker_count} BLOCKERS · ${scan.warning_count} WARNINGS`} />
+            <VerdictStamp
+              verdict={shown.verdict}
+              detail={`${scan.blocker_count + declBlockers} BLOCKERS · ${scan.warning_count + declMismatches.length - declBlockers} WARNINGS`}
+            />
             <div className="text-right">
               <p className="font-mono text-[10.5px] font-semibold tracking-[0.1em] text-ink-3">SHIP SCORE</p>
               <p className="flex items-baseline justify-end gap-2">
-                <Score value={scan.score} className="text-[56px] leading-none" />
+                <Score value={shown.score} className="text-[56px] leading-none" />
                 <span className="text-[15px] text-ink-3">/100</span>
               </p>
               {delta !== null && delta !== 0 && (
@@ -92,19 +113,21 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
         </div>
       </section>
 
-      {scan.not_audited.length > 0 && (
+      {notAudited.length > 0 && (
         <section className="mt-5 flex gap-3 rounded-[6px] border border-amber bg-amber-tint p-4 text-[14.5px]">
           <CircleAlert className="mt-0.5 size-4 shrink-0 text-amber-text" />
           <div>
             <p className="font-bold text-amber-text">Not checked in this scan</p>
             <ul className="mt-1 list-disc space-y-0.5 pl-4 text-ink-2">
-              {scan.not_audited.map((n) => (
+              {notAudited.map((n) => (
                 <li key={n}>{n}</li>
               ))}
             </ul>
           </div>
         </section>
       )}
+
+      <DeclarationCheck slug={slug} app={app} dataUse={dataUse} declaration={declaration} />
 
       {/* jump bar */}
       {groups.length > 0 && (
@@ -120,8 +143,17 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
 
       {groups.length === 0 ? (
         <section className="mt-8 rounded-[6px] border border-green bg-green-tint p-8 text-center">
-          <p className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-green-text">No findings. Passed for press.</p>
-          <p className="mt-2 text-[15px] text-ink-2">Every rule that applies to this build passed. Review the list above for anything ShipCheck couldn&apos;t check.</p>
+          {declMismatches.length ? (
+            <>
+              <p className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-green-text">The build itself is clean.</p>
+              <p className="mt-2 text-[15px] text-ink-2">Every code rule passed. Fix the store declaration above before you submit.</p>
+            </>
+          ) : (
+            <>
+              <p className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-green-text">No findings. Passed for press.</p>
+              <p className="mt-2 text-[15px] text-ink-2">Every rule that applies to this build passed. Review the list above for anything ShipCheck couldn&apos;t check.</p>
+            </>
+          )}
         </section>
       ) : (
         groups.map((g) => (

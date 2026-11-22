@@ -1,0 +1,9 @@
+PODS:
+  - Alamofire (5.9.1)
+  - FirebaseCrashlytics (11.5.0)
+
+DEPENDENCIES:
+  - Alamofire
+  - FirebaseCrashlytics
+
+COCOAPODS: 1.15.2
