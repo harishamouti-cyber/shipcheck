@@ -5,6 +5,10 @@ import { Button } from "@/components/ui/button";
 import { CopyCommand } from "@/components/copy-command";
 import { ControlStrip, RegMark, SeverityMark, Wordmark } from "@/components/proof/marks";
 import { ProofSheet } from "@/components/landing/proof-sheet";
+import { publicAccuracyLine } from "@/lib/learning/public";
+
+// The accuracy line is refreshed at most once an hour.
+export const revalidate = 3600;
 
 const RULES = BUILTIN_RULES.map((r) => ({
   id: r.id,
@@ -56,7 +60,8 @@ const ACTION_YAML = `- uses: shipcheck/action@v1
     api-token: \${{ secrets.SHIPCHECK_TOKEN }}
     api-url: https://your-dashboard`;
 
-export default function Landing() {
+export default async function Landing() {
+  const accuracy = await publicAccuracyLine();
   return (
     <div className="overflow-x-clip">
       {/* ------------------------------------------------ first viewport: the press field */}
@@ -173,6 +178,13 @@ export default function Landing() {
               </tbody>
             </table>
           </div>
+          {accuracy && (
+            <p className="mt-6 inline-flex items-center gap-2 rounded-[4px] border border-ink bg-paper px-3 py-2 text-[15px]">
+              <RegMark className="size-4" />
+              <span className="font-bold">{accuracy}</span>
+              <span className="text-ink-2">reported by ShipCheck users.</span>
+            </p>
+          )}
           <p className="mt-4 flex items-center gap-5 font-mono text-[12px] text-ink-2">
             <span className="flex items-center gap-1.5"><SeverityMark severity="blocker" className="size-3.5" /> blocker</span>
             <span className="flex items-center gap-1.5"><SeverityMark severity="warning" className="size-3.5" /> warning</span>
