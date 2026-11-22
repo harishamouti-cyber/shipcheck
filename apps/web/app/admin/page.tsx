@@ -5,7 +5,7 @@ import { listQueue, queueCounts, type QueueStatus } from "@/lib/learning/data";
 import { PLATFORM_LABEL, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Review queue" };
+export const metadata: Metadata = { title: { absolute: "Review queue · ShipCheck admin" } };
 
 const TABS: { status: QueueStatus; label: string }[] = [
   { status: "draft", label: "To review" },
@@ -106,13 +106,14 @@ export default async function AdminQueuePage({ searchParams }: { searchParams: P
                     {r.store_codes.map((c) => (
                       <span key={c} className="rounded-[4px] bg-ink px-1.5 py-0.5 text-white">{c}</span>
                     ))}
+                    <span className="text-ink-3 sm:hidden">{timeAgo(r.created_at)}</span>
                   </span>
                   <span className="mt-1.5 line-clamp-2 block text-[14.5px] text-ink">{r.summary}</span>
                   <span className="mt-1.5 block font-mono text-[12px] text-ink-3">
                     {r.linked_rule_ids.length ? `Linked: ${r.linked_rule_ids.join(", ")}` : <span className="text-red-text">No rule covers this yet</span>}
                   </span>
                 </span>
-                <span className="shrink-0 text-[13px] text-ink-3">{timeAgo(r.created_at)}</span>
+                <span className="hidden shrink-0 text-[13px] text-ink-3 sm:block">{timeAgo(r.created_at)}</span>
                 <ArrowRight className="mt-0.5 size-4 shrink-0 text-ink-3" />
               </Link>
             </li>
