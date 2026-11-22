@@ -222,6 +222,19 @@ function demoRejection(prompt: string): ParsedRejection {
   };
 }
 
+/** Demo summary of a public story: only the codes are extracted, nothing is copied. */
+function demoStory(prompt: string): ParsedRejection {
+  const story = prompt.match(/<story>\n([\s\S]*?)\n<\/story>/)?.[1] ?? "";
+  const parsed = demoRejection(`<email>\n${story}\n</email>`);
+  return {
+    ...parsed,
+    summary: `Demo mode: a public story ${parsed.guidelines.length ? `citing guideline ${parsed.guidelines.join(", ")}` : "with no guideline number"}${parsed.storeCodes.length ? ` and ${parsed.storeCodes.join(", ")}` : ""}. Add an AI key for a real paraphrased summary, or write one before approving.`,
+    rootCause: "Not analysed in demo mode. Read the linked story and describe what the reviewer objected to.",
+    trigger: "Not analysed in demo mode.",
+    fix: "Not analysed in demo mode.",
+  };
+}
+
 function demoReply(prompt: string): ReplyDraft {
   const guidelines = prompt.match(/guidelines: (.*)/)?.[1]?.replace("(none)", "").trim();
   const notes = prompt.match(/<developer_notes>\n([\s\S]*?)\n<\/developer_notes>/)?.[1]?.trim();
@@ -251,6 +264,8 @@ export class DemoProvider implements AiProvider {
       value = { ...t, code: { language: t.code.language, file: t.code.snippet ? file : "", snippet: t.code.snippet } };
     } else if (req.kind === "parse") {
       value = demoRejection(req.prompt);
+    } else if (req.kind === "import") {
+      value = demoStory(req.prompt);
     } else {
       value = demoReply(req.prompt);
     }

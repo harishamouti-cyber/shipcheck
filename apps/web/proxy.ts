@@ -20,7 +20,7 @@ export async function proxy(request: NextRequest) {
   });
   const { data } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
-  const isPrivate = path.startsWith("/dashboard") || path.startsWith("/scans");
+  const isPrivate = path.startsWith("/dashboard") || path.startsWith("/scans") || path.startsWith("/admin");
   if (!data.user && isPrivate) {
     const to = request.nextUrl.clone();
     to.pathname = "/login";
@@ -32,5 +32,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // API routes authenticate themselves (and large uploads must not be buffered by the proxy).
-  matcher: ["/dashboard/:path*", "/scans/:path*", "/login", "/signup", "/auth/:path*"],
+  matcher: ["/dashboard/:path*", "/scans/:path*", "/admin/:path*", "/login", "/signup", "/auth/:path*"],
 };

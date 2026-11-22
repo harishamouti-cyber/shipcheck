@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, ChevronRight, CircleAlert } from "lucide-react";
-import { getOrg, getScan, safeHttpsUrl, type FindingRow, type Severity } from "@/lib/data";
+import { getOrg, getScan, listRejections, safeHttpsUrl, type FindingRow, type Severity } from "@/lib/data";
+import { getScanOutcome } from "@/lib/learning/data";
+import { OutcomeForm } from "@/components/dashboard/outcome-form";
 import { PLATFORM_LABEL, SOURCE_LABEL, fullDate } from "@/lib/format";
 import { ControlStrip, RegMark, SEVERITY, SeverityMark, VerdictStamp } from "@/components/proof/marks";
 import { Score } from "@/components/dashboard/score";
@@ -21,7 +23,11 @@ const BLURB = {
 export default async function ScanPage({ params }: { params: Promise<{ org: string; scanId: string }> }) {
   const { org: slug, scanId } = await params;
   const org = await getOrg(slug);
-  const { scan, app, findings, previousScore } = await getScan(org.id, scanId);
+  const [{ scan, app, findings, previousScore }, outcome, rejections] = await Promise.all([
+    getScan(org.id, scanId),
+    getScanOutcome(scanId),
+    listRejections(org.id),
+  ]);
   const delta = previousScore === null ? null : scan.score - previousScore;
   const groups = ORDER.map((sev) => ({ sev, items: findings.filter((f) => f.severity === sev) })).filter((g) => g.items.length);
 
@@ -136,7 +142,23 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
         ))
       )}
 
-      <p className="mt-14 flex items-center gap-2 border-t border-rule pt-5 text-[13.5px] text-ink-2">
+      <section className="mt-14 rounded-[6px] border border-rule bg-sheet p-5 sm:p-6" aria-labelledby="outcome-h">
+        <h2 id="outcome-h" className="text-[18px] font-bold">What did the store decide?</h2>
+        <p className="mt-1 mb-4 max-w-[70ch] text-[14.5px] text-ink-2">
+          Tell us once you hear back from App Review or Google Play. It feeds the public &ldquo;caught X of the last Y real rejections&rdquo; number and shows the rules team what to add.
+        </p>
+        <OutcomeForm
+          scanId={scan.id}
+          slug={slug}
+          existing={outcome}
+          hasFindings={findings.length > 0}
+          rejections={rejections
+            .filter((r) => r.app_id === null || r.app_id === app.id)
+            .map((r) => ({ id: r.id, label: `${new Date(r.created_at).toLocaleDateString("en", { month: "short", day: "numeric" })} · ${[...r.guidelines, ...r.store_codes].join(", ") || "no code"} · ${r.summary.slice(0, 60)}` }))}
+        />
+      </section>
+
+      <p className="mt-10 flex items-center gap-2 border-t border-rule pt-5 text-[13.5px] text-ink-2">
         <RegMark className="size-4" /> ShipCheck reduces rejection risk. It can&apos;t guarantee approval.
       </p>
     </main>

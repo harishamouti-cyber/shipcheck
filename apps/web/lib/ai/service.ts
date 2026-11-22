@@ -48,7 +48,7 @@ async function call(rpc: AiRpc, fn: Parameters<AiRpc>[0], args: Record<string, u
 async function cachedOrRun<T>(
   deps: { provider: AiProvider | null; rpc: AiRpc },
   orgId: string,
-  kind: AiKind,
+  kind: Exclude<AiKind, "import">,
   key: (p: AiProvider) => string,
   run: (p: AiProvider) => Promise<{ value: T; response: { provider: string; model: string; inputTokens: number; outputTokens: number } }>,
 ): Promise<AiResult<T>> {

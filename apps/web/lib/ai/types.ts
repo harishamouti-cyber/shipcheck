@@ -1,5 +1,6 @@
 /** One structured-JSON request to whichever AI provider is configured. AI never decides pass/fail. */
-export type AiKind = "explain" | "parse" | "reply";
+/** "import" is the admin-only public-story importer; it has no org, cache or monthly quota. */
+export type AiKind = "explain" | "parse" | "reply" | "import";
 
 export type AiRequest = {
   kind: AiKind;
