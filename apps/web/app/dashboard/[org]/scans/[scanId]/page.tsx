@@ -6,6 +6,7 @@ import { PLATFORM_LABEL, SOURCE_LABEL, fullDate } from "@/lib/format";
 import { ControlStrip, RegMark, SEVERITY, SeverityMark, VerdictStamp } from "@/components/proof/marks";
 import { Score } from "@/components/dashboard/score";
 import { cn } from "@/lib/utils";
+import { ExplainFinding } from "@/components/dashboard/explain";
 
 export const metadata: Metadata = { title: "Scan" };
 
@@ -206,6 +207,7 @@ function FindingNote({ f, anchor }: { f: FindingRow; anchor: string }) {
               </a>
             )}
           </p>
+          <ExplainFinding findingId={f.id} />
         </div>
       </div>
     </li>

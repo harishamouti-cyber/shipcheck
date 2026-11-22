@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getOrg, getSettings, requireUser } from "@/lib/data";
+import { getAiQuota, getOrg, getSettings, requireUser } from "@/lib/data";
 import { revokeApiToken } from "@/lib/actions";
 import { appUrl } from "@/lib/env";
 import { fullDate, timeAgo } from "@/lib/format";
@@ -12,7 +12,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ org: 
   const { org: slug } = await params;
   const org = await getOrg(slug);
   const { user } = await requireUser();
-  const { tokens, members } = await getSettings(org.id);
+  const [{ tokens, members }, quota] = await Promise.all([getSettings(org.id), getAiQuota(org.id)]);
   const canManage = org.role === "owner" || org.role === "admin";
 
   return (
@@ -68,6 +68,27 @@ export default async function SettingsPage({ params }: { params: Promise<{ org: 
           <p className="mt-6 rounded-[6px] border border-rule bg-sheet p-5 text-[14.5px] text-ink-2">Ask an owner or admin of {org.name} for a token.</p>
         )}
       </section>
+
+      {quota && (
+        <section aria-labelledby="ai-h">
+          <h2 id="ai-h" className="font-display text-[30px] font-extrabold leading-none tracking-[-0.03em]">AI usage</h2>
+          <div className="mt-6 rounded-[6px] border border-rule bg-sheet p-5">
+            <p className="flex items-baseline justify-between gap-4 text-[14.5px]">
+              <span>
+                <b className="font-display text-[28px] font-extrabold tabular">{quota.used}</b>
+                <span className="text-ink-2"> {quota.limit !== null ? `of ${quota.limit}` : ""} AI requests this month</span>
+              </span>
+              <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-ink-2 uppercase">{quota.plan} plan</span>
+            </p>
+            {quota.limit !== null && (
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-paper-2" role="meter" aria-valuemin={0} aria-valuemax={quota.limit} aria-valuenow={quota.used} aria-label="AI requests used this month">
+                <div className="h-full rounded-full bg-violet" style={{ width: `${Math.min(100, (quota.used / Math.max(quota.limit, 1)) * 100)}%` }} />
+              </div>
+            )}
+            <p className="mt-3 text-[13px] text-ink-3">Explanations, rejection breakdowns and reply drafts each count once. Saved answers are free.</p>
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="team-h">
         <h2 id="team-h" className="font-display text-[30px] font-extrabold leading-none tracking-[-0.03em]">Team</h2>

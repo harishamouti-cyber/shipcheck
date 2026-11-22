@@ -150,3 +150,40 @@ export function safeHttpsUrl(u: string | null | undefined): string | null {
     return null;
   }
 }
+
+export type RejectionRow = {
+  id: string;
+  app_id: string | null;
+  platform: "ios" | "macos" | "android" | "unknown";
+  guidelines: string[];
+  store_codes: string[];
+  summary: string;
+  root_cause: string | null;
+  triggered_by: string | null;
+  fix: string | null;
+  linked_rule_ids: string[];
+  status: string;
+  reply_draft: string | null;
+  created_at: string;
+};
+const REJECTION_COLS = "id, app_id, platform, guidelines, store_codes, summary, root_cause, triggered_by, fix, linked_rule_ids, status, reply_draft, created_at";
+
+export async function listRejections(orgId: string): Promise<RejectionRow[]> {
+  const { supabase } = await requireUser();
+  const { data } = await supabase.from("rejections").select(REJECTION_COLS).eq("org_id", orgId).order("created_at", { ascending: false }).limit(100);
+  return (data ?? []) as RejectionRow[];
+}
+
+export async function getRejection(orgId: string, id: string): Promise<RejectionRow> {
+  const { supabase } = await requireUser();
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const { data } = await supabase.from("rejections").select(REJECTION_COLS).eq("org_id", orgId).eq("id", id).maybeSingle();
+  if (!data) notFound();
+  return data as RejectionRow;
+}
+
+export async function getAiQuota(orgId: string) {
+  const { supabase } = await requireUser();
+  const { data } = await supabase.rpc("ai_quota", { p_org: orgId });
+  return data as { plan: string; limit: number | null; used: number; remaining: number | null } | null;
+}

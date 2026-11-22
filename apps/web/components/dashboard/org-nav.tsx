@@ -9,6 +9,7 @@ export function OrgNav({ slug }: { slug: string }) {
   const items = [
     { href: base, label: "Apps", active: path === base || path.startsWith(`${base}/apps`) || path.startsWith(`${base}/scans`) },
     { href: `${base}/upload`, label: "Upload a build", active: path.startsWith(`${base}/upload`) },
+    { href: `${base}/rejections`, label: "Rejections", active: path.startsWith(`${base}/rejections`) },
     { href: `${base}/settings`, label: "Tokens & team", active: path.startsWith(`${base}/settings`) },
   ];
   return (
