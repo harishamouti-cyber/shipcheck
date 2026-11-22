@@ -35,7 +35,7 @@ export const AND_PERM_001: Rule = {
     const out: F[] = [];
     for (const p of a.permissions) {
       const why = SENSITIVE[p];
-      if (why) out.push({ severity: "warning", confidence: "certain", message: `${p.replace("android.permission.", "")}: ${why}`, evidence: [{ file: a.manifestPath, detail: p }] });
+      if (why) out.push({ severity: "warning", confidence: "certain", message: `${p.replace("android.permission.", "")}: ${why}`, evidence: [a.manifest.permissionEvidence?.[p] ?? { file: a.manifestPath, detail: p }] });
     }
     return out;
   },

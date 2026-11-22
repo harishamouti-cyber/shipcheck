@@ -10,7 +10,7 @@ npx shipcheck build/MyApp.ipa    # or a built .ipa / .apk
 
 - **Code rules decide, not AI.** Every pass/fail comes from a plain, readable rule. No guessing.
 - **Shows its evidence.** Each finding lists the file and line, how sure we are (`certain` / `likely`), and the official Apple or Google link.
-- **Stays on your machine.** The CLI scans locally and uploads nothing.
+- **Stays on your machine.** The CLI scans locally and uploads nothing unless you pass `--upload` (results only, never code).
 - **Exit code 1 on blockers**, so CI fails before the store does.
 
 ## GitHub Action
@@ -59,6 +59,7 @@ Run `npx shipcheck --rules` for the full list. Deadlines and API levels live in
 -p, --platform  ios | android
     --fail-on   blocker | warning | never
     --disable   IOS-EXP-001,AND-PERM-001
+    --upload    send results (never code) to your dashboard; needs SHIPCHECK_TOKEN and SHIPCHECK_API_URL
 ```
 
 ## Develop
@@ -70,7 +71,10 @@ pnpm test
 node packages/cli/dist/index.js fixtures/ios-fail
 ```
 
-Structure: `packages/core` (parsers + rules, no network), `packages/cli`, `packages/action` (GitHub Action; commit `dist/` after building), `fixtures/` (pass/fail sample apps),
+Dashboard (`apps/web`, Next.js + Supabase): copy `apps/web/.env.example` to `apps/web/.env.local`, apply `supabase/migrations/`, then
+`pnpm --filter @shipcheck/web dev` and open http://localhost:3010. Database tests (RLS, upload API) run in-process with PGlite; no Docker needed.
+
+Structure: `apps/web` (dashboard + upload API), `packages/core` (parsers + rules, no network), `packages/cli`, `packages/action` (GitHub Action; commit `dist/` after building), `fixtures/` (pass/fail sample apps),
 `rules-db/` (rule seed for the database), `docs/STRATEGY.md` (competitors and product decisions).
 
 > ShipCheck reduces rejection risk. It can't guarantee approval.

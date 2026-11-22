@@ -2,6 +2,7 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { parseInput, runRules, toMarkdown, toSarif, type Platform, type ScanReport } from "@shipcheck/core";
 import { annotations, fitComment, rebaseEvidence, upsertComment } from "./github.js";
+import { uploadReports } from "./upload.js";
 
 const env = (k: string, d = "") => process.env[k] ?? d;
 
@@ -32,7 +33,7 @@ async function main(): Promise<void> {
   // ---- reports
   const key = `${inputPath}${platform ? `:${platform}` : ""}`;
   const marker = `<!-- shipcheck-report:${key} -->`;
-  const markdown = toMarkdown(reports).replace("<!-- shipcheck-report -->", marker);
+  let markdown = toMarkdown(reports).replace("<!-- shipcheck-report -->", marker);
   const sarifFile = join(env("RUNNER_TEMP", workspace), `shipcheck-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
   writeFileSync(sarifFile, JSON.stringify(toSarif(reports), null, 2));
 
@@ -58,6 +59,13 @@ async function main(): Promise<void> {
     process.stdout.write(`ShipCheck ${r.facts.platform}${r.facts.module ? ` (${r.facts.module})` : ""}: ${r.summary.verdict} ${r.summary.score}/100 — ${r.summary.blocker} blocker, ${r.summary.warning} warning, ${r.summary.info} info\n`);
   }
 
+  // ---- opt-in dashboard upload (results only, never source code)
+  if (env("SC_UPLOAD") === "true") {
+    const links = await upload(reports);
+    const label = (i: number) => (links.length > 1 ? `scan ${i + 1}` : "view this scan");
+    if (links.length) markdown += `\n\n**ShipCheck dashboard:** ${links.map((u, i) => `[${label(i)}](${u})`).join(" · ")}`;
+  }
+
   // ---- PR comment
   if (env("SC_COMMENT", "true") !== "true") return;
   const prNumber = pullRequestNumber();
@@ -79,6 +87,46 @@ async function main(): Promise<void> {
   } catch (e) {
     // Fork PRs get a read-only token; don't fail the check over the comment.
     process.stdout.write(`::warning title=ShipCheck::Could not post the PR comment (${(e as Error).message.slice(0, 200)}). Add "permissions: pull-requests: write" to the workflow. Results are still in the job summary.\n`);
+  }
+}
+
+async function upload(reports: ScanReport[]): Promise<string[]> {
+  const apiToken = env("SC_API_TOKEN");
+  const apiUrl = env("SC_API_URL");
+  if (!apiToken || !apiUrl) {
+    process.stdout.write("::warning title=ShipCheck::upload is on but api-token or api-url is empty; skipping the dashboard upload.\n");
+    return [];
+  }
+  process.stdout.write(`::add-mask::${apiToken}\n`);
+  if (!/^https:\/\//.test(apiUrl) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(apiUrl)) {
+    process.stdout.write("::warning title=ShipCheck::api-url must start with https://; skipping the dashboard upload.\n");
+    return [];
+  }
+  try {
+    const result = await uploadReports(reports, apiUrl, apiToken, {
+      source: "action",
+      commitSha: headSha() ?? (env("GITHUB_SHA") || undefined),
+      branch: env("GITHUB_HEAD_REF") || env("GITHUB_REF_NAME") || undefined,
+      repo: env("GITHUB_REPOSITORY") || undefined,
+      prNumber: pullRequestNumber(),
+    });
+    const links = result.scans.map((s) => s.url).filter((u): u is string => Boolean(u));
+    process.stdout.write(`Uploaded ${result.scans.length} scan(s) to the ShipCheck dashboard.\n`);
+    return links;
+  } catch (e) {
+    // A dashboard outage must not block merges; the scan result still decides the check.
+    process.stdout.write(`::warning title=ShipCheck::Dashboard upload failed (${(e as Error).message.slice(0, 200)}).\n`);
+    return [];
+  }
+}
+
+function headSha(): string | undefined {
+  const path = env("GITHUB_EVENT_PATH");
+  if (!path) return undefined;
+  try {
+    return (JSON.parse(readFileSync(path, "utf8")) as { pull_request?: { head?: { sha?: string } } }).pull_request?.head?.sha;
+  } catch {
+    return undefined;
   }
 }
 

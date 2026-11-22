@@ -11,5 +11,6 @@ export { APPLE_LISTED_SDKS } from "./knowledge/apple-sdk-list.js";
 export { toText } from "./report/text.js";
 export { toMarkdown } from "./report/markdown.js";
 export { toSarif } from "./report/sarif.js";
+export { toUploadPayload, type UploadMeta, type UploadPayload, type UploadResult } from "./report/upload.js";
 export { ZipArchive } from "./util/zip.js";
 export { parseAxml } from "./util/axml.js";

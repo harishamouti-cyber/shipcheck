@@ -106,6 +106,23 @@ export function formFactorOf(m: AndroidManifestFacts): "phone" | "wear" | "tv" |
   return "phone";
 }
 
+/** Add line numbers for services and permissions found in a source manifest. */
+export function locateManifestLines(facts: AndroidManifestFacts, text: string, file: string): void {
+  const lineOfName = (name: string): number | undefined => {
+    const idx = text.indexOf(`android:name="${name}"`);
+    return idx < 0 ? undefined : text.slice(0, idx).split("\n").length;
+  };
+  facts.permissionEvidence ??= {};
+  for (const p of facts.permissions) {
+    if (facts.permissionEvidence[p]) continue;
+    const line = lineOfName(p);
+    if (line) facts.permissionEvidence[p] = { file, line, detail: p };
+  }
+  for (const s of facts.services) {
+    if (s.manifestFile === file && s.line === undefined) s.line = lineOfName(s.name);
+  }
+}
+
 function str(v: unknown): string | undefined {
   return v === undefined || v === null ? undefined : String(v);
 }

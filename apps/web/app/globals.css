@@ -1,0 +1,114 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Press Proof: process-cyan press field, coated proof white, registration ink,
+   proofreader red for the finding in focus, stamp violet for verdicts. */
+@theme {
+  --color-cyan: #00a3e0;
+  --color-cyan-deep: #0089bd;
+  --color-cyan-ink: #04324a; /* secondary text on cyan */
+  --color-paper: #f5f7f9;
+  --color-paper-2: #e9eef2;
+  --color-sheet: #ffffff;
+  --color-ink: #15171a;
+  --color-ink-2: #46525e;
+  --color-ink-3: #6b7783;
+  --color-rule: #cfd7df;
+  --color-rule-strong: #15171a;
+  --color-red: #e5322d;
+  --color-red-text: #c41e19;
+  --color-red-tint: #fdecea;
+  --color-violet: #5b3fd9;
+  --color-amber: #e8a400;
+  --color-amber-text: #8a5d00;
+  --color-amber-tint: #fdf4dc;
+  --color-green: #1f9d55;
+  --color-green-text: #15703c;
+  --color-green-tint: #e4f5eb;
+  --color-magenta: #e6007e;
+  --color-yellow: #ffd400;
+
+  --font-display: var(--font-cabinet), "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --line: 1.75rem; /* the proof's line pitch */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv01";
+  }
+  ::selection {
+    background: var(--color-cyan);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-violet);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  table,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  input,
+  textarea {
+    caret-color: var(--color-violet);
+  }
+  * {
+    scrollbar-color: var(--color-rule) transparent;
+    scrollbar-width: thin;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Printer's crop marks at the corners of a sheet. */
+.crop-marks {
+  position: relative;
+}
+.crop-marks::before,
+.crop-marks::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  border-color: var(--color-ink);
+  border-style: solid;
+}
+.crop-marks::before {
+  left: -24px;
+  top: -24px;
+  border-width: 0 1px 1px 0;
+}
+.crop-marks::after {
+  right: -24px;
+  top: -24px;
+  border-width: 0 0 1px 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

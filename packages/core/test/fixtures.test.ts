@@ -69,6 +69,33 @@ describe("iOS project fixtures", () => {
   });
 });
 
+describe("evidence line numbers (for inline PR annotations)", () => {
+  it("points purpose-string findings at the Info.plist line", () => {
+    const [r] = scan("ios-fail");
+    const todo = byRule(r!, "IOS-PERM-002").find((f) => f.message.includes("NSMicrophoneUsageDescription"))!;
+    expect(todo.evidence[0]).toMatchObject({ file: "Demo/Info.plist", line: 7 });
+  });
+
+  it("points SDK findings at the lockfile line", () => {
+    const [r] = scan("ios-fail");
+    expect(byRule(r!, "IOS-PRIV-003")[0]!.evidence[0]).toMatchObject({ file: "Podfile.lock", line: 2 });
+  });
+
+  it("points Android permission and service findings at the manifest line", () => {
+    const [r] = scan("android-fail");
+    expect(byRule(r!, "AND-PERM-001")[0]!.evidence[0]).toMatchObject({ file: "app/src/main/AndroidManifest.xml", line: 4 });
+    const fgs = byRule(r!, "AND-FGS-001").find((f) => f.message.includes("PlayerService"))!;
+    expect(fgs.evidence[0]).toMatchObject({ file: "app/src/main/AndroidManifest.xml", line: 7 });
+  });
+
+  it("flags a vague purpose string in a Flutter app and resolves its bundle id", () => {
+    const [ios] = scan("flutter-app");
+    expect(ios!.facts.bundleId).toBe("com.example.plantid");
+    const vague = byRule(ios!, "IOS-PERM-002").find((f) => f.message.includes("NSContactsUsageDescription"))!;
+    expect(vague.evidence[0]).toMatchObject({ file: "ios/Runner/Info.plist", line: 5 });
+  });
+});
+
 describe("multi-target Xcode project", () => {
   it("resolves the bundle id from an xcconfig variable", () => {
     const [r] = scan("ios-multitarget");

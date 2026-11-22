@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 import { writeFileSync } from "node:fs";
+import { uploadReports, gitMeta } from "./upload.js";
 import {
   BUILTIN_RULES,
   VERSION,
@@ -29,14 +30,20 @@ Options
       --fail-on   blocker | warning | never   Exit 1 when findings at this level exist (default: blocker)
       --disable   Comma-separated rule IDs to skip
       --rules     List all built-in rules and exit
+
+Dashboard upload (opt-in; sends scan results only, never source code)
+      --upload    Upload results to your ShipCheck dashboard
+      --token     Organization API token (or set SHIPCHECK_TOKEN; preferred)
+      --api-url   Dashboard URL (or set SHIPCHECK_API_URL)
+      --app-name  Display name for an app the dashboard hasn't seen yet
   -v, --version   Print version
   -h, --help      Show this help
 
 Exit codes: 0 = ok, 1 = findings at --fail-on level, 2 = scan error.
-Nothing leaves your machine: the scan runs locally and uploads no code.
+Nothing leaves your machine unless you pass --upload: the scan runs locally and never uploads code.
 `;
 
-function main(): number {
+async function main(): Promise<number> {
   let args;
   try {
     args = parseArgs({
@@ -49,6 +56,10 @@ function main(): number {
         "fail-on": { type: "string", default: "blocker" },
         disable: { type: "string" },
         rules: { type: "boolean" },
+        upload: { type: "boolean" },
+        token: { type: "string" },
+        "api-url": { type: "string" },
+        "app-name": { type: "string" },
         version: { type: "boolean", short: "v" },
         help: { type: "boolean", short: "h" },
       },
@@ -72,6 +83,15 @@ function main(): number {
   if (platform && platform !== "ios" && platform !== "android") return fail(`Unknown --platform ${platform}`);
 
   const target = args.positionals[0] ?? ".";
+  const token = o.token ? String(o.token) : process.env.SHIPCHECK_TOKEN;
+  const apiUrl = o["api-url"] ? String(o["api-url"]) : process.env.SHIPCHECK_API_URL;
+  if (o.upload) {
+    if (!token) return fail("--upload needs an API token: set SHIPCHECK_TOKEN (create one in the dashboard under Settings → API tokens)");
+    if (!apiUrl) return fail("--upload needs the dashboard URL: set SHIPCHECK_API_URL or pass --api-url");
+    // Tokens only travel over HTTPS, except to a dashboard running on this machine.
+    if (!/^https:\/\//.test(apiUrl) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(apiUrl))
+      return fail(`--api-url must start with https:// (got ${apiUrl})`);
+  }
   let reports: ScanReport[];
   try {
     const disabled = o.disable ? String(o.disable).split(",").map((s) => s.trim()) : undefined;
@@ -90,6 +110,18 @@ function main(): number {
   else print(body);
   if (o.sarif) writeFileSync(String(o.sarif), JSON.stringify(toSarif(reports), null, 2) + "\n");
 
+  if (o.upload && token && apiUrl) {
+    try {
+      const meta = { source: "cli" as const, ...gitMeta(target), appName: o["app-name"] ? String(o["app-name"]) : undefined };
+      const result = await uploadReports(reports, { apiUrl, token, meta });
+      for (const s of result.scans) process.stderr.write(`shipcheck: uploaded → ${s.url ?? s.scanId}\n`);
+    } catch (e) {
+      // The scan result still decides the exit code; a failed upload is reported, not hidden.
+      process.stderr.write(`shipcheck: ${(e as Error).message}\n`);
+      if (failOn !== "never") return 2;
+    }
+  }
+
   const blockers = reports.reduce((n, r) => n + r.summary.blocker, 0);
   const warnings = reports.reduce((n, r) => n + r.summary.warning, 0);
   if (failOn === "blocker" && blockers) return 1;
@@ -105,4 +137,10 @@ function fail(msg: string): number {
   return 2;
 }
 
-process.exitCode = main();
+main().then(
+  (code) => (process.exitCode = code),
+  (e) => {
+    process.stderr.write(`shipcheck: ${(e as Error).message}\n`);
+    process.exitCode = 2;
+  },
+);
