@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
@@ -28,9 +29,12 @@ export function createAnonClient() {
   return createPlainClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-/** The signed-in user, verified with Supabase Auth (not just decoded from the cookie). */
-export async function getUser() {
+/**
+ * The signed-in user, verified with Supabase Auth (not just decoded from the cookie).
+ * Cached per request so layouts and pages share one round trip.
+ */
+export const getUser = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   return { supabase, user: data.user };
-}
+});

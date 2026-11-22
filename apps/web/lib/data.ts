@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getUser } from "./supabase/server";
 
@@ -57,7 +58,7 @@ export async function requireUser() {
   return { supabase, user };
 }
 
-export async function listOrgs(): Promise<Org[]> {
+export const listOrgs = cache(async (): Promise<Org[]> => {
   const { supabase, user } = await requireUser();
   const { data } = await supabase
     .from("members")
@@ -68,7 +69,7 @@ export async function listOrgs(): Promise<Org[]> {
     const o = m.organizations as unknown as Omit<Org, "role">;
     return { ...o, role: m.role as Role };
   });
-}
+});
 
 export async function getOrg(slug: string): Promise<Org> {
   const orgs = await listOrgs();
@@ -121,9 +122,10 @@ export async function getScan(orgId: string, scanId: string) {
 export async function scanPath(scanId: string): Promise<string | null> {
   const { supabase } = await requireUser();
   if (!/^[0-9a-f-]{36}$/.test(scanId)) return null;
-  const { data } = await supabase.from("scans").select("id, organizations!inner(slug)").eq("id", scanId).maybeSingle();
-  if (!data) return null;
-  return `/dashboard/${(data.organizations as unknown as { slug: string }).slug}/scans/${data.id}`;
+  const { data: scan } = await supabase.from("scans").select("id, org_id").eq("id", scanId).maybeSingle();
+  if (!scan) return null;
+  const { data: org } = await supabase.from("organizations").select("slug").eq("id", scan.org_id).maybeSingle();
+  return org ? `/dashboard/${org.slug}/scans/${scan.id}` : null;
 }
 
 export type TokenRow = { id: string; name: string; token_prefix: string; created_at: string; last_used_at: string | null; revoked_at: string | null };

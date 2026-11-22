@@ -29,7 +29,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ org: 
               <CreateTokenForm orgId={org.id} apiUrl={appUrl()} />
             </div>
             {tokens.length > 0 && (
-              <div className="mt-4 overflow-x-auto rounded-[6px] border border-rule bg-sheet">
+              <div className="relative mt-4 overflow-x-auto rounded-[6px] border border-rule bg-sheet">
                 <table className="w-full min-w-[640px] text-left text-[14.5px]">
                   <thead>
                     <tr className="border-b border-rule font-mono text-[11px] tracking-[0.08em] text-ink-3 uppercase">

@@ -75,7 +75,7 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
           <CopyCommand command="npx shipcheck . --upload" tone="sheet" className="mt-5 max-w-md" />
         </div>
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-[6px] border border-rule bg-sheet">
+        <div className="relative mt-4 overflow-x-auto rounded-[6px] border border-rule bg-sheet">
           <table className="w-full min-w-[860px] text-left text-[14.5px]">
             <thead>
               <tr className="border-b border-rule font-mono text-[11px] tracking-[0.08em] text-ink-3 uppercase">

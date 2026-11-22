@@ -149,7 +149,7 @@ export default function Landing() {
               Readable code you can audit on GitHub. Deadlines and API levels live in config, so a policy change ships the same day.
             </p>
           </div>
-          <div className="mt-12 overflow-x-auto rounded-[4px] border border-ink">
+          <div className="relative mt-12 overflow-x-auto rounded-[4px] border border-ink">
             <table className="w-full min-w-[720px] border-collapse text-left text-[15px]">
               <thead>
                 <tr className="border-b border-ink bg-paper font-mono text-[11px] tracking-[0.1em] text-ink-2 uppercase">
@@ -196,7 +196,7 @@ export default function Landing() {
             <div className="bg-ink p-7">
               <h3 className="text-[19px] font-bold">GitHub Action</h3>
               <p className="mt-2 text-[15px] leading-[1.55] text-white/70">One self-updating comment per app, inline annotations, and code-scanning alerts.</p>
-              <pre className="mt-6 overflow-x-auto rounded-[8px] border border-white/15 p-4 font-mono text-[12.5px] leading-[1.7] text-white/85">{ACTION_YAML}</pre>
+              <pre className="relative mt-6 overflow-x-auto rounded-[8px] border border-white/15 p-4 font-mono text-[12.5px] leading-[1.7] text-white/85">{ACTION_YAML}</pre>
             </div>
             <div className="bg-ink p-7">
               <h3 className="text-[19px] font-bold">Team dashboard</h3>

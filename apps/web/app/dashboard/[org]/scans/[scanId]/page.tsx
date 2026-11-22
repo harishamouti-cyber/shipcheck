@@ -155,7 +155,7 @@ function FindingNote({ f, anchor }: { f: FindingRow; anchor: string }) {
           <SeverityMark severity={f.severity} className="size-5" />
           <span className="mt-1.5 w-0.5 flex-1 rounded-full" style={{ background: s.color, opacity: f.severity === "blocker" ? 1 : 0.6 }} />
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <a href={`#${anchor}`} className={cn("font-mono text-[12.5px] font-semibold tracking-[0.03em] hover:underline", s.text)}>
               {f.rule_id}
