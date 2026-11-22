@@ -12631,6 +12631,11 @@ function parsePlist(buf) {
 function isRecord(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
+function plistKeyLine(text, key) {
+  const idx = text.indexOf(`<key>${key}</key>`);
+  if (idx < 0) return void 0;
+  return text.slice(0, idx).split("\n").length;
+}
 var IOS_PROTECTED_RESOURCES = [
   {
     id: "camera",
@@ -13219,7 +13224,7 @@ function parseBuildConfigs(pbx) {
   }
   if (!out.length) {
     const settings = {};
-    const re = /^\s*([A-Z][A-Z0-9_]+)\s*=\s*("(?:[^"\\]|\\.)*"|[^;(\n]+);/gm;
+    const re = /(?:^|[\s{;])([A-Z][A-Z0-9_]+)\s*=\s*("(?:[^"\\]|\\.)*"|[^;(\n{}]+);/gm;
     let m;
     while (m = re.exec(pbx)) {
       let v = m[2].trim();
@@ -13299,15 +13304,24 @@ function parseIosProject(root, iosDir, framework) {
   const appPlists = plists.filter((p) => !NON_APP_TARGET.test(rel(iosDir, p)));
   const chosen = pickMainPlist(appPlists.length ? appPlists : plists);
   let infoPlist = {};
+  const infoPlistKeyEvidence = {};
   if (chosen) {
     const raw = readText(chosen);
     infoPlist = raw && parsePlist(Buffer.from(raw)) || {};
+    for (const key of Object.keys(infoPlist)) {
+      const line = raw ? plistKeyLine(raw, key) : void 0;
+      infoPlistKeyEvidence[key] = { file: rel(root, chosen), line };
+    }
   }
   const target = pbx ? mainTargetSettings(pbx, iosDir, chosen ? rel(iosDir, chosen) : void 0) : void 0;
   if (target) {
     for (const [k, v] of Object.entries(target.settings)) {
       const key = k.match(/^INFOPLIST_KEY_(\w+)$/)?.[1];
-      if (key && !(key in infoPlist)) infoPlist[key] = target.resolve(v) ?? v;
+      if (key && !(key in infoPlist)) {
+        infoPlist[key] = target.resolve(v) ?? v;
+        const idx = pbx.indexOf(k);
+        infoPlistKeyEvidence[key] = { file: rel(root, pbxPath), line: idx >= 0 ? lineOf(pbx, idx) : void 0 };
+      }
     }
   }
   const pick = (plistVal, setting) => {
@@ -13362,6 +13376,7 @@ function parseIosProject(root, iosDir, framework) {
     ios: {
       infoPlist,
       infoPlistPath: chosen ? rel(root, chosen) : void 0,
+      infoPlistKeyEvidence,
       privacyManifests,
       linkedSdks,
       entitlements,
@@ -13430,7 +13445,7 @@ function detectIosSdks(root, iosDir) {
         name,
         via: "pod",
         version,
-        evidence: { file: rel(root, podLock), detail: `${name} (${version})` },
+        evidence: { file: rel(root, podLock), line: lineOf(lockText, lockText.indexOf(`- ${name} (`)), detail: `${name} (${version})` },
         filesAvailable,
         hasPrivacyManifest: filesAvailable ? walk(podDir, { exts: [".xcprivacy"], skipDirs: /* @__PURE__ */ new Set() }).length > 0 : void 0
       });
@@ -13451,7 +13466,7 @@ function detectIosSdks(root, iosDir) {
           name: identity,
           via: "spm",
           version,
-          evidence: { file: rel(root, resolved), detail: `${identity}${version ? ` (${version})` : ""}` },
+          evidence: { file: rel(root, resolved), line: lineOf(text, Math.max(0, text.indexOf(`"${identity}"`))), detail: `${identity}${version ? ` (${version})` : ""}` },
           filesAvailable: false
         });
       }
@@ -13477,7 +13492,7 @@ function detectIosSdks(root, iosDir) {
     const re = /^ {2}([a-z0-9_]+):\n(?:\s{4}.*\n)*?\s{4}version: "([^"]+)"/gm;
     let m;
     while (m = re.exec(pubText)) {
-      add({ id: findSignatureByPub(m[1])?.id ?? m[1], name: m[1], via: "pub", version: m[2], evidence: { file: rel(root, pubLock), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
+      add({ id: findSignatureByPub(m[1])?.id ?? m[1], name: m[1], via: "pub", version: m[2], evidence: { file: rel(root, pubLock), line: lineOf(pubText, m.index), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
     }
     add({ id: "Flutter", name: "Flutter", via: "pub", evidence: { file: rel(root, pubLock), detail: "Flutter engine" }, filesAvailable: false });
   }
@@ -13622,6 +13637,21 @@ function formFactorOf(m) {
   if (m.features.some((f) => f.required && /^android\.software\.xr\./.test(f.name))) return "xr";
   return "phone";
 }
+function locateManifestLines(facts, text, file) {
+  const lineOfName = (name) => {
+    const idx = text.indexOf(`android:name="${name}"`);
+    return idx < 0 ? void 0 : text.slice(0, idx).split("\n").length;
+  };
+  facts.permissionEvidence ??= {};
+  for (const p of facts.permissions) {
+    if (facts.permissionEvidence[p]) continue;
+    const line = lineOfName(p);
+    if (line) facts.permissionEvidence[p] = { file, line, detail: p };
+  }
+  for (const s of facts.services) {
+    if (s.manifestFile === file && s.line === void 0) s.line = lineOfName(s.name);
+  }
+}
 function str2(v) {
   return v === void 0 || v === null ? void 0 : String(v);
 }
@@ -13651,6 +13681,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   const manifest = manifestText ? manifestFromTree(parseManifestXml(manifestText)) : { permissions: [], features: [], services: [], metaData: {}, launcherCategories: [] };
   if (!manifestText) notAudited.push("No src/main/AndroidManifest.xml found in the app module.");
   for (const s of manifest.services) s.manifestFile = rel(root, manifestPath);
+  if (manifestText) locateManifestLines(manifest, manifestText, rel(root, manifestPath));
   const localModules = collectLocalModules(gradle, androidDir);
   const moduleSegments = [];
   for (const mod of localModules) {
@@ -13658,8 +13689,12 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
     const libText = readText(libManifestPath);
     if (libText) {
       const lib = manifestFromTree(parseManifestXml(libText));
+      const libRel = rel(root, libManifestPath);
+      for (const s of lib.services) s.manifestFile = libRel;
+      locateManifestLines(lib, libText, libRel);
+      manifest.permissionEvidence = { ...lib.permissionEvidence, ...manifest.permissionEvidence };
       for (const p of lib.permissions) if (!manifest.permissions.includes(p)) manifest.permissions.push(p);
-      for (const s of lib.services) manifest.services.push({ ...s, manifestFile: rel(root, libManifestPath) });
+      for (const s of lib.services) manifest.services.push(s);
       manifest.features.push(...lib.features);
       manifest.metaData = { ...lib.metaData, ...manifest.metaData };
     }
@@ -14422,7 +14457,8 @@ var IOS_PERM_002 = {
     const out = [];
     for (const [key, value] of Object.entries(ios.infoPlist)) {
       if (!/UsageDescription$/.test(key) && key !== "NFCReaderUsageDescription") continue;
-      const evidence = [{ file: ios.infoPlistPath, detail: `${key} = "${String(value).slice(0, 120)}"` }];
+      const at = ios.infoPlistKeyEvidence?.[key] ?? { file: ios.infoPlistPath };
+      const evidence = [{ ...at, detail: `${key} = "${String(value).slice(0, 120)}"` }];
       if (typeof value !== "string" || !value.trim()) {
         out.push({ severity: "warning", confidence: "certain", message: `${key} is empty.`, evidence });
         continue;
@@ -14744,7 +14780,7 @@ var IOS_META_001 = {
     const out = [];
     for (const f of facts.listing) {
       const text = f.text.trim();
-      const evidence = [{ file: f.file, detail: `${f.locale}/${f.field}` }];
+      const evidence = [{ file: f.file, line: 1, detail: `${f.locale}/${f.field}` }];
       if (TEXT_FIELDS.has(f.field)) {
         const other = text.match(OTHER_PLATFORMS);
         if (other) out.push({ severity: "warning", confidence: "certain", message: `${f.locale} ${f.field} mentions "${other[0]}". Apple rejects listings that reference other mobile platforms (2.3.10).`, evidence });
@@ -14860,7 +14896,7 @@ var AND_FGS_001 = {
     for (const s of a.manifest.services) {
       const simple = s.name.split(".").pop() ?? s.name;
       const types = s.foregroundServiceTypes ?? [];
-      const where = { file: s.manifestFile ?? a.manifestPath };
+      const where = { file: s.manifestFile ?? a.manifestPath, line: s.line };
       if (types.length) {
         if (!perms.has("android.permission.FOREGROUND_SERVICE")) {
           out.push({ severity: "blocker", confidence: "certain", message: `${s.name} declares a foreground service type but the app doesn't request android.permission.FOREGROUND_SERVICE.`, evidence: [{ ...where, detail: s.name }] });
@@ -14921,7 +14957,7 @@ var AND_PERM_001 = {
     const out = [];
     for (const p of a.permissions) {
       const why = SENSITIVE[p];
-      if (why) out.push({ severity: "warning", confidence: "certain", message: `${p.replace("android.permission.", "")}: ${why}`, evidence: [{ file: a.manifestPath, detail: p }] });
+      if (why) out.push({ severity: "warning", confidence: "certain", message: `${p.replace("android.permission.", "")}: ${why}`, evidence: [a.manifest.permissionEvidence?.[p] ?? { file: a.manifestPath, detail: p }] });
     }
     return out;
   }

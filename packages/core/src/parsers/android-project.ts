@@ -4,7 +4,7 @@ import type { AppFacts, DetectedSdk, Evidence, Framework, NativeLib } from "../t
 import { exists, lineOf, readText, rel, walk } from "../util/fs.js";
 import { minLoadAlignment } from "../util/elf.js";
 import { readFileSync } from "node:fs";
-import { formFactorOf, manifestFromTree, parseManifestXml } from "./android-manifest.js";
+import { formFactorOf, locateManifestLines, manifestFromTree, parseManifestXml } from "./android-manifest.js";
 import { findSignatureByGradle, findSignatureByNpm, findSignatureByPub } from "../sdk-signatures.js";
 
 /** Parse an Android Gradle project (native, or the android/ folder of a Flutter / React Native app). */
@@ -36,6 +36,7 @@ export function parseAndroidProject(root: string, androidDir: string, framework:
     : { permissions: [], features: [], services: [], metaData: {}, launcherCategories: [] };
   if (!manifestText) notAudited.push("No src/main/AndroidManifest.xml found in the app module.");
   for (const s of manifest.services) s.manifestFile = rel(root, manifestPath);
+  if (manifestText) locateManifestLines(manifest, manifestText, rel(root, manifestPath));
 
   // Local library modules (implementation project(":x")) get merged into the app at build time.
   const localModules = collectLocalModules(gradle, androidDir);
@@ -45,8 +46,12 @@ export function parseAndroidProject(root: string, androidDir: string, framework:
     const libText = readText(libManifestPath);
     if (libText) {
       const lib = manifestFromTree(parseManifestXml(libText));
+      const libRel = rel(root, libManifestPath);
+      for (const s of lib.services) s.manifestFile = libRel;
+      locateManifestLines(lib, libText, libRel);
+      manifest.permissionEvidence = { ...lib.permissionEvidence, ...manifest.permissionEvidence };
       for (const p of lib.permissions) if (!manifest.permissions.includes(p)) manifest.permissions.push(p);
-      for (const s of lib.services) manifest.services.push({ ...s, manifestFile: rel(root, libManifestPath) });
+      for (const s of lib.services) manifest.services.push(s);
       manifest.features.push(...lib.features);
       manifest.metaData = { ...lib.metaData, ...manifest.metaData };
     }

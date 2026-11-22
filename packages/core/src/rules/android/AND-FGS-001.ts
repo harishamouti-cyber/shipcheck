@@ -47,7 +47,7 @@ export const AND_FGS_001: Rule = {
     for (const s of a.manifest.services) {
       const simple = s.name.split(".").pop() ?? s.name;
       const types = s.foregroundServiceTypes ?? [];
-      const where = { file: s.manifestFile ?? a.manifestPath };
+      const where = { file: s.manifestFile ?? a.manifestPath, line: s.line };
       if (types.length) {
         if (!perms.has("android.permission.FOREGROUND_SERVICE")) {
           out.push({ severity: "blocker", confidence: "certain", message: `${s.name} declares a foreground service type but the app doesn't request android.permission.FOREGROUND_SERVICE.`, evidence: [{ ...where, detail: s.name }] });

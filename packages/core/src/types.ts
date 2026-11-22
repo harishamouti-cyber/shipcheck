@@ -64,6 +64,7 @@ export type AndroidComponent = {
   rawTypeMissing?: boolean;
   /** Manifest file this component came from (app or a merged local module). */
   manifestFile?: string;
+  line?: number;
 };
 
 export type AndroidManifestFacts = {
@@ -75,6 +76,8 @@ export type AndroidManifestFacts = {
   services: AndroidComponent[];
   metaData: Record<string, string>;
   launcherCategories: string[];
+  /** Where each permission is declared (source manifests only). */
+  permissionEvidence?: Record<string, Evidence>;
 };
 
 export type NativeLib = {
@@ -102,6 +105,8 @@ export type AppFacts = {
   ios?: {
     infoPlist: Record<string, unknown>;
     infoPlistPath?: string;
+    /** File + line where each Info.plist key is set (Info.plist or project.pbxproj build settings). */
+    infoPlistKeyEvidence?: Record<string, Evidence>;
     privacyManifests: { path: string; owner: "app" | string; data: PrivacyManifest; inBuild?: boolean }[];
     linkedSdks: DetectedSdk[];
     entitlements: Record<string, unknown>;

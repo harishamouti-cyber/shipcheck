@@ -22,7 +22,8 @@ export const IOS_PERM_002: Rule = {
     const out: F[] = [];
     for (const [key, value] of Object.entries(ios.infoPlist)) {
       if (!/UsageDescription$/.test(key) && key !== "NFCReaderUsageDescription") continue;
-      const evidence = [{ file: ios.infoPlistPath, detail: `${key} = "${String(value).slice(0, 120)}"` }];
+      const at = ios.infoPlistKeyEvidence?.[key] ?? { file: ios.infoPlistPath };
+      const evidence = [{ ...at, detail: `${key} = "${String(value).slice(0, 120)}"` }];
       if (typeof value !== "string" || !value.trim()) {
         out.push({ severity: "warning", confidence: "certain", message: `${key} is empty.`, evidence });
         continue;
