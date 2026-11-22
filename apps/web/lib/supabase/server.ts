@@ -7,8 +7,9 @@ import { supabaseEnv } from "../env";
 
 /** Supabase client acting as the signed-in user (cookies), for Server Components, Actions and Route Handlers. */
 export async function createClient() {
-  const { url, key } = supabaseEnv();
+  // Read cookies first: it marks the route dynamic, so `next build` never tries to prerender it.
   const store = await cookies();
+  const { url, key } = supabaseEnv();
   return createServerClient(url, key, {
     cookies: {
       getAll: () => store.getAll(),
