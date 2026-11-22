@@ -32,7 +32,13 @@ export type AiResult<T> = { value: T; cached: boolean; provider: string; model: 
 async function call(rpc: AiRpc, fn: Parameters<AiRpc>[0], args: Record<string, unknown>) {
   const { data, error } = await rpc(fn, args);
   if (error) {
-    if (error.code === "SCLIM") throw new AiError(error.message, "limit");
+    if (error.code === "SCLIM") {
+      const plan = error.message.match(/for the (\w+) plan/)?.[1];
+      throw new AiError(
+        `You've used all of this month's AI requests${plan ? ` on the ${plan[0]!.toUpperCase()}${plan.slice(1)} plan` : ""}. Saved answers still work, and the count resets on the 1st.`,
+        "limit",
+      );
+    }
     if (error.code === "42501") throw new AiError("You are not a member of this organization.", "not_found");
     throw new AiError("Could not reach the database. Try again.", "upstream");
   }

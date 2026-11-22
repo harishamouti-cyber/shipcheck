@@ -273,3 +273,12 @@ describe("demo code file label", () => {
     expect(plist.code.file).toBe("Demo/Info.plist");
   });
 });
+
+describe("limit message", () => {
+  it("is plain English, not the database text", async () => {
+    await db.query("insert into public.ai_usage (org_id, kind, cached) select $1, 'explain', false from generate_series(1, 20)", [orgId]);
+    const err = (await explainFinding({ provider: new DemoProvider(), rpc: rpcFor(owner) }, orgId, { ...finding, message: "limit text" }, ctx).catch((e) => e)) as AiError;
+    expect(err.message).toBe("You've used all of this month's AI requests on the Free plan. Saved answers still work, and the count resets on the 1st.");
+    await db.query("delete from public.ai_usage where org_id = $1", [orgId]);
+  });
+});
