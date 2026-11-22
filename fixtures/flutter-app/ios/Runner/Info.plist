@@ -2,5 +2,6 @@
 <plist version="1.0"><dict>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+<key>NSContactsUsageDescription</key><string>Need contacts</string>
 <key>NSPhotoLibraryUsageDescription</key><string>Pick a photo of a plant from your library so we can identify it.</string>
 </dict></plist>
