@@ -21,6 +21,16 @@ importers:
         specifier: 3.2.4
         version: 3.2.4(@types/node@22.15.30)
 
+  packages/action:
+    dependencies:
+      '@shipcheck/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      tsup:
+        specifier: 8.5.0
+        version: 8.5.0(postcss@8.5.33)(typescript@5.9.3)
+
   packages/cli:
     dependencies:
       '@shipcheck/core':

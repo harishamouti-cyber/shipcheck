@@ -13,6 +13,23 @@ npx shipcheck build/MyApp.ipa    # or a built .ipa / .apk
 - **Stays on your machine.** The CLI scans locally and uploads nothing.
 - **Exit code 1 on blockers**, so CI fails before the store does.
 
+## GitHub Action
+
+```yaml
+# .github/workflows/shipcheck.yml
+on: [pull_request]
+permissions: { contents: read, pull-requests: write, security-events: write }
+jobs:
+  shipcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shipcheck/action@v1
+```
+
+One self-updating PR comment per app, inline annotations, code-scanning alerts, and a failed check on blockers.
+See [packages/action](packages/action/README.md).
+
 ## What it checks today
 
 | Rule | What | Severity |
@@ -53,7 +70,7 @@ pnpm test
 node packages/cli/dist/index.js fixtures/ios-fail
 ```
 
-Structure: `packages/core` (parsers + rules, no network), `packages/cli`, `fixtures/` (pass/fail sample apps),
+Structure: `packages/core` (parsers + rules, no network), `packages/cli`, `packages/action` (GitHub Action; commit `dist/` after building), `fixtures/` (pass/fail sample apps),
 `rules-db/` (rule seed for the database), `docs/STRATEGY.md` (competitors and product decisions).
 
 > ShipCheck reduces rejection risk. It can't guarantee approval.

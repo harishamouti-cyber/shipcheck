@@ -6,3 +6,6 @@ dist/
 !.env.example
 .DS_Store
 /real-apps/
+
+# GitHub Actions run the committed bundle
+!packages/action/dist/

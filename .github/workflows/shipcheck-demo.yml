@@ -1,0 +1,28 @@
+# Runs the ShipCheck Action from this repo on the sample apps, so every PR shows
+# what customers see: one PR comment per app, inline annotations, and code-scanning alerts.
+name: ShipCheck demo
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write     # PR comment
+  # security-events: write # add this (and remove upload-sarif: false) on a public repo or one with code scanning
+
+jobs:
+  shipcheck:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [fixtures/ios-fail, fixtures/android-fail, fixtures/flutter-app]
+    steps:
+      - uses: actions/checkout@v6
+      - id: shipcheck
+        uses: ./packages/action
+        with:
+          path: ${{ matrix.app }}
+          fail-on: never        # demo: show findings without failing the build
+          upload-sarif: false   # private repo without paid code scanning
+      - run: echo "Verdict ${{ steps.shipcheck.outputs.verdict }}, score ${{ steps.shipcheck.outputs.score }}"
