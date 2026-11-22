@@ -47,7 +47,7 @@ export function parseBuildConfigs(pbx: string): BuildConfig[] {
   if (!out.length) {
     // Unusual/hand-written project file: treat every KEY = value; as one config.
     const settings: Record<string, string> = {};
-    const re = /^\s*([A-Z][A-Z0-9_]+)\s*=\s*("(?:[^"\\]|\\.)*"|[^;(\n]+);/gm;
+    const re = /(?:^|[\s{;])([A-Z][A-Z0-9_]+)\s*=\s*("(?:[^"\\]|\\.)*"|[^;(\n{}]+);/gm;
     let m: RegExpExecArray | null;
     while ((m = re.exec(pbx))) {
       let v = m[2]!.trim();

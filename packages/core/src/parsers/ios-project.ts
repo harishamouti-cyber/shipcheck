@@ -1,8 +1,8 @@
 import { readdirSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import type { AppFacts, DetectedSdk, Framework, PrivacyManifest } from "../types.js";
-import { exists, readText, rel, walk } from "../util/fs.js";
-import { parsePlist } from "../util/plist.js";
+import type { AppFacts, DetectedSdk, Evidence, Framework, PrivacyManifest } from "../types.js";
+import { exists, lineOf, readText, rel, walk } from "../util/fs.js";
+import { parsePlist, plistKeyLine } from "../util/plist.js";
 import { IOS_PROTECTED_RESOURCES } from "../knowledge/ios-resources.js";
 import { REQUIRED_REASON_CATEGORIES } from "../knowledge/required-reason.js";
 import { findSignatureByNpm, findSignatureByPod, findSignatureByPub, findSignatureBySpm } from "../sdk-signatures.js";
@@ -28,16 +28,25 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
   const appPlists = plists.filter((p) => !NON_APP_TARGET.test(rel(iosDir, p)));
   const chosen = pickMainPlist(appPlists.length ? appPlists : plists);
   let infoPlist: Record<string, unknown> = {};
+  const infoPlistKeyEvidence: Record<string, Evidence> = {};
   if (chosen) {
     const raw = readText(chosen);
     infoPlist = (raw && parsePlist(Buffer.from(raw))) || {};
+    for (const key of Object.keys(infoPlist)) {
+      const line = raw ? plistKeyLine(raw, key) : undefined;
+      infoPlistKeyEvidence[key] = { file: rel(root, chosen), line };
+    }
   }
   // Build settings of the main app target (not extensions/tests), with xcconfig variables resolved.
   const target = pbx ? mainTargetSettings(pbx, iosDir, chosen ? rel(iosDir, chosen) : undefined) : undefined;
   if (target) {
     for (const [k, v] of Object.entries(target.settings)) {
       const key = k.match(/^INFOPLIST_KEY_(\w+)$/)?.[1];
-      if (key && !(key in infoPlist)) infoPlist[key] = target.resolve(v) ?? v;
+      if (key && !(key in infoPlist)) {
+        infoPlist[key] = target.resolve(v) ?? v;
+        const idx = pbx!.indexOf(k);
+        infoPlistKeyEvidence[key] = { file: rel(root, pbxPath!), line: idx >= 0 ? lineOf(pbx!, idx) : undefined };
+      }
     }
   }
 
@@ -109,6 +118,7 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
     ios: {
       infoPlist,
       infoPlistPath: chosen ? rel(root, chosen) : undefined,
+      infoPlistKeyEvidence,
       privacyManifests,
       linkedSdks,
       entitlements,
@@ -187,7 +197,7 @@ export function detectIosSdks(root: string, iosDir: string): DetectedSdk[] {
         name,
         via: "pod",
         version,
-        evidence: { file: rel(root, podLock), detail: `${name} (${version})` },
+        evidence: { file: rel(root, podLock), line: lineOf(lockText, lockText.indexOf(`- ${name} (`)), detail: `${name} (${version})` },
         filesAvailable,
         hasPrivacyManifest: filesAvailable ? walk(podDir, { exts: [".xcprivacy"], skipDirs: new Set() }).length > 0 : undefined,
       });
@@ -210,7 +220,7 @@ export function detectIosSdks(root: string, iosDir: string): DetectedSdk[] {
           name: identity,
           via: "spm",
           version,
-          evidence: { file: rel(root, resolved), detail: `${identity}${version ? ` (${version})` : ""}` },
+          evidence: { file: rel(root, resolved), line: lineOf(text, Math.max(0, text.indexOf(`"${identity}"`))), detail: `${identity}${version ? ` (${version})` : ""}` },
           filesAvailable: false,
         });
       }
@@ -242,7 +252,7 @@ export function detectIosSdks(root: string, iosDir: string): DetectedSdk[] {
     const re = /^ {2}([a-z0-9_]+):\n(?:\s{4}.*\n)*?\s{4}version: "([^"]+)"/gm;
     let m: RegExpExecArray | null;
     while ((m = re.exec(pubText))) {
-      add({ id: findSignatureByPub(m[1]!)?.id ?? m[1]!, name: m[1]!, via: "pub", version: m[2], evidence: { file: rel(root, pubLock), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
+      add({ id: findSignatureByPub(m[1]!)?.id ?? m[1]!, name: m[1]!, via: "pub", version: m[2], evidence: { file: rel(root, pubLock), line: lineOf(pubText, m.index), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
     }
     add({ id: "Flutter", name: "Flutter", via: "pub", evidence: { file: rel(root, pubLock), detail: "Flutter engine" }, filesAvailable: false });
   }

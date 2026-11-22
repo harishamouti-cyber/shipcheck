@@ -22,7 +22,7 @@ export const IOS_META_001: Rule = {
     const out: F[] = [];
     for (const f of facts.listing) {
       const text = f.text.trim();
-      const evidence = [{ file: f.file, detail: `${f.locale}/${f.field}` }];
+      const evidence = [{ file: f.file, line: 1, detail: `${f.locale}/${f.field}` }];
       if (TEXT_FIELDS.has(f.field)) {
         const other = text.match(OTHER_PLATFORMS);
         if (other) out.push({ severity: "warning", confidence: "certain", message: `${f.locale} ${f.field} mentions "${other[0]}". Apple rejects listings that reference other mobile platforms (2.3.10).`, evidence });
