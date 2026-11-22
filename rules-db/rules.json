@@ -1,0 +1,192 @@
+[
+  {
+    "id": "IOS-PERM-001",
+    "platform": "apple",
+    "title": "Protected resource used without a purpose string",
+    "guideline": "Apple 5.1.1",
+    "storeCodes": [
+      "ITMS-90683"
+    ],
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "Add the missing NS…UsageDescription key to Info.plist (or the target's Info tab) with a specific sentence explaining why the app needs this access, e.g. \"Scan receipts with the camera to add expenses automatically.\"",
+    "sourceUrl": "https://developer.apple.com/documentation/bundleresources/information-property-list/protected-resources",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-PERM-002",
+    "platform": "apple",
+    "title": "Purpose string is empty, a placeholder, or too vague",
+    "guideline": "Apple 5.1.1(ii)",
+    "severity": "warning",
+    "confidence": "likely",
+    "fix": "Rewrite the purpose string to say what feature uses the data and how it helps the user. Apple rejects vague text like \"This app needs camera access\". Good: \"Take a photo of your plant so we can identify it.\"",
+    "sourceUrl": "https://developer.apple.com/design/human-interface-guidelines/privacy#Requesting-permission",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-PRIV-001",
+    "platform": "apple",
+    "title": "App has no privacy manifest (PrivacyInfo.xcprivacy)",
+    "guideline": "Apple 5.1.1 / Privacy manifest requirements",
+    "storeCodes": [
+      "ITMS-91053"
+    ],
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "In Xcode: File > New > File… > App Privacy, name it PrivacyInfo.xcprivacy, tick your app target, then declare tracking, collected data types and every required-reason API category the app uses.",
+    "sourceUrl": "https://developer.apple.com/documentation/bundleresources/privacy-manifest-files",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-PRIV-002",
+    "platform": "apple",
+    "title": "Required-reason API used but not declared in the privacy manifest",
+    "guideline": "Apple 5.1.1 / Required reason API",
+    "storeCodes": [
+      "ITMS-91053"
+    ],
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "Add an NSPrivacyAccessedAPITypes entry to PrivacyInfo.xcprivacy with the category and at least one approved reason code that matches how the app uses the API.",
+    "sourceUrl": "https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-PRIV-003",
+    "platform": "apple",
+    "title": "Commonly used SDK ships without a privacy manifest",
+    "guideline": "Apple third-party SDK requirements",
+    "storeCodes": [
+      "ITMS-91061"
+    ],
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "Update the SDK to a version that includes PrivacyInfo.xcprivacy (and a signature if it's a binary framework). Most popular SDKs added one in 2024. If none exists, replace the SDK.",
+    "sourceUrl": "https://developer.apple.com/support/third-party-SDK-requirements",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-EXP-001",
+    "platform": "apple",
+    "title": "Export compliance key missing (ITSAppUsesNonExemptEncryption)",
+    "guideline": "App Store Connect export compliance",
+    "severity": "info",
+    "confidence": "certain",
+    "fix": "Add ITSAppUsesNonExemptEncryption to Info.plist. Set it to NO if the app only uses HTTPS / Apple's built-in encryption; otherwise set YES and upload your export documentation.",
+    "sourceUrl": "https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-META-001",
+    "platform": "apple",
+    "title": "App Store listing text problems",
+    "guideline": "Apple 2.3.1 / 2.3.10 / 2.3.7",
+    "severity": "warning",
+    "confidence": "certain",
+    "fix": "Edit the listing text in fastlane/metadata (or App Store Connect): remove references to other platforms, placeholder text and profanity, keep fields within Apple's length limits, and use full https:// URLs.",
+    "sourceUrl": "https://developer.apple.com/app-store/review/guidelines/#accurate-metadata",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "AND-SDK-001",
+    "platform": "android",
+    "title": "targetSdkVersion below Google Play's requirement",
+    "guideline": "Play: Target API level requirements",
+    "storeCodes": [
+      "Play Console: target API level"
+    ],
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "Raise targetSdk in the app module's build.gradle to the required level, then test the behaviour changes for each Android version you skip.",
+    "sourceUrl": "https://developer.android.com/google/play/requirements/target-sdk",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "AND-SDK-002",
+    "platform": "android",
+    "title": "Next target API deadline is within 90 days",
+    "guideline": "Play: Target API level requirements",
+    "severity": "info",
+    "confidence": "certain",
+    "fix": "Plan the targetSdk upgrade now so the next release isn't blocked.",
+    "sourceUrl": "https://developer.android.com/google/play/requirements/target-sdk",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "AND-FGS-001",
+    "platform": "android",
+    "title": "Foreground service type or permission missing",
+    "guideline": "Play: Foreground service requirements (Android 14+)",
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "Add android:foregroundServiceType to each <service> that calls startForeground(), and declare both FOREGROUND_SERVICE and the matching FOREGROUND_SERVICE_<TYPE> permission. Then fill in the foreground service declaration in Play Console.",
+    "sourceUrl": "https://developer.android.com/develop/background-work/services/fgs/service-types",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "AND-PERM-001",
+    "platform": "android",
+    "title": "Sensitive permission needs a Play Console declaration",
+    "guideline": "Play: Permissions and APIs that access sensitive information",
+    "severity": "warning",
+    "confidence": "certain",
+    "fix": "Remove the permission if the feature isn't core to the app (check merged manifests from SDKs too, and use tools:node=\"remove\" if a library adds it). Otherwise complete the matching declaration in Play Console > App content before submitting.",
+    "sourceUrl": "https://support.google.com/googleplay/android-developer/answer/9888170",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "AND-BILL-001",
+    "platform": "android",
+    "title": "Google Play Billing Library is too old",
+    "guideline": "Play: Billing Library deprecation",
+    "storeCodes": [
+      "Play Console: Billing Library version"
+    ],
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "Upgrade com.android.billingclient:billing(-ktx) to the required major version and migrate removed APIs (see Google's migration guide). If you use RevenueCat or another wrapper, upgrade that SDK instead.",
+    "sourceUrl": "https://developer.android.com/google/play/billing/deprecation-faq",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "AND-16KB-001",
+    "platform": "android",
+    "title": "Native libraries not aligned for 16 KB memory pages",
+    "guideline": "Play: 16 KB page size compatibility",
+    "storeCodes": [
+      "Play Console: 16 KB page size"
+    ],
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "Rebuild native code with NDK r28+ (16 KB alignment is the default) or add -Wl,-z,max-page-size=16384, upgrade SDKs that ship .so files, and use AGP 8.5.1+ so uncompressed libraries are zip-aligned at 16 KB. Verify with `zipalign -c -P 16 -v 4 app.apk`.",
+    "sourceUrl": "https://developer.android.com/guide/practices/page-sizes",
+    "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  }
+]

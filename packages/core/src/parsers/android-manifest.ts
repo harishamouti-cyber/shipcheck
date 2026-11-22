@@ -1,0 +1,116 @@
+import { XMLParser } from "fast-xml-parser";
+import type { AndroidManifestFacts } from "../types.js";
+import type { XmlNode } from "../util/axml.js";
+
+/** Bit flags for android:foregroundServiceType as compiled into binary manifests. */
+export const FGS_TYPE_FLAGS: Record<string, number> = {
+  dataSync: 0x1,
+  mediaPlayback: 0x2,
+  phoneCall: 0x4,
+  location: 0x8,
+  connectedDevice: 0x10,
+  mediaProjection: 0x20,
+  camera: 0x40,
+  microphone: 0x80,
+  health: 0x100,
+  remoteMessaging: 0x200,
+  systemExempted: 0x400,
+  shortService: 0x800,
+  fileManagement: 0x1000,
+  mediaProcessing: 0x2000,
+  specialUse: 0x40000000,
+};
+
+export function decodeFgsTypes(v: string | number | boolean | undefined): string[] | undefined {
+  if (v === undefined || v === false) return undefined;
+  if (typeof v === "number") {
+    if (v === 0) return [];
+    return Object.entries(FGS_TYPE_FLAGS).filter(([, f]) => (v & f) === f).map(([n]) => n);
+  }
+  return String(v).split("|").map((s) => s.trim()).filter(Boolean);
+}
+
+/** Convert an element tree (from AXML or source XML) into manifest facts. */
+export function manifestFromTree(root: XmlNode): AndroidManifestFacts {
+  const manifest = root.tag === "manifest" ? root : root.children.find((c) => c.tag === "manifest");
+  const facts: AndroidManifestFacts = { permissions: [], features: [], services: [], metaData: {}, launcherCategories: [] };
+  if (!manifest) return facts;
+  const a = (n: XmlNode, k: string) => n.attrs[k] ?? n.attrs[`android:${k}`];
+  facts.packageName = str(manifest.attrs.package);
+  facts.versionName = str(a(manifest, "versionName"));
+
+  const visit = (n: XmlNode, inApp: boolean) => {
+    switch (n.tag) {
+      case "uses-sdk": {
+        facts.usesSdk = { minSdk: num(a(n, "minSdkVersion")), targetSdk: num(a(n, "targetSdkVersion")) };
+        break;
+      }
+      case "uses-permission":
+      case "uses-permission-sdk-23": {
+        const name = str(a(n, "name"));
+        if (name && !facts.permissions.includes(name)) facts.permissions.push(name);
+        break;
+      }
+      case "uses-feature": {
+        const name = str(a(n, "name"));
+        const req = a(n, "required");
+        if (name) facts.features.push({ name, required: !(req === false || req === "false") });
+        break;
+      }
+      case "service": {
+        const name = str(a(n, "name")) ?? "";
+        const raw = a(n, "foregroundServiceType");
+        facts.services.push({ name, foregroundServiceTypes: decodeFgsTypes(raw as any), rawTypeMissing: raw === undefined });
+        break;
+      }
+      case "meta-data": {
+        const name = str(a(n, "name"));
+        const value = a(n, "value");
+        if (name && inApp && value !== undefined) facts.metaData[name] = String(value);
+        break;
+      }
+      case "category": {
+        const name = str(a(n, "name"));
+        if (name && /LAUNCHER/.test(name)) facts.launcherCategories.push(name);
+        break;
+      }
+    }
+    for (const c of n.children) visit(c, inApp || n.tag === "application");
+  };
+  for (const c of manifest.children) visit(c, false);
+  return facts;
+}
+
+/** Parse a source (text) AndroidManifest.xml into the same tree shape. */
+export function parseManifestXml(text: string): XmlNode {
+  const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "", preserveOrder: true, allowBooleanAttributes: true });
+  const parsed = parser.parse(text) as any[];
+  const convert = (obj: any): XmlNode | undefined => {
+    const tag = Object.keys(obj).find((k) => k !== ":@");
+    if (!tag || tag === "#text" || tag === "?xml" || tag === "#comment") return undefined;
+    const attrs: Record<string, string> = {};
+    for (const [k, v] of Object.entries(obj[":@"] ?? {})) attrs[k] = String(v);
+    const children = (obj[tag] as any[]).map(convert).filter(Boolean) as XmlNode[];
+    return { tag, attrs, children };
+  };
+  const children = parsed.map(convert).filter(Boolean) as XmlNode[];
+  return { tag: "#document", attrs: {}, children };
+}
+
+export function formFactorOf(m: AndroidManifestFacts): "phone" | "wear" | "tv" | "auto" | "xr" {
+  const has = (n: string) => m.features.some((f) => f.name === n && f.required);
+  if (has("android.hardware.type.watch")) return "wear";
+  if (has("android.hardware.type.automotive")) return "auto";
+  if (has("android.software.leanback") || m.launcherCategories.includes("android.intent.category.LEANBACK_LAUNCHER") && !m.launcherCategories.includes("android.intent.category.LAUNCHER")) return "tv";
+  if (m.features.some((f) => f.required && /^android\.software\.xr\./.test(f.name))) return "xr";
+  return "phone";
+}
+
+function str(v: unknown): string | undefined {
+  return v === undefined || v === null ? undefined : String(v);
+}
+function num(v: unknown): number | undefined {
+  if (v === undefined) return undefined;
+  const n = typeof v === "number" ? v : parseInt(String(v), 10);
+  return Number.isFinite(n) ? n : undefined;
+}

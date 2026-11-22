@@ -1,0 +1,14 @@
+// !$*UTF8*$!
+{
+	objects = {
+		B1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = Demo/Info.plist;
+				MARKETING_VERSION = 0.9;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.broken;
+			};
+			name = Release;
+		};
+	};
+}

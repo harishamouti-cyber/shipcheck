@@ -1,0 +1,24 @@
+{
+  "version": "2026-11-22",
+  "android": {
+    "targetSdk": {
+      "effectiveDate": "2026-08-31",
+      "phone": 36,
+      "wear": 35,
+      "auto": 35,
+      "tv": 34,
+      "xr": 34,
+      "extensionUntil": "2026-11-01",
+      "sourceUrl": "https://developer.android.com/google/play/requirements/target-sdk"
+    },
+    "billing": {
+      "minMajor": 8,
+      "effectiveDate": "2026-08-31",
+      "sourceUrl": "https://developer.android.com/google/play/billing/deprecation-faq"
+    },
+    "pageSize16k": {
+      "enforcementDate": "2027-02-01",
+      "sourceUrl": "https://developer.android.com/guide/practices/page-sizes"
+    }
+  }
+}

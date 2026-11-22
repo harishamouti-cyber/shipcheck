@@ -1,0 +1,5 @@
+name: plant_id
+dependencies:
+  flutter:
+    sdk: flutter
+  image_picker: ^1.1.0

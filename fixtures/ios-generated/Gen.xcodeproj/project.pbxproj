@@ -1,0 +1,17 @@
+// !$*UTF8*$!
+{
+	objects = {
+		C0 = { isa = PBXFileSystemSynchronizedRootGroup; path = Gen; };
+		C1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan QR codes on event tickets to check you in.";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.gen;
+			};
+			name = Release;
+		};
+	};
+}

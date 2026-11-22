@@ -1,0 +1,276 @@
+import { readdirSync, statSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+import type { AppFacts, DetectedSdk, Framework, PrivacyManifest } from "../types.js";
+import { exists, readText, rel, walk } from "../util/fs.js";
+import { parsePlist } from "../util/plist.js";
+import { IOS_PROTECTED_RESOURCES } from "../knowledge/ios-resources.js";
+import { REQUIRED_REASON_CATEGORIES } from "../knowledge/required-reason.js";
+import { findSignatureByNpm, findSignatureByPod, findSignatureByPub, findSignatureBySpm } from "../sdk-signatures.js";
+import { scanSources } from "./scan-code.js";
+import { readAppleListing } from "./listing.js";
+import { mainTargetSettings } from "./pbxproj.js";
+
+const SOURCE_EXTS = [".swift", ".m", ".mm", ".h", ".c", ".cpp"];
+const NON_APP_TARGET = /(Tests?|UITests|Extension|Widget|Watch|Intents|Clip|NotificationService|Share|Keyboard)(\b|\/|$)/i;
+
+/**
+ * Parse an Xcode project folder (native, or the ios/ folder of a Flutter / React Native app).
+ * `root` is what the user asked to scan; `iosDir` is the folder holding the .xcodeproj.
+ */
+export function parseIosProject(root: string, iosDir: string, framework: Framework): AppFacts {
+  const notAudited: string[] = [];
+  const pbxPath = findPbxproj(iosDir);
+  const pbx = pbxPath ? readText(pbxPath) : undefined;
+  if (!pbx) notAudited.push("No .xcodeproj found: build settings (bundle id, generated Info.plist keys) were not read.");
+
+  // ---- Info.plist (file + INFOPLIST_KEY_* build settings for generated plists)
+  const plists = walk(iosDir, { exts: ["Info.plist"] }).filter((p) => basename(p) === "Info.plist");
+  const appPlists = plists.filter((p) => !NON_APP_TARGET.test(rel(iosDir, p)));
+  const chosen = pickMainPlist(appPlists.length ? appPlists : plists);
+  let infoPlist: Record<string, unknown> = {};
+  if (chosen) {
+    const raw = readText(chosen);
+    infoPlist = (raw && parsePlist(Buffer.from(raw))) || {};
+  }
+  // Build settings of the main app target (not extensions/tests), with xcconfig variables resolved.
+  const target = pbx ? mainTargetSettings(pbx, iosDir, chosen ? rel(iosDir, chosen) : undefined) : undefined;
+  if (target) {
+    for (const [k, v] of Object.entries(target.settings)) {
+      const key = k.match(/^INFOPLIST_KEY_(\w+)$/)?.[1];
+      if (key && !(key in infoPlist)) infoPlist[key] = target.resolve(v) ?? v;
+    }
+  }
+
+  // ---- bundle id / version
+  const pick = (plistVal: unknown, setting: string) => {
+    const v = str(plistVal);
+    const resolved = target?.resolve(v && v.includes("$") ? v : v ?? target.settings[setting]);
+    const out = resolved && !resolved.includes("$") ? resolved : target?.resolve(target.settings[setting]);
+    return out && !/\$[({]/.test(out) ? out : v && !v.includes("$") ? v : undefined;
+  };
+  const bundleId = pick(infoPlist.CFBundleIdentifier, "PRODUCT_BUNDLE_IDENTIFIER");
+  const version = pick(infoPlist.CFBundleShortVersionString, "MARKETING_VERSION");
+  if (!bundleId) notAudited.push("Bundle identifier could not be resolved (it may come from an xcconfig file that isn't in the repo).");
+
+  // ---- privacy manifests (app-owned)
+  const syncedGroups = !!pbx?.includes("PBXFileSystemSynchronizedRootGroup");
+  const privacyManifests = walk(iosDir, { exts: [".xcprivacy"] })
+    .filter((p) => !NON_APP_TARGET.test(rel(iosDir, p)))
+    .map((p) => {
+      const raw = readText(p) ?? "";
+      const data = (parsePlist(Buffer.from(raw)) ?? {}) as PrivacyManifest;
+      const inBuild = !pbx ? undefined : syncedGroups || pbx.includes(basename(p));
+      return { path: rel(root, p), owner: "app" as const, data, inBuild };
+    });
+
+  // ---- entitlements
+  let entitlements: Record<string, unknown> = {};
+  for (const e of walk(iosDir, { exts: [".entitlements"] }).filter((p) => !NON_APP_TARGET.test(rel(iosDir, p)))) {
+    const raw = readText(e);
+    entitlements = { ...entitlements, ...((raw && parsePlist(Buffer.from(raw))) || {}) };
+  }
+
+  // ---- SDKs
+  const linkedSdks = detectIosSdks(root, iosDir);
+
+  // ---- code usage
+  const sources = walk(iosDir, { exts: SOURCE_EXTS });
+  const usesProtectedResources = scanSources(root, sources, IOS_PROTECTED_RESOURCES.map((r) => ({ key: r.id, patterns: r.patterns })));
+  const usesRequiredReasonApis = scanSources(root, sources, REQUIRED_REASON_CATEGORIES.map((c) => ({ key: c.key, patterns: c.patterns })));
+
+  // SDK-implied resources (Flutter / RN plugins call the APIs inside the plugin, not in app code).
+  for (const sdk of linkedSdks) {
+    const sig = findSignatureByPub(sdk.name) ?? findSignatureByNpm(sdk.name);
+    for (const r of sig?.impliesResources ?? []) {
+      if (!usesProtectedResources.some((u) => u.key === r)) {
+        usesProtectedResources.push({ key: r, symbol: sdk.name, origin: "sdk", evidence: { ...sdk.evidence, detail: `${sdk.name} requests ${r} access` } });
+      }
+    }
+  }
+
+  if (framework === "flutter" || framework === "react-native") {
+    notAudited.push(`${framework === "flutter" ? "Dart" : "JavaScript"} code is not scanned for iOS API use; plugin permissions are inferred from dependencies.`);
+  }
+  if (!sources.length) notAudited.push("No Swift/Objective-C source files found to scan.");
+
+  const sdkroot = target?.settings.SDKROOT ?? (pbx?.match(/SDKROOT = (\w+);/)?.[1]);
+  const isMac = sdkroot === "macosx";
+  if (isMac) notAudited.push("Mac App Store rules (sandbox, auto-updaters, signing) arrive in Phase 9; shared Apple rules were run.");
+
+  return {
+    platform: isMac ? "macos" : "ios",
+    inputKind: "xcode-project",
+    framework,
+    root,
+    bundleId,
+    version,
+    notAudited,
+    listing: readAppleListing(root, [iosDir, root]),
+    ios: {
+      infoPlist,
+      infoPlistPath: chosen ? rel(root, chosen) : undefined,
+      privacyManifests,
+      linkedSdks,
+      entitlements,
+      usesRequiredReasonApis,
+      usesProtectedResources,
+      pbxprojText: pbx,
+    },
+  };
+}
+
+function findPbxproj(dir: string): string | undefined {
+  const candidates: string[] = [];
+  for (const name of safeList(dir)) {
+    if (name.endsWith(".xcodeproj") && name !== "Pods.xcodeproj") {
+      const p = join(dir, name, "project.pbxproj");
+      if (exists(p)) candidates.push(p);
+    }
+  }
+  return candidates[0];
+}
+
+function pickMainPlist(plists: string[]): string | undefined {
+  // Prefer an application plist, then the shortest path (top-level app folder).
+  const scored = plists.map((p) => {
+    const raw = readText(p) ?? "";
+    const isApp = /<key>CFBundlePackageType<\/key>\s*<string>(APPL|\$\(PRODUCT_BUNDLE_PACKAGE_TYPE\))<\/string>/.test(raw);
+    const hasUsage = /UsageDescription<\/key>/.test(raw);
+    return { p, score: (isApp ? 10 : 0) + (hasUsage ? 5 : 0) - p.split("/").length * 0.1 };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  return scored[0]?.p;
+}
+
+function str(v: unknown): string | undefined {
+  return typeof v === "string" ? v : undefined;
+}
+
+function safeList(d: string): string[] {
+  try {
+    return readdirSync(d);
+  } catch {
+    return [];
+  }
+}
+
+// ---------------------------------------------------------------- SDK detection
+
+export function detectIosSdks(root: string, iosDir: string): DetectedSdk[] {
+  const sdks: DetectedSdk[] = [];
+  const seen = new Set<string>();
+  const add = (s: DetectedSdk) => {
+    const k = `${s.via}:${s.name.toLowerCase()}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    sdks.push(s);
+  };
+
+  // CocoaPods
+  const podLock = join(iosDir, "Podfile.lock");
+  const podsDir = join(iosDir, "Pods");
+  const lockText = readText(podLock);
+  if (lockText) {
+    const podsSection = lockText.split(/\n(?=[A-Z ]+:\n)/)[0] ?? "";
+    const re = /^\s{2}- "?([^\s("]+)\s+\(([^)]+)\)/gm;
+    let m: RegExpExecArray | null;
+    const rootNames = new Map<string, string>();
+    while ((m = re.exec(podsSection))) {
+      const rootName = m[1]!.split("/")[0]!;
+      if (!rootNames.has(rootName)) rootNames.set(rootName, m[2]!);
+    }
+    for (const [name, version] of rootNames) {
+      const podDir = join(podsDir, name);
+      const filesAvailable = exists(podDir) && isDir(podDir);
+      add({
+        id: findSignatureByPod(name)?.id ?? name,
+        name,
+        via: "pod",
+        version,
+        evidence: { file: rel(root, podLock), detail: `${name} (${version})` },
+        filesAvailable,
+        hasPrivacyManifest: filesAvailable ? walk(podDir, { exts: [".xcprivacy"], skipDirs: new Set() }).length > 0 : undefined,
+      });
+    }
+  }
+
+  // Swift Package Manager (Package.resolved v1/v2/v3)
+  for (const resolved of findPackageResolved(iosDir)) {
+    const text = readText(resolved);
+    if (!text) continue;
+    try {
+      const json = JSON.parse(text) as { pins?: any[]; object?: { pins?: any[] } };
+      const pins = json.pins ?? json.object?.pins ?? [];
+      for (const pin of pins) {
+        const identity: string = pin.identity ?? pin.package ?? "";
+        if (!identity) continue;
+        const version: string | undefined = pin.state?.version ?? undefined;
+        add({
+          id: findSignatureBySpm(identity)?.id ?? identity,
+          name: identity,
+          via: "spm",
+          version,
+          evidence: { file: rel(root, resolved), detail: `${identity}${version ? ` (${version})` : ""}` },
+          filesAvailable: false,
+        });
+      }
+    } catch {
+      /* ignore malformed */
+    }
+  }
+
+  // React Native (package.json next to ios/)
+  const pkgJson = join(dirname(iosDir), "package.json");
+  const pkgText = iosDir !== root || exists(pkgJson) ? readText(pkgJson) : undefined;
+  if (pkgText) {
+    try {
+      const pkg = JSON.parse(pkgText) as { dependencies?: Record<string, string> };
+      for (const [name, version] of Object.entries(pkg.dependencies ?? {})) {
+        const sig = findSignatureByNpm(name);
+        if (!sig && name !== "react-native") continue;
+        add({ id: sig?.id ?? name, name, via: "npm", version, evidence: { file: rel(root, pkgJson), detail: `${name}@${version}` }, filesAvailable: false });
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
+  // Flutter (pubspec.lock next to ios/)
+  const pubLock = join(dirname(iosDir), "pubspec.lock");
+  const pubText = readText(pubLock);
+  if (pubText) {
+    const re = /^ {2}([a-z0-9_]+):\n(?:\s{4}.*\n)*?\s{4}version: "([^"]+)"/gm;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(pubText))) {
+      add({ id: findSignatureByPub(m[1]!)?.id ?? m[1]!, name: m[1]!, via: "pub", version: m[2], evidence: { file: rel(root, pubLock), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
+    }
+    add({ id: "Flutter", name: "Flutter", via: "pub", evidence: { file: rel(root, pubLock), detail: "Flutter engine" }, filesAvailable: false });
+  }
+
+  return sdks;
+}
+
+function findPackageResolved(iosDir: string): string[] {
+  const out: string[] = [];
+  const direct = join(iosDir, "Package.resolved");
+  if (exists(direct)) out.push(direct);
+  for (const name of safeList(iosDir)) {
+    if (name.endsWith(".xcworkspace")) {
+      const p = join(iosDir, name, "xcshareddata", "swiftpm", "Package.resolved");
+      if (exists(p)) out.push(p);
+    }
+    if (name.endsWith(".xcodeproj")) {
+      const p = join(iosDir, name, "project.xcworkspace", "xcshareddata", "swiftpm", "Package.resolved");
+      if (exists(p)) out.push(p);
+    }
+  }
+  return out;
+}
+
+function isDir(p: string): boolean {
+  try {
+    return statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+}

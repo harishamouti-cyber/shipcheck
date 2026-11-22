@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.turbo/
+*.log
+.env*
+!.env.example
+.DS_Store
+/real-apps/

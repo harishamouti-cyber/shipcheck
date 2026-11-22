@@ -1,0 +1,21 @@
+{
+  "name": "shipcheck",
+  "version": "0.1.0",
+  "description": "Catch App Store and Google Play rejections before you submit. iOS + Android, runs in CI.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "shipcheck": "./dist/index.js" },
+  "files": ["dist"],
+  "keywords": ["app-store", "google-play", "ios", "android", "privacy-manifest", "ci", "review", "rejection"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean --no-splitting",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shipcheck/core": "workspace:*"
+  },
+  "devDependencies": {
+    "tsup": "8.5.0"
+  }
+}

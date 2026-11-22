@@ -1,0 +1,11 @@
+[versions]
+targetSdk = "34"
+minSdk = "24"
+billing = "7.1.1"
+
+[libraries]
+billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
+play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version = "23.0.0" }
+
+[plugins]
+android-application = { id = "com.android.application", version = "8.7.0" }
