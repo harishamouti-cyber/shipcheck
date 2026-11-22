@@ -14,6 +14,7 @@ let port = 0;
 let requests: Req[] = [];
 let comments: { id: number; body: string }[] = [];
 let forbid = false;
+let uploads: { auth?: string; body: any }[] = [];
 
 beforeAll(async () => {
   server = createServer((req, res) => {
@@ -22,6 +23,10 @@ beforeAll(async () => {
     req.on("end", () => {
       requests.push({ method: req.method!, url: req.url!, body, auth: req.headers.authorization });
       res.setHeader("content-type", "application/json");
+      if (req.url === "/api/v1/scans") {
+        uploads.push({ auth: req.headers.authorization, body: JSON.parse(body) });
+        return res.writeHead(201).end(JSON.stringify({ scans: [{ scanId: "s1", appId: "a1", url: "https://dash.test/scans/s1" }] }));
+      }
       if (forbid) return res.writeHead(403).end(JSON.stringify({ message: "Resource not accessible by integration" }));
       if (req.method === "GET") return res.end(JSON.stringify(comments));
       if (req.method === "POST") {
@@ -126,5 +131,30 @@ describe("GitHub Action", () => {
     const r = await runAction({ SC_PATH: "nope" });
     expect(r.code).toBe(1);
     expect(r.stdout).toContain("::error title=ShipCheck::Path not found");
+  });
+
+  it("uploads results to the dashboard only when upload is on, and links the scan in the PR comment", async () => {
+    requests = []; comments = []; uploads = []; forbid = false;
+    await runAction({ SC_PATH: "fixtures/ios-fail" });
+    expect(uploads).toHaveLength(0);
+
+    const token = "sc_" + "b".repeat(43);
+    const r = await runAction(
+      { SC_PATH: "fixtures/ios-fail", SC_UPLOAD: "true", SC_API_TOKEN: token, SC_API_URL: `http://127.0.0.1:${port}`, GITHUB_HEAD_REF: "feature/x" },
+      { pull_request: { number: 9, head: { sha: "0123456789abcdef0123456789abcdef01234567" } } },
+    );
+    expect(r.stdout).toContain(`::add-mask::${token}`);
+    expect(uploads).toHaveLength(1);
+    expect(uploads[0]!.auth).toBe(`Bearer ${token}`);
+    expect(uploads[0]!.body.meta).toMatchObject({ source: "action", prNumber: 9, branch: "feature/x", repo: "acme/app", commitSha: "0123456789abcdef0123456789abcdef01234567" });
+    expect(uploads[0]!.body.reports[0].findings[0].evidence[0].file).toMatch(/^fixtures\/ios-fail\//);
+    expect(comments.at(-1)!.body).toContain("[view this scan](https://dash.test/scans/s1)");
+  });
+
+  it("a failed upload warns but never fails the check", async () => {
+    const r = await runAction({ SC_PATH: "fixtures/android-pass", SC_UPLOAD: "true", SC_API_TOKEN: "x", SC_API_URL: "http://127.0.0.1:1" });
+    expect(r.code).toBe(0);
+    expect(r.outputs.failed).toBe("false");
+    expect(r.stdout).toContain("Dashboard upload failed");
   });
 });

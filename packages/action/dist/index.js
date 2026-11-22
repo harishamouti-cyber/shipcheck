@@ -12540,6 +12540,7 @@ var XMLParser = class {
 // ../core/dist/index.js
 import { readFileSync as readFileSync3 } from "fs";
 import { inflateRawSync } from "zlib";
+import { basename as basename4 } from "path";
 var VENDOR_DIRS = /* @__PURE__ */ new Set([
   "node_modules",
   "Pods",
@@ -15210,6 +15211,13 @@ function toSarif(reports) {
     }]
   };
 }
+function toUploadPayload(reports, meta) {
+  const clean = Object.fromEntries(Object.entries(meta).filter(([, v]) => v !== void 0 && v !== ""));
+  return {
+    reports: reports.map((r) => ({ ...r, facts: { ...r.facts, root: basename4(r.facts.root) } })),
+    meta: clean
+  };
+}
 
 // src/github.ts
 function escData(s) {
@@ -15277,6 +15285,24 @@ function fitComment(body, limit2 = 65e3) {
   return body.slice(0, limit2 - 200) + "\n\n\u2026report truncated. See the job summary or SARIF for all findings.";
 }
 
+// src/upload.ts
+async function uploadReports(reports, apiUrl, token, meta) {
+  const res = await fetch(`${apiUrl.replace(/\/$/, "")}/api/v1/scans`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${token}`, "user-agent": "shipcheck-action" },
+    body: JSON.stringify(toUploadPayload(reports, meta)),
+    signal: AbortSignal.timeout(3e4)
+  });
+  const text = await res.text();
+  let body = {};
+  try {
+    body = JSON.parse(text);
+  } catch {
+  }
+  if (!res.ok) throw new Error(`${res.status}: ${body.error ?? text.slice(0, 200)}`);
+  return { scans: body.scans ?? [] };
+}
+
 // src/index.ts
 var env = (k, d = "") => process.env[k] ?? d;
 function setOutput(name, value) {
@@ -15305,7 +15331,7 @@ async function main() {
   reports = rebaseEvidence(reports, relative2(workspace, target));
   const key = `${inputPath}${platform ? `:${platform}` : ""}`;
   const marker = `<!-- shipcheck-report:${key} -->`;
-  const markdown = toMarkdown(reports).replace("<!-- shipcheck-report -->", marker);
+  let markdown = toMarkdown(reports).replace("<!-- shipcheck-report -->", marker);
   const sarifFile = join6(env("RUNNER_TEMP", workspace), `shipcheck-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
   writeFileSync(sarifFile, JSON.stringify(toSarif(reports), null, 2));
   const summaryFile = env("GITHUB_STEP_SUMMARY");
@@ -15325,6 +15351,13 @@ async function main() {
   for (const r of reports) {
     process.stdout.write(`ShipCheck ${r.facts.platform}${r.facts.module ? ` (${r.facts.module})` : ""}: ${r.summary.verdict} ${r.summary.score}/100 \u2014 ${r.summary.blocker} blocker, ${r.summary.warning} warning, ${r.summary.info} info
 `);
+  }
+  if (env("SC_UPLOAD") === "true") {
+    const links = await upload(reports);
+    const label = (i) => links.length > 1 ? `scan ${i + 1}` : "view this scan";
+    if (links.length) markdown += `
+
+**ShipCheck dashboard:** ${links.map((u, i) => `[${label(i)}](${u})`).join(" \xB7 ")}`;
   }
   if (env("SC_COMMENT", "true") !== "true") return;
   const prNumber = pullRequestNumber();
@@ -15347,6 +15380,46 @@ async function main() {
   } catch (e) {
     process.stdout.write(`::warning title=ShipCheck::Could not post the PR comment (${e.message.slice(0, 200)}). Add "permissions: pull-requests: write" to the workflow. Results are still in the job summary.
 `);
+  }
+}
+async function upload(reports) {
+  const apiToken = env("SC_API_TOKEN");
+  const apiUrl = env("SC_API_URL");
+  if (!apiToken || !apiUrl) {
+    process.stdout.write("::warning title=ShipCheck::upload is on but api-token or api-url is empty; skipping the dashboard upload.\n");
+    return [];
+  }
+  process.stdout.write(`::add-mask::${apiToken}
+`);
+  if (!/^https:\/\//.test(apiUrl) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(apiUrl)) {
+    process.stdout.write("::warning title=ShipCheck::api-url must start with https://; skipping the dashboard upload.\n");
+    return [];
+  }
+  try {
+    const result = await uploadReports(reports, apiUrl, apiToken, {
+      source: "action",
+      commitSha: headSha() ?? (env("GITHUB_SHA") || void 0),
+      branch: env("GITHUB_HEAD_REF") || env("GITHUB_REF_NAME") || void 0,
+      repo: env("GITHUB_REPOSITORY") || void 0,
+      prNumber: pullRequestNumber()
+    });
+    const links = result.scans.map((s) => s.url).filter((u) => Boolean(u));
+    process.stdout.write(`Uploaded ${result.scans.length} scan(s) to the ShipCheck dashboard.
+`);
+    return links;
+  } catch (e) {
+    process.stdout.write(`::warning title=ShipCheck::Dashboard upload failed (${e.message.slice(0, 200)}).
+`);
+    return [];
+  }
+}
+function headSha() {
+  const path = env("GITHUB_EVENT_PATH");
+  if (!path) return void 0;
+  try {
+    return JSON.parse(readFileSync4(path, "utf8")).pull_request?.head?.sha;
+  } catch {
+    return void 0;
   }
 }
 function pullRequestNumber() {

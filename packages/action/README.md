@@ -65,6 +65,11 @@ One job scans both `ios/` and `android/`. To get a comment per platform, use a m
 | `upload-sarif` | `true` | Upload to code scanning. Set `false` on private repos without code scanning |
 | `disable` | | Comma-separated rule IDs to skip |
 | `token` | `github.token` | Token used for the PR comment |
+| `upload` | `false` | Upload results (never source code) to your ShipCheck dashboard |
+| `api-token` | | Organization API token from the dashboard. Pass it as a secret: `${{ secrets.SHIPCHECK_TOKEN }}` |
+| `api-url` | | Your dashboard URL (`https://…`) |
+
+A failed upload adds a warning but never fails the check. With `upload: true`, the PR comment links to the scan in the dashboard.
 
 ## Outputs
 
