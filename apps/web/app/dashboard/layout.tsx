@@ -8,8 +8,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const { user } = await requireUser();
   const admin = await isPlatformAdmin();
   return (
-    <div className="min-h-dvh bg-paper">
-      <header className="sticky top-0 z-30 border-b border-ink bg-cyan">
+    <div className="min-h-dvh bg-paper print:bg-white">
+      <header className="sticky top-0 z-30 border-b border-ink bg-cyan print:hidden">
         <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-4 px-4 sm:px-6">
           <Link href="/dashboard" aria-label="Dashboard home">
             <Wordmark className="text-[19px]" />

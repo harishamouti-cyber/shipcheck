@@ -8,7 +8,7 @@ export default async function OrgLayout({ children, params }: { children: React.
   const [org, orgs] = await Promise.all([getOrg(slug), listOrgs()]);
   return (
     <>
-      <div className="border-b border-rule bg-sheet">
+      <div className="border-b border-rule bg-sheet print:hidden">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-3 sm:px-6">
           <details className="group relative">
             <summary className="flex cursor-pointer list-none items-center gap-2 rounded-[6px] py-1.5 pr-2 text-[15px] font-bold hover:text-ink-2 [&::-webkit-details-marker]:hidden">

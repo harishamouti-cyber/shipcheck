@@ -1,6 +1,6 @@
 export const PLATFORM_LABEL = { ios: "iOS", macos: "macOS", android: "Android" } as const;
-/** Friendlier names for built Mac inputs; other kinds show as stored (ipa, apk, xcode-project…). */
-export const INPUT_LABEL: Record<string, string> = { "mac-app": "Mac app (.app)", pkg: "Mac installer (.pkg)" };
+/** Friendly names for what was scanned. */
+export const INPUT_LABEL: Record<string, string> = { "xcode-project": "Xcode project", "android-project": "Android project", "expo-config": "Expo project", ipa: "iOS build (.ipa)", apk: "Android build (.apk)", aab: "Android App Bundle (.aab)", "mac-app": "Mac app (.app)", pkg: "Mac installer (.pkg)" };
 export const DISTRIBUTION_LABEL: Record<string, string> = { "app-store": "Mac App Store", direct: "Outside the store" };
 export const SOURCE_LABEL = { cli: "CLI", action: "GitHub Action", web: "Browser upload" } as const;
 

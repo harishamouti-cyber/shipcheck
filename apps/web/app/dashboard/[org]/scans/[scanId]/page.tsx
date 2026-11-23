@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, ChevronRight, CircleAlert } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronRight, CircleAlert, FileText } from "lucide-react";
 import { getOrg, getScan, listRejections, safeHttpsUrl, type FindingRow, type Severity } from "@/lib/data";
 import { getScanOutcome } from "@/lib/learning/data";
 import { OutcomeForm } from "@/components/dashboard/outcome-form";
@@ -63,13 +63,18 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
 
   return (
     <main className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[14px] text-ink-2">
-        <Link href={`/dashboard/${slug}`} className="hover:text-ink">Apps</Link>
-        <ChevronRight className="size-3.5" />
-        <Link href={`/dashboard/${slug}/apps/${app.id}`} className="hover:text-ink">{app.name}</Link>
-        <ChevronRight className="size-3.5" />
-        <span className="text-ink">Scan {scan.id.slice(0, 8)}</span>
-      </nav>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 flex-wrap items-center gap-1.5 text-[14px] text-ink-2">
+          <Link href={`/dashboard/${slug}`} className="hover:text-ink">Apps</Link>
+          <ChevronRight className="size-3.5" />
+          <Link href={`/dashboard/${slug}/apps/${app.id}`} className="hover:text-ink [overflow-wrap:anywhere]">{app.name}</Link>
+          <ChevronRight className="size-3.5" />
+          <span className="text-ink">Scan {scan.id.slice(0, 8)}</span>
+        </nav>
+        <Link href={`/dashboard/${slug}/scans/${scan.id}/report`} className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-ink bg-sheet px-3 text-[14px] font-medium hover:bg-paper-2">
+          <FileText className="size-4" /> Client report
+        </Link>
+      </div>
 
       {/* the proof's job ticket */}
       <section className="mt-5 overflow-hidden rounded-[6px] border border-ink bg-sheet">
