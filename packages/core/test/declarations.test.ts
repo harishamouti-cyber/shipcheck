@@ -34,7 +34,7 @@ describe("IOS-PRIV-005 fixtures (privacy label vs. build)", () => {
     expect(f[1]!.message).toContain('"Other Diagnostic Data"');
     // Points at the SDK's manifest and at the declaration file.
     expect(f[0]!.evidence[0]!.file).toBe("Pods/FirebaseCrashlytics/Crashlytics/Resources/PrivacyInfo.xcprivacy");
-    expect(f[0]!.evidence.at(-1)).toMatchObject({ file: ".shipcheck/app-privacy.json" });
+    expect(f[0]!.evidence.at(-1)).toMatchObject({ file: ".okayed/app-privacy.json" });
     // Email Address is declared (fastlane JSON format), so the app's own manifest isn't flagged.
     expect(f.some((x) => x.message.includes("Email"))).toBe(false);
     expect(r.summary.verdict).toBe("RED");
@@ -103,7 +103,7 @@ describe("Play Console Data safety CSV", () => {
   const header = "Question ID (machine readable),Response ID (machine readable),Response value,Answer requirement,Human-friendly question label";
 
   it("reads the fixture export: data types, collected vs shared", () => {
-    const text = readFileSync(join(FIX, "android-declared-pass/.shipcheck/data-safety.csv"), "utf8");
+    const text = readFileSync(join(FIX, "android-declared-pass/.okayed/data-safety.csv"), "utf8");
     const r = parseDataSafetyCsv(text, "data-safety.csv");
     expect(r.ok).toBe(true);
     if (!r.ok) return;

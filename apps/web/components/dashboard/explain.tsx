@@ -62,7 +62,7 @@ export function ExplainFinding({ findingId }: { findingId: number }) {
       if (!res.ok) return setState({ kind: "error", message: body.error ?? `Request failed (${res.status}).`, code: body.code });
       setState({ kind: "done", result: body as Result });
     } catch {
-      setState({ kind: "error", message: "Couldn't reach ShipCheck. Check your connection and try again." });
+      setState({ kind: "error", message: "Couldn't reach Okayed. Check your connection and try again." });
     }
   }
 

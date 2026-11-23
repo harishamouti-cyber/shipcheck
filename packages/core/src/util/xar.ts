@@ -76,7 +76,7 @@ export class XarArchive {
     const enc = f.encoding ?? "application/octet-stream";
     if (enc === "application/octet-stream") return Buffer.from(raw);
     if (enc === "application/x-gzip") return raw[0] === 0x1f && raw[1] === 0x8b ? gunzipSync(raw) : inflateSync(raw);
-    throw new Error(`${path} uses ${enc} compression, which ShipCheck can't read yet`);
+    throw new Error(`${path} uses ${enc} compression, which Okayed can't read yet`);
   }
 }
 

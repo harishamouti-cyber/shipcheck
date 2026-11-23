@@ -88,7 +88,7 @@ const FASTLANE_ALIASES: Record<string, string> = {
 
 /**
  * An App Store privacy label written down as JSON (there is no Apple API to read it).
- * Accepts either ShipCheck's shape:
+ * Accepts either Okayed's shape:
  *   { "collectsData": true, "dataTypes": ["DeviceID", "Crash Data", "NSPrivacyCollectedDataTypeEmailAddress"] }
  * or the array fastlane's download_app_privacy_details_from_app_store writes:
  *   [{ "category": "DEVICE_ID", "purposes": [...], "data_protections": [...] }, ...]

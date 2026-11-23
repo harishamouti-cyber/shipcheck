@@ -4,7 +4,7 @@ import { aiErrorResponse, json } from "@/lib/ai/http";
 import { ImportFetchError, importPublicStory } from "@/lib/learning/import";
 
 /**
- * POST { url, text? } (ShipCheck staff only) → fetch a public rejection story (or use the pasted text),
+ * POST { url, text? } (Okayed staff only) → fetch a public rejection story (or use the pasted text),
  * paraphrase it, and add it to the review queue as a draft. Only our summary and the link are stored.
  */
 export async function POST(request: Request) {

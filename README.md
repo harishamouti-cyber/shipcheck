@@ -1,12 +1,12 @@
-# ShipCheck
+# Okayed
 
 **Catch App Store and Google Play rejections before you submit.**
 iOS, macOS and Android, all in one tool, running in your CI on every pull request.
 
 ```bash
-npx shipcheck ./MyApp            # Xcode (iOS or macOS), Android, Flutter, React Native or Expo project
-npx shipcheck build/MyApp.ipa    # or a built .ipa / .apk / .aab
-npx shipcheck MyMacApp.app       # a built Mac app, a .zip of one, or a .pkg installer
+npx okayed ./MyApp            # Xcode (iOS or macOS), Android, Flutter, React Native or Expo project
+npx okayed build/MyApp.ipa    # or a built .ipa / .apk / .aab
+npx okayed MyMacApp.app       # a built Mac app, a .zip of one, or a .pkg installer
 ```
 
 - **Code rules decide, not AI.** Every pass/fail comes from a plain, readable rule. No guessing.
@@ -17,17 +17,17 @@ npx shipcheck MyMacApp.app       # a built Mac app, a .zip of one, or a .pkg ins
 ## Set up in one command
 
 ```bash
-npx shipcheck init    # adds .github/workflows/shipcheck.yml for the apps it finds (iOS, macOS, Android)
+npx okayed init    # adds .github/workflows/okayed.yml for the apps it finds (iOS, macOS, Android)
 ```
 
 ## Fix it for me
 
 ```bash
-npx shipcheck fix ./MyApp            # see what can be fixed
-npx shipcheck fix ./MyApp --write    # apply it
+npx okayed fix ./MyApp            # see what can be fixed
+npx okayed fix ./MyApp --write    # apply it
 ```
 
-ShipCheck makes the mechanical fixes itself:
+Okayed makes the mechanical fixes itself:
 - It creates or updates the app's privacy manifest with the required-reason APIs your code uses, and adds the file to the Xcode target.
 - It adds missing Android foreground-service permissions.
 
@@ -36,15 +36,15 @@ Anything that's a statement to Apple or Google stays with you, listed with the e
 ## GitHub Action
 
 ```yaml
-# .github/workflows/shipcheck.yml
+# .github/workflows/okayed.yml
 on: [pull_request]
 permissions: { contents: read, pull-requests: write, security-events: write }
 jobs:
-  shipcheck:
+  okayed:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: shipcheck/action@v1
+      - uses: useokayed/action@v1
 ```
 
 One self-updating PR comment per app, inline annotations, code-scanning alerts, and a failed check on blockers.
@@ -101,8 +101,8 @@ rules stand down: Apple asks for those declarations on iOS, iPadOS, tvOS, vision
 | MAC-DIST-002 | Not signed with Developer ID and a secure timestamp (outside the store) | blocker |
 | MAC-DIST-003 | Other notarization problems (debug entitlement, old SDK, no stapled ticket) | blocker |
 
-ShipCheck picks the Mac rule set from, in order: `--distribution app-store|direct` (or `--outside-store`),
-`.shipcheck/config.json` (`{ "distribution": "direct" }`), the app's signing certificate (Developer ID means direct), else the Mac App Store.
+Okayed picks the Mac rule set from, in order: `--distribution app-store|direct` (or `--outside-store`),
+`.okayed/config.json` (`{ "distribution": "direct" }`), the app's signing certificate (Developer ID means direct), else the Mac App Store.
 Code signatures, entitlements, Hardened Runtime and timestamps are read straight from the binaries, so no Mac is needed:
 it runs the same on Linux CI. Electron apps' own JavaScript (`app.asar`) is searched too, and iPad apps with Mac Catalyst get a macOS report as well.
 
@@ -125,14 +125,14 @@ it runs the same on Linux CI. Electron apps' own JavaScript (`app.asar`) is sear
 IOS-PRIV-005 and AND-DS-001 compare the build with what you declared to the store. Neither store has an
 API that can read these declarations, so keep a copy next to your project (or add it in the dashboard):
 
-- `.shipcheck/app-privacy.json`: your App Store privacy label, e.g. `{ "collectsData": true, "dataTypes": ["Device ID", "Crash Data"] }`
+- `.okayed/app-privacy.json`: your App Store privacy label, e.g. `{ "collectsData": true, "dataTypes": ["Device ID", "Crash Data"] }`
   (names as shown in App Store Connect), or the JSON fastlane's `download_app_privacy_details_from_app_store` writes.
-- `.shipcheck/data-safety.csv`: Play Console → App content → Data safety → Export to CSV, unchanged.
+- `.okayed/data-safety.csv`: Play Console → App content → Data safety → Export to CSV, unchanged.
 
 A type listed in an SDK's own privacy manifest is a certain blocker; one we know from the SDK vendor's docs is
 a likely blocker; one implied only by a permission is a warning (on-device use doesn't count as collection).
 
-Run `npx shipcheck --rules` for the full list. Deadlines and API levels live in
+Run `npx okayed --rules` for the full list. Deadlines and API levels live in
 `packages/core/src/config/policy.json`, not in rule code.
 
 ## Options
@@ -145,7 +145,7 @@ Run `npx shipcheck --rules` for the full list. Deadlines and API levels live in
     --distribution  app-store | direct   (macOS; --outside-store is the same as direct)
     --fail-on   blocker | warning | never
     --disable   IOS-EXP-001,AND-PERM-001
-    --upload    send results (never code) to your dashboard; needs SHIPCHECK_TOKEN and SHIPCHECK_API_URL
+    --upload    send results (never code) to your dashboard; needs OKAYED_TOKEN and OKAYED_API_URL
 ```
 
 ## Develop
@@ -158,9 +158,9 @@ node packages/cli/dist/index.js fixtures/ios-fail
 ```
 
 Dashboard (`apps/web`, Next.js + Supabase): copy `apps/web/.env.example` to `apps/web/.env.local`, apply `supabase/migrations/`, then
-`pnpm --filter @shipcheck/web dev` and open http://localhost:3010. Database tests (RLS, upload API) run in-process with PGlite; no Docker needed.
+`pnpm --filter @okayed/web dev` and open http://localhost:3010. Database tests (RLS, upload API) run in-process with PGlite; no Docker needed.
 
 Structure: `apps/web` (dashboard + upload API), `packages/core` (parsers + rules, no network), `packages/cli`, `packages/action` (GitHub Action; commit `dist/` after building), `fixtures/` (pass/fail sample apps),
 `rules-db/` (rule seed for the database), `docs/STRATEGY.md` (competitors and product decisions), `docs/PRE-LAUNCH.md` (what to do before going live).
 
-> ShipCheck reduces rejection risk. It can't guarantee approval.
+> Okayed reduces rejection risk. It can't guarantee approval.

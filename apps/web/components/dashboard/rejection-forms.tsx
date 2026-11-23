@@ -44,7 +44,7 @@ export function PasteRejection({ orgId, slug, apps }: { orgId: string; slug: str
       }
       router.push(`/dashboard/${slug}/rejections/${body.id}`);
     } catch {
-      setError({ message: "Couldn't reach ShipCheck. Check your connection and try again." });
+      setError({ message: "Couldn't reach Okayed. Check your connection and try again." });
       setBusy(false);
     }
   }
@@ -115,7 +115,7 @@ export function ReplyDrafter({ rejectionId, initialReply }: { rejectionId: strin
       if (!res.ok) setError({ message: body.error ?? `Request failed (${res.status}).`, code: body.code });
       else setReply({ ...body.value, demo: body.provider === "demo" });
     } catch {
-      setError({ message: "Couldn't reach ShipCheck. Check your connection and try again." });
+      setError({ message: "Couldn't reach Okayed. Check your connection and try again." });
     }
     setBusy(false);
   }

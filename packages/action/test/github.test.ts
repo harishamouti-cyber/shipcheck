@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ScanReport } from "@shipcheck/core";
+import type { ScanReport } from "@okayed/core";
 import { annotations, isBuiltFile, rebaseEvidence } from "../src/github";
 
 const report = (inputKind: ScanReport["facts"]["inputKind"]): ScanReport =>

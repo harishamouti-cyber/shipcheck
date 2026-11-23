@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
-import { BUILTIN_RULES } from "@shipcheck/core";
+import { BUILTIN_RULES } from "@okayed/core";
 import { Button } from "@/components/ui/button";
 import { CopyCommand } from "@/components/copy-command";
 import { ControlStrip, RegMark, SeverityMark, Wordmark } from "@/components/proof/marks";
@@ -25,7 +25,7 @@ const PLANS = [
     cadence: "forever",
     for: "CLI + GitHub Action, every built-in rule, runs locally.",
     features: ["All built-in rules", "PR comments and annotations", "SARIF for code scanning", "MIT licensed"],
-    cta: { label: "npx shipcheck", href: "#run" },
+    cta: { label: "npx okayed", href: "#run" },
   },
   {
     name: "Pro",
@@ -54,10 +54,10 @@ const PLANS = [
   },
 ];
 
-const ACTION_YAML = `- uses: shipcheck/action@v1
+const ACTION_YAML = `- uses: useokayed/action@v1
   with:
     upload: true
-    api-token: \${{ secrets.SHIPCHECK_TOKEN }}
+    api-token: \${{ secrets.OKAYED_TOKEN }}
     api-url: https://your-dashboard`;
 
 export default async function Landing() {
@@ -67,7 +67,7 @@ export default async function Landing() {
       {/* ------------------------------------------------ first viewport: the press field */}
       <section className="relative bg-cyan text-ink">
         <header className="relative z-20 mx-auto flex max-w-[1320px] items-center gap-6 px-4 py-5 sm:px-8">
-          <Link href="/" aria-label="ShipCheck home">
+          <Link href="/" aria-label="Okayed home">
             <Wordmark />
           </Link>
           <nav className="ml-auto hidden items-center gap-7 text-[15px] font-medium text-cyan-ink md:flex">
@@ -88,11 +88,11 @@ export default async function Landing() {
               Pull a proof before you ship.
             </h1>
             <p className="mt-7 max-w-[34rem] text-[19px] leading-[1.5] text-cyan-ink">
-              ShipCheck reads your Xcode, Gradle, Flutter or Expo project, .ipa, .apk or .aab the way App Review will, and marks every rejection risk
+              Okayed reads your Xcode, Gradle, Flutter or Expo project, .ipa, .apk or .aab the way App Review will, and marks every rejection risk
               at the exact file and line. Plain code rules decide, not AI.
             </p>
             <div id="run" className="mt-9 flex max-w-[34rem] scroll-mt-24 flex-col gap-3 sm:flex-row">
-              <CopyCommand command="npx shipcheck ./MyApp" className="flex-1" />
+              <CopyCommand command="npx okayed ./MyApp" className="flex-1" />
               <Button asChild variant="sheet" size="lg" className="h-[52px]">
                 <Link href="/signup">
                   Open the dashboard <ArrowRight />
@@ -117,7 +117,7 @@ export default async function Landing() {
                 Every mark comes with its evidence.
               </h2>
               <p className="mt-6 max-w-[30rem] text-[17px] leading-[1.6] text-ink-2">
-                Other checkers guess. ShipCheck shows why each finding fired, how sure it is, and where Apple or Google wrote the rule,
+                Other checkers guess. Okayed shows why each finding fired, how sure it is, and where Apple or Google wrote the rule,
                 so you can fix it in minutes or decide it doesn&apos;t apply.
               </p>
             </div>
@@ -182,7 +182,7 @@ export default async function Landing() {
             <p className="mt-6 inline-flex items-center gap-2 rounded-[4px] border border-ink bg-paper px-3 py-2 text-[15px]">
               <RegMark className="size-4" />
               <span className="font-bold">{accuracy}</span>
-              <span className="text-ink-2">reported by ShipCheck users.</span>
+              <span className="text-ink-2">reported by Okayed users.</span>
             </p>
           )}
           <p className="mt-4 flex items-center gap-5 font-mono text-[12px] text-ink-2">
@@ -203,7 +203,7 @@ export default async function Landing() {
             <div className="bg-ink p-7">
               <h3 className="text-[19px] font-bold">Command line</h3>
               <p className="mt-2 text-[15px] leading-[1.55] text-white/70">Scans locally. Exit code 1 on blockers, so CI fails before the store does.</p>
-              <CopyCommand command="npx shipcheck build/MyApp.ipa" className="mt-6 border border-white/15" />
+              <CopyCommand command="npx okayed build/MyApp.ipa" className="mt-6 border border-white/15" />
             </div>
             <div className="bg-ink p-7">
               <h3 className="text-[19px] font-bold">GitHub Action</h3>
@@ -285,14 +285,14 @@ export default async function Landing() {
               Find it before App Review does.
             </h2>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <CopyCommand command="npx shipcheck" />
+              <CopyCommand command="npx okayed" />
               <Button asChild variant="sheet" size="lg" className="h-[52px]">
                 <Link href="/signup">Start free <ArrowUpRight /></Link>
               </Button>
             </div>
           </div>
           <div className="mt-16 flex flex-col gap-4 border-t border-ink/25 pt-6 text-[14px] text-cyan-ink sm:flex-row sm:items-center sm:justify-between">
-            <span className="flex items-center gap-2"><RegMark className="size-4 text-ink" /> ShipCheck reduces rejection risk. It can&apos;t guarantee approval.</span>
+            <span className="flex items-center gap-2"><RegMark className="size-4 text-ink" /> Okayed reduces rejection risk. It can&apos;t guarantee approval.</span>
             <span>MIT-licensed scanner · Not affiliated with Apple or Google</span>
           </div>
         </div>

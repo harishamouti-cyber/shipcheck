@@ -119,7 +119,7 @@ describe("respecting site terms", () => {
   });
 
   it("honours robots.txt (our agent's group first, then *)", () => {
-    const robots = "User-agent: *\nDisallow: /private\nAllow: /private/ok\n\nUser-agent: ShipCheckStoryImporter\nDisallow: /forums/drafts\n";
+    const robots = "User-agent: *\nDisallow: /private\nAllow: /private/ok\n\nUser-agent: OkayedStoryImporter\nDisallow: /forums/drafts\n";
     expect(robotsAllows(robots, "/private/x")).toBe(true); // our own group wins over *
     expect(robotsAllows(robots, "/forums/drafts/1")).toBe(false);
     expect(robotsAllows("User-agent: *\nDisallow: /private\nAllow: /private/ok", "/private/ok/1")).toBe(true);

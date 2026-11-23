@@ -72,7 +72,7 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
           <div className="bg-sheet p-6">
             <h2 className="text-[16px] font-bold">Try it locally first</h2>
             <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">No account needed. Nothing leaves your machine.</p>
-            <CopyCommand command="npx shipcheck ./MyApp" tone="sheet" className="mt-5" />
+            <CopyCommand command="npx okayed ./MyApp" tone="sheet" className="mt-5" />
           </div>
         </section>
       ) : (

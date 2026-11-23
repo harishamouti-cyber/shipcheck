@@ -21,7 +21,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ org: 
         <h1 id="tokens-h" className="font-display text-[30px] font-extrabold leading-none tracking-[-0.03em]">API tokens</h1>
         <p className="mt-3 max-w-[62ch] text-[15px] text-ink-2">
           The CLI and GitHub Action use a token to upload scan results to <b className="text-ink">{org.name}</b>. Store it as a CI secret
-          (for example <code className="font-mono text-[13px]">SHIPCHECK_TOKEN</code>). Uploads contain findings only, never source code.
+          (for example <code className="font-mono text-[13px]">OKAYED_TOKEN</code>). Uploads contain findings only, never source code.
         </p>
         {canManage ? (
           <>

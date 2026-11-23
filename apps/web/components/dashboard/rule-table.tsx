@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { BUILTIN_RULES } from "@shipcheck/core";
+import { BUILTIN_RULES } from "@okayed/core";
 import { SeverityMark } from "@/components/proof/marks";
 import { timeAgo } from "@/lib/format";
 import type { SeenCount } from "@/lib/learning/data";
@@ -74,7 +74,7 @@ export function AccuracyFigure({ caught, total, className }: { caught: number; t
         <span className="text-[22px] text-ink-3">of {total}</span>
       </p>
       <p className="mt-2 text-[14.5px] text-ink-2">
-        real rejections were flagged by ShipCheck before submission <span className="font-mono text-[12.5px] text-ink-3">({pct}%)</span>
+        real rejections were flagged by Okayed before submission <span className="font-mono text-[12.5px] text-ink-3">({pct}%)</span>
       </p>
     </div>
   );

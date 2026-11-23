@@ -3,7 +3,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { anon, as, createUser, fixtureReports, freshDb, rejects, user } from "./db";
 
 /**
- * Phase 5: platform admins (ShipCheck staff), the review queue, rule specs,
+ * Phase 5: platform admins (Okayed staff), the review queue, rule specs,
  * "times seen" counts and accuracy tracking, all enforced in Postgres.
  */
 
@@ -79,8 +79,8 @@ describe("platform admins", () => {
   });
 
   it("members can't call admin functions or read rule specs", async () => {
-    expect(await rejects(review(alice, rejA, "approved", ["IOS-PERM-001"]))).toMatch(/Only ShipCheck staff/);
-    expect(await rejects(addPublic(alice, "https://example.com/story"))).toMatch(/Only ShipCheck staff/);
+    expect(await rejects(review(alice, rejA, "approved", ["IOS-PERM-001"]))).toMatch(/Only Okayed staff/);
+    expect(await rejects(addPublic(alice, "https://example.com/story"))).toMatch(/Only Okayed staff/);
     expect(await q(alice, "select * from public.rule_specs")).toHaveLength(0);
     // ...and can't write the review columns directly either.
     await rejects(q(alice, "update public.rejections set status = 'approved', reviewed_by = $1", [alice]));

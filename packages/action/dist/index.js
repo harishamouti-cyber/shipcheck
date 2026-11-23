@@ -12949,8 +12949,8 @@ function parseAppPrivacy(input, file) {
   if (collectsFlag === false && types.length) warnings.push("The label says Data Not Collected but also lists data types; we compared using the listed types.");
   return { ok: true, declaration: { source: "file", collectsData: types.length > 0 || collectsFlag === true, dataTypes: types, file }, warnings };
 }
-var APP_PRIVACY_FILE = ".shipcheck/app-privacy.json";
-var DATA_SAFETY_FILE = ".shipcheck/data-safety.csv";
+var APP_PRIVACY_FILE = ".okayed/app-privacy.json";
+var DATA_SAFETY_FILE = ".okayed/data-safety.csv";
 function attachDeclarationFiles(facts, root) {
   if (facts.ios) {
     const path = join2(root, APP_PRIVACY_FILE);
@@ -14499,7 +14499,7 @@ function chooseDistribution(option, certKind) {
   return { distribution: "app-store", distributionSource: "default" };
 }
 function readDistributionConfig(dir) {
-  const text = readText(join5(dir, ".shipcheck", "config.json"));
+  const text = readText(join5(dir, ".okayed", "config.json"));
   if (!text) return void 0;
   try {
     const d = JSON.parse(text);
@@ -14934,7 +14934,7 @@ var XarArchive = class {
     const enc = f.encoding ?? "application/octet-stream";
     if (enc === "application/octet-stream") return Buffer.from(raw);
     if (enc === "application/x-gzip") return raw[0] === 31 && raw[1] === 139 ? gunzipSync(raw) : inflateSync(raw);
-    throw new Error(`${path} uses ${enc} compression, which ShipCheck can't read yet`);
+    throw new Error(`${path} uses ${enc} compression, which Okayed can't read yet`);
   }
 };
 function matchInstallerCert(text) {
@@ -15008,7 +15008,7 @@ function parsePkg(path, opts = {}) {
     else if (raw.subarray(0, 6).toString("latin1").startsWith("0707")) cpio = raw;
     else {
       const kind = raw.subarray(0, 4).toString("latin1") === "pbzx" ? "pbzx (LZMA)" : raw.subarray(0, 3).toString("latin1") === "BZh" ? "bzip2" : "an unknown format";
-      notAudited.push(`${p} is compressed with ${kind}, which ShipCheck can't unpack yet. Scan the .app instead.`);
+      notAudited.push(`${p} is compressed with ${kind}, which Okayed can't unpack yet. Scan the .app instead.`);
       continue;
     }
     entries.push(...parseCpio(cpio));
@@ -16855,7 +16855,7 @@ var EXPO_PLUGINS = {
   "expo-sensors": { ios: { motionPermission: ["NSMotionUsageDescription", "Allow $(PRODUCT_NAME) to access your device motion"] } }
 };
 function readExpoConfig(root) {
-  for (const name of [".shipcheck/expo-config.json", "app.json"]) {
+  for (const name of [".okayed/expo-config.json", "app.json"]) {
     const file = join10(root, name);
     const text = readText(file);
     if (!text) continue;
@@ -16876,10 +16876,10 @@ function parseExpoProject(root, platforms) {
   const baseNotes = [
     "Expo managed project: native files are generated at prebuild. Results come from app.json, its config plugins, package.json and your JS/TS code; scan the built .ipa / .aab for the final word."
   ];
-  const complete = !hasDynamicConfig || cfgFile === ".shipcheck/expo-config.json";
+  const complete = !hasDynamicConfig || cfgFile === ".okayed/expo-config.json";
   if (!complete) {
     baseNotes.push(
-      `${hasDynamicConfig} is code, so ShipCheck doesn't run it: purpose strings, permissions and targetSdk weren't checked. Save the resolved config with \`npx expo config --json > .shipcheck/expo-config.json\` and scan again.`
+      `${hasDynamicConfig} is code, so Okayed doesn't run it: purpose strings, permissions and targetSdk weren't checked. Save the resolved config with \`npx expo config --json > .okayed/expo-config.json\` and scan again.`
     );
   }
   const plugins = (cfg.plugins ?? []).map((p) => Array.isArray(p) ? { name: p[0], opts: p[1] ?? {} } : { name: p, opts: {} });
@@ -18996,8 +18996,8 @@ var policy_default = {
 var VERSION = "0.1.0";
 var DEFAULT_POLICY = policy_default;
 var NO_DECLARATION = {
-  app_store: "App Store privacy label wasn't compared (IOS-PRIV-005): add .shipcheck/app-privacy.json, or add the label in the dashboard.",
-  google_play: "Google Play Data safety form wasn't compared (AND-DS-001): add .shipcheck/data-safety.csv (Play Console export), or upload it in the dashboard."
+  app_store: "App Store privacy label wasn't compared (IOS-PRIV-005): add .okayed/app-privacy.json, or add the label in the dashboard.",
+  google_play: "Google Play Data safety form wasn't compared (AND-DS-001): add .okayed/data-safety.csv (Play Console export), or upload it in the dashboard."
 };
 var SEV_ORDER = { blocker: 0, warning: 1, info: 2 };
 function ruleApplies(rule, facts) {
@@ -19031,7 +19031,7 @@ function runRules(facts, opts = {}) {
   }
   findings.sort((a, b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || a.ruleId.localeCompare(b.ruleId));
   return {
-    tool: { name: "shipcheck", version: VERSION },
+    tool: { name: "okayed", version: VERSION },
     scannedAt: ctx.now.toISOString(),
     facts: {
       platform: facts.platform,
@@ -19077,7 +19077,7 @@ var bold = c("1");
 var EMOJI = { blocker: "\u{1F6D1}", warning: "\u26A0\uFE0F", info: "\u2139\uFE0F" };
 var VERDICT = { RED: "\u{1F534}", YELLOW: "\u{1F7E1}", GREEN: "\u{1F7E2}" };
 function toMarkdown(reports) {
-  const out = ["<!-- shipcheck-report -->", "## ShipCheck"];
+  const out = ["<!-- okayed-report -->", "## Okayed"];
   for (const r of reports) {
     const f = r.facts;
     const name = f.platform === "ios" ? "iOS" : f.platform === "android" ? "Android" : "macOS";
@@ -19113,7 +19113,7 @@ function toMarkdown(reports) {
     }
   }
   out.push("");
-  out.push("<sub>ShipCheck reduces rejection risk; it can't guarantee approval.</sub>");
+  out.push("<sub>Okayed reduces rejection risk; it can't guarantee approval.</sub>");
   return out.join("\n");
 }
 function esc(s) {
@@ -19142,9 +19142,9 @@ function toSarif(reports) {
     runs: [{
       tool: {
         driver: {
-          name: "ShipCheck",
+          name: "Okayed",
           version: reports[0]?.tool.version ?? "0.0.0",
-          informationUri: "https://github.com/shipcheck/shipcheck",
+          informationUri: "https://github.com/okayed/okayed",
           rules: [...rules.values()].map((r) => ({
             id: r.id,
             name: r.id.replace(/-/g, ""),
@@ -19214,7 +19214,7 @@ async function upsertComment(target, body, f = fetch) {
     accept: "application/vnd.github+json",
     "x-github-api-version": "2022-11-28",
     "content-type": "application/json",
-    "user-agent": "shipcheck-action"
+    "user-agent": "okayed-action"
   };
   const base = `${target.apiUrl.replace(/\/$/, "")}/repos/${target.repo}/issues`;
   let existing;
@@ -19244,7 +19244,7 @@ function fitComment(body, limit2 = 65e3) {
 async function uploadReports(reports, apiUrl, token, meta) {
   const res = await fetch(`${apiUrl.replace(/\/$/, "")}/api/v1/scans`, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${token}`, "user-agent": "shipcheck-action" },
+    headers: { "content-type": "application/json", authorization: `Bearer ${token}`, "user-agent": "okayed-action" },
     body: JSON.stringify(toUploadPayload(reports, meta)),
     signal: AbortSignal.timeout(3e4)
   });
@@ -19280,16 +19280,16 @@ async function main() {
   try {
     reports = parseInput(target, { platform, distribution }).map((facts) => runRules(facts, { disabled }));
   } catch (e) {
-    process.stdout.write(`::error title=ShipCheck::${e.message}
+    process.stdout.write(`::error title=Okayed::${e.message}
 `);
     process.exitCode = 1;
     return;
   }
   reports = rebaseEvidence(reports, relative2(workspace, target));
   const key = `${inputPath}${platform ? `:${platform}` : ""}`;
-  const marker = `<!-- shipcheck-report:${key} -->`;
-  let markdown = toMarkdown(reports).replace("<!-- shipcheck-report -->", marker);
-  const sarifFile = join12(env("RUNNER_TEMP", workspace), `shipcheck-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
+  const marker = `<!-- okayed-report:${key} -->`;
+  let markdown = toMarkdown(reports).replace("<!-- okayed-report -->", marker);
+  const sarifFile = join12(env("RUNNER_TEMP", workspace), `okayed-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
   writeFileSync(sarifFile, JSON.stringify(toSarif(reports), null, 2));
   const summaryFile = env("GITHUB_STEP_SUMMARY");
   if (summaryFile) appendFileSync(summaryFile, markdown.replace(marker, "") + "\n");
@@ -19306,7 +19306,7 @@ async function main() {
   const failed = failOn === "blocker" && blockers > 0 || failOn === "warning" && blockers + warnings > 0;
   setOutput("failed", failed ? "true" : "false");
   for (const r of reports) {
-    process.stdout.write(`ShipCheck ${r.facts.platform}${r.facts.module ? ` (${r.facts.module})` : ""}: ${r.summary.verdict} ${r.summary.score}/100 \u2014 ${r.summary.blocker} blocker, ${r.summary.warning} warning, ${r.summary.info} info
+    process.stdout.write(`Okayed ${r.facts.platform}${r.facts.module ? ` (${r.facts.module})` : ""}: ${r.summary.verdict} ${r.summary.score}/100 \u2014 ${r.summary.blocker} blocker, ${r.summary.warning} warning, ${r.summary.info} info
 `);
   }
   if (env("SC_UPLOAD") === "true") {
@@ -19314,7 +19314,7 @@ async function main() {
     const label = (i) => links.length > 1 ? `scan ${i + 1}` : "view this scan";
     if (links.length) markdown += `
 
-**ShipCheck dashboard:** ${links.map((u, i) => `[${label(i)}](${u})`).join(" \xB7 ")}`;
+**Okayed dashboard:** ${links.map((u, i) => `[${label(i)}](${u})`).join(" \xB7 ")}`;
   }
   if (env("SC_COMMENT", "true") !== "true") return;
   const prNumber = pullRequestNumber();
@@ -19324,7 +19324,7 @@ async function main() {
   }
   const token = env("SC_TOKEN");
   if (!token) {
-    process.stdout.write("::warning title=ShipCheck::No token available; skipping PR comment.\n");
+    process.stdout.write("::warning title=Okayed::No token available; skipping PR comment.\n");
     return;
   }
   try {
@@ -19335,7 +19335,7 @@ async function main() {
     process.stdout.write(`PR comment ${result}.
 `);
   } catch (e) {
-    process.stdout.write(`::warning title=ShipCheck::Could not post the PR comment (${e.message.slice(0, 200)}). Add "permissions: pull-requests: write" to the workflow. Results are still in the job summary.
+    process.stdout.write(`::warning title=Okayed::Could not post the PR comment (${e.message.slice(0, 200)}). Add "permissions: pull-requests: write" to the workflow. Results are still in the job summary.
 `);
   }
 }
@@ -19343,13 +19343,13 @@ async function upload(reports) {
   const apiToken = env("SC_API_TOKEN");
   const apiUrl = env("SC_API_URL");
   if (!apiToken || !apiUrl) {
-    process.stdout.write("::warning title=ShipCheck::upload is on but api-token or api-url is empty; skipping the dashboard upload.\n");
+    process.stdout.write("::warning title=Okayed::upload is on but api-token or api-url is empty; skipping the dashboard upload.\n");
     return [];
   }
   process.stdout.write(`::add-mask::${apiToken}
 `);
   if (!/^https:\/\//.test(apiUrl) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(apiUrl)) {
-    process.stdout.write("::warning title=ShipCheck::api-url must start with https://; skipping the dashboard upload.\n");
+    process.stdout.write("::warning title=Okayed::api-url must start with https://; skipping the dashboard upload.\n");
     return [];
   }
   try {
@@ -19361,11 +19361,11 @@ async function upload(reports) {
       prNumber: pullRequestNumber()
     });
     const links = result.scans.map((s) => s.url).filter((u) => Boolean(u));
-    process.stdout.write(`Uploaded ${result.scans.length} scan(s) to the ShipCheck dashboard.
+    process.stdout.write(`Uploaded ${result.scans.length} scan(s) to the Okayed dashboard.
 `);
     return links;
   } catch (e) {
-    process.stdout.write(`::warning title=ShipCheck::Dashboard upload failed (${e.message.slice(0, 200)}).
+    process.stdout.write(`::warning title=Okayed::Dashboard upload failed (${e.message.slice(0, 200)}).
 `);
     return [];
   }
@@ -19390,7 +19390,7 @@ function pullRequestNumber() {
   }
 }
 main().catch((e) => {
-  process.stdout.write(`::error title=ShipCheck::${e.stack ?? e}
+  process.stdout.write(`::error title=Okayed::${e.stack ?? e}
 `);
   process.exitCode = 1;
 });

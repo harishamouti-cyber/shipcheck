@@ -25,7 +25,7 @@ export default async function StoresPage({ params }: { params: Promise<{ org: st
       <header>
         <h1 className="font-display text-[30px] font-extrabold leading-none tracking-[-0.03em]">Store accounts</h1>
         <p className="mt-3 max-w-[64ch] text-[15px] text-ink-2">
-          ShipCheck compares what each build collects with what you declared to the store: the App Store privacy label and the Google Play
+          Okayed compares what each build collects with what you declared to the store: the App Store privacy label and the Google Play
           Data safety form. It only ever reads. It never writes anything to Apple or Google.
         </p>
       </header>
@@ -54,7 +54,7 @@ export default async function StoresPage({ params }: { params: Promise<{ org: st
             <p className="font-bold text-amber-text">Apple&apos;s API can&apos;t read privacy labels</p>
             <p className="mt-1 text-ink-2">
               The official App Store Connect API has no endpoint for App Privacy details, so no tool can fetch your label with an API key. With
-              a key connected, ShipCheck checks each app exists and links you straight to it in App Store Connect; you then tick the label&apos;s
+              a key connected, Okayed checks each app exists and links you straight to it in App Store Connect; you then tick the label&apos;s
               data types on the app&apos;s page (or upload fastlane&apos;s JSON). Without a key, everything else still works.
             </p>
           </div>
@@ -111,7 +111,7 @@ export default async function StoresPage({ params }: { params: Promise<{ org: st
                       , create a <b className="text-ink">Team Key</b> with the <b className="text-ink">Developer</b> role (the lowest role that can list apps; Apple has no read-only role). Only the Account Holder or an Admin can do this.
                     </li>
                     <li>Download the .p8 file (Apple lets you download it once) and copy the Issuer ID and Key ID shown on that page.</li>
-                    <li>Fill in the form below. ShipCheck only ever sends GET requests with it.</li>
+                    <li>Fill in the form below. Okayed only ever sends GET requests with it.</li>
                   </ol>
                   <ConnectAppleForm orgId={org.id} replacing={!!asc} />
                 </div>
@@ -134,7 +134,7 @@ export default async function StoresPage({ params }: { params: Promise<{ org: st
         </div>
         <div className="space-y-4 p-5 text-[14.5px]">
           <p className="max-w-[68ch] text-ink-2">
-            Google&apos;s Play Developer API can only <i>write</i> the Data safety form, not read it, so ShipCheck doesn&apos;t ask for a Google
+            Google&apos;s Play Developer API can only <i>write</i> the Data safety form, not read it, so Okayed doesn&apos;t ask for a Google
             key. Export the form instead: <b className="text-ink">Play Console → your app → App content → Data safety → Export to CSV</b>, then upload
             it on the app&apos;s page.
           </p>

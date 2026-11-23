@@ -30,7 +30,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   });
   if (error) {
     if (!error.status || error.status >= 500 || /fetch failed/i.test(error.message))
-      return { error: "We couldn't reach ShipCheck's servers. Check your connection and try again." };
+      return { error: "We couldn't reach Okayed's servers. Check your connection and try again." };
     return { error: error.message || "Sign-up didn't go through. Try again." };
   }
   if (data.session) redirect("/dashboard");

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
-import { BUILTIN_RULES } from "@shipcheck/core";
+import { BUILTIN_RULES } from "@okayed/core";
 import { getOrg, getRejection } from "@/lib/data";
 import { PLATFORM_LABEL, fullDate } from "@/lib/format";
 import { SeverityMark } from "@/components/proof/marks";
@@ -51,7 +51,7 @@ export default async function RejectionPage({ params }: { params: Promise<{ org:
       </section>
 
       <section className="mt-8" aria-labelledby="rules-h">
-        <h2 id="rules-h" className="text-[18px] font-bold">ShipCheck rules that catch this</h2>
+        <h2 id="rules-h" className="text-[18px] font-bold">Okayed rules that catch this</h2>
         {rules.length === 0 ? (
           <p className="mt-3 rounded-[6px] border border-dashed border-rule bg-sheet p-5 text-[14.5px] text-ink-2">
             No built-in rule covers this yet. It&apos;s saved as a draft so the rules team can turn it into a new check.

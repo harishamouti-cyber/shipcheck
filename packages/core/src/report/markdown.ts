@@ -5,7 +5,7 @@ const VERDICT = { RED: "🔴", YELLOW: "🟡", GREEN: "🟢" } as const;
 
 /** Markdown for PR comments. The marker comment lets the GitHub Action update one comment in place. */
 export function toMarkdown(reports: ScanReport[]): string {
-  const out: string[] = ["<!-- shipcheck-report -->", "## ShipCheck"];
+  const out: string[] = ["<!-- okayed-report -->", "## Okayed"];
   for (const r of reports) {
     const f = r.facts;
     const name = f.platform === "ios" ? "iOS" : f.platform === "android" ? "Android" : "macOS";
@@ -41,7 +41,7 @@ export function toMarkdown(reports: ScanReport[]): string {
     }
   }
   out.push("");
-  out.push("<sub>ShipCheck reduces rejection risk; it can't guarantee approval.</sub>");
+  out.push("<sub>Okayed reduces rejection risk; it can't guarantee approval.</sub>");
   return out.join("\n");
 }
 

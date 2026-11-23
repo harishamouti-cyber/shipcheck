@@ -12,7 +12,7 @@ const byRule = (r: ScanReport, id: string) => r.findings.filter((f) => f.ruleId 
 
 /** Copy a fixture, apply edits (path → content, or a function of the old content), scan it. */
 function variant(fixture: string, edits: Record<string, string | ((old: string) => string) | null>): ScanReport {
-  const dir = mkdtempSync(join(tmpdir(), "shipcheck-p10-"));
+  const dir = mkdtempSync(join(tmpdir(), "okayed-p10-"));
   cpSync(join(FIX, fixture), dir, { recursive: true });
   for (const [p, e] of Object.entries(edits)) {
     const full = join(dir, p);
@@ -30,7 +30,7 @@ const addPlist = (xml: string) => (old: string) => old.replace(/<\/dict>\s*<\/pl
 
 describe("IOS-SDK-001: SDK minimum (Xcode 26 / iOS 26 SDK)", () => {
   const ipa = (sdk: string) => {
-    const dir = mkdtempSync(join(tmpdir(), "shipcheck-sdk-"));
+    const dir = mkdtempSync(join(tmpdir(), "okayed-sdk-"));
     const p = join(dir, "a.ipa");
     writeFileSync(p, buildZip([
       { name: "Payload/A.app/Info.plist", data: plistXml(`<key>CFBundleIdentifier</key><string>com.example.sdk</string><key>CFBundleExecutable</key><string>A</string><key>DTSDKName</key><string>${sdk}</string><key>DTXcode</key><string>1640</string>`) },

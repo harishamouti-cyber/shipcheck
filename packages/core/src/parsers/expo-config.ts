@@ -41,9 +41,9 @@ type ExpoConfig = {
   android?: { package?: string; versionCode?: number; permissions?: string[]; blockedPermissions?: string[] };
 };
 
-/** Read app.json (or the JSON printed by `npx expo config --json`, saved as .shipcheck/expo-config.json). */
+/** Read app.json (or the JSON printed by `npx expo config --json`, saved as .okayed/expo-config.json). */
 export function readExpoConfig(root: string): { config: ExpoConfig; file: string; text: string } | undefined {
-  for (const name of [".shipcheck/expo-config.json", "app.json"]) {
+  for (const name of [".okayed/expo-config.json", "app.json"]) {
     const file = join(root, name);
     const text = readText(file);
     if (!text) continue;
@@ -71,10 +71,10 @@ export function parseExpoProject(root: string, platforms: { ios: boolean; androi
     "Expo managed project: native files are generated at prebuild. Results come from app.json, its config plugins, package.json and your JS/TS code; scan the built .ipa / .aab for the final word.",
   ];
   // app.config.js/ts is code (we never run it) and can add or change anything in app.json.
-  const complete = !hasDynamicConfig || cfgFile === ".shipcheck/expo-config.json";
+  const complete = !hasDynamicConfig || cfgFile === ".okayed/expo-config.json";
   if (!complete) {
     baseNotes.push(
-      `${hasDynamicConfig} is code, so ShipCheck doesn't run it: purpose strings, permissions and targetSdk weren't checked. Save the resolved config with \`npx expo config --json > .shipcheck/expo-config.json\` and scan again.`,
+      `${hasDynamicConfig} is code, so Okayed doesn't run it: purpose strings, permissions and targetSdk weren't checked. Save the resolved config with \`npx expo config --json > .okayed/expo-config.json\` and scan again.`,
     );
   }
 

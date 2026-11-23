@@ -2,28 +2,20 @@
 
 _Written 2026-11-23. Costs are list prices found that day; check them before paying._
 
-## 0. The name (decide first)
+## 0. The name: Okayed (chosen 2026-11-24)
 
-"ShipCheck" is already in use by others:
-- npm `shipcheck`: a competing App Store rejection scanner for React Native apps.
-- npm `@shipcheck/core` and getshipcheck.com: a security scanner also called ShipCheck.
-- The GitHub user `shipcheck`.
-- shipcheck.io, .ai, .dev and .app are all registered.
+The product was first called ShipCheck. That name is taken: npm `shipcheck` is a competing App Store
+scanner, `@shipcheck/core` and getshipcheck.com are another "ShipCheck", and every ShipCheck domain is
+registered. So the product is now **Okayed**.
 
-Launching under that name means confused customers, a fight over search results, and a real
-trademark risk. Pick the final name **before** anything goes public. Renaming the code takes about an hour.
+| Where | Name | Status (checked 2026-11-24) |
+|---|---|---|
+| Install command | `npx okayed` (npm package `okayed`) | free |
+| Website | **okayed.dev** (or useokayed.com) | free, to buy |
+| GitHub organization | **useokayed** (`okayed` is a taken user name) | free |
+| GitHub Action | `useokayed/action@v1` | ready once the org exists |
 
-Five names that are free on npm and GitHub, checked 2026-11-23:
-
-| Name | npm | GitHub | Free domains | Feel |
-|---|---|---|---|---|
-| **StoreProof** | free | free | storeproof.dev, storeproof.app, storeproof.io | Matches the "proof" design and the stamped verdict. Two unrelated small apps use the word (a receipt tracker and a Shopify tool). |
-| **SubmitProof** | free | free | submitproof.dev, submitproof.app | Says exactly when you use it: right before you submit. |
-| **PassReview** | free | free | passreview.dev, passreview.app | The outcome people want, in plain words. |
-| **Rejectless** | free | free | rejectless.dev | Bold, says the promise. |
-| **ReviewLint** | free | taken (use an org like `reviewlint-dev`) | **reviewlint.com**, .dev, .app | Developer-y ("lint"). The only one with the .com free. |
-
-Before you commit to a name, run a quick trademark search (USPTO / EUIPO) or ask a lawyer.
+Before buying the domain, run a quick trademark search (USPTO / EUIPO) for "Okayed" in software.
 
 ## 1. The free setup
 
@@ -46,8 +38,8 @@ Everything except the domain can run free. A domain costs about $10–15 a year 
 
 | # | Step | Who |
 |---|---|---|
-| 1 | Pick the name (section 0). | You |
-| 2 | Rename the code, website and docs to it. | Me |
+| 1 | Pick the name: **Okayed** ✓ | Done |
+| 2 | Rename the code, website and docs to it. | Done |
 | 3 | Buy the domain. | You |
 | 4 | Create the npm account and the GitHub organization (both free, both with 2-factor login). | You |
 | 5 | Get the CLI ready to publish (package details, README for npm). Put the GitHub Action in its own public repository, ready for the Marketplace. The scanner, CLI and Action are open source (MIT), as the strategy says; the dashboard stays private. | Me |

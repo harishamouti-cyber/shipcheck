@@ -24,7 +24,7 @@ export default async function RejectionsPage({ params }: { params: Promise<{ org
         )}
       </div>
       <p className="mt-3 max-w-[65ch] text-[15.5px] text-ink-2">
-        Paste a rejection from App Review or Google Play. ShipCheck breaks it down, links the rule that would have caught it, and drafts your reply.
+        Paste a rejection from App Review or Google Play. Okayed breaks it down, links the rule that would have caught it, and drafts your reply.
       </p>
 
       <section className="mt-8 rounded-[6px] border border-rule bg-sheet p-5 sm:p-6">
@@ -34,7 +34,7 @@ export default async function RejectionsPage({ params }: { params: Promise<{ org
       <h2 className="mt-12 text-[18px] font-bold">Earlier rejections</h2>
       {rejections.length === 0 ? (
         <p className="mt-3 rounded-[6px] border border-dashed border-rule bg-sheet p-6 text-[14.5px] text-ink-2">
-          None yet. Each rejection you add here helps ShipCheck catch the same problem before your next submission.
+          None yet. Each rejection you add here helps Okayed catch the same problem before your next submission.
         </p>
       ) : (
         <ul className="mt-4 divide-y divide-rule overflow-hidden rounded-[6px] border border-rule bg-sheet">

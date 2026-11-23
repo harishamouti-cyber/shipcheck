@@ -16,15 +16,15 @@ import {
   type MacDistribution,
   type Platform,
   type ScanReport,
-} from "@shipcheck/core";
+} from "@okayed/core";
 
 const HELP = `
-ShipCheck ${VERSION} — catch App Store & Google Play rejections before you submit.
+Okayed ${VERSION} — catch App Store & Google Play rejections before you submit.
 
 Usage
-  npx shipcheck [path] [options]
-  npx shipcheck fix [path] [--write]   Fix what can be fixed safely; list the rest
-  npx shipcheck init [path] [--force]  Add the GitHub Action workflow to this repo
+  npx okayed [path] [options]
+  npx okayed fix [path] [--write]   Fix what can be fixed safely; list the rest
+  npx okayed init [path] [--force]  Add the GitHub Action workflow to this repo
 
   path            Project folder (Xcode, Android, Flutter, React Native, Expo), .ipa, .apk, .aab,
                   a macOS .app (or a .zip of one) or .pkg. Default: .
@@ -36,16 +36,16 @@ Options
   -p, --platform  ios | macos | android   Only scan one platform of a multi-platform repo
       --distribution  app-store | direct   macOS: Mac App Store rules (default), or
                   direct download (Developer ID, hardened runtime, notarization).
-                  Default: .shipcheck/config.json, else the app's signing certificate, else app-store
+                  Default: .okayed/config.json, else the app's signing certificate, else app-store
       --outside-store Same as --distribution direct
       --fail-on   blocker | warning | never   Exit 1 when findings at this level exist (default: blocker)
       --disable   Comma-separated rule IDs to skip
       --rules     List all built-in rules and exit
 
 Dashboard upload (opt-in; sends scan results only, never source code)
-      --upload    Upload results to your ShipCheck dashboard
-      --token     Organization API token (or set SHIPCHECK_TOKEN; preferred)
-      --api-url   Dashboard URL (or set SHIPCHECK_API_URL)
+      --upload    Upload results to your Okayed dashboard
+      --token     Organization API token (or set OKAYED_TOKEN; preferred)
+      --api-url   Dashboard URL (or set OKAYED_API_URL)
       --app-name  Display name for an app the dashboard hasn't seen yet
   -v, --version   Print version
   -h, --help      Show this help
@@ -102,11 +102,11 @@ async function main(): Promise<number> {
   if (args.positionals[0] === "init") return runInit(args.positionals[1] ?? ".", { force: !!o.force, distribution });
   if (args.positionals[0] === "fix") return runFix(args.positionals[1] ?? ".", { platform, distribution, write: !!o.write });
   const target = args.positionals[0] ?? ".";
-  const token = o.token ? String(o.token) : process.env.SHIPCHECK_TOKEN;
-  const apiUrl = o["api-url"] ? String(o["api-url"]) : process.env.SHIPCHECK_API_URL;
+  const token = o.token ? String(o.token) : process.env.OKAYED_TOKEN;
+  const apiUrl = o["api-url"] ? String(o["api-url"]) : process.env.OKAYED_API_URL;
   if (o.upload) {
-    if (!token) return fail("--upload needs an API token: set SHIPCHECK_TOKEN (create one in the dashboard under Settings → API tokens)");
-    if (!apiUrl) return fail("--upload needs the dashboard URL: set SHIPCHECK_API_URL or pass --api-url");
+    if (!token) return fail("--upload needs an API token: set OKAYED_TOKEN (create one in the dashboard under Settings → API tokens)");
+    if (!apiUrl) return fail("--upload needs the dashboard URL: set OKAYED_API_URL or pass --api-url");
     // Tokens only travel over HTTPS, except to a dashboard running on this machine.
     if (!/^https:\/\//.test(apiUrl) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(apiUrl))
       return fail(`--api-url must start with https:// (got ${apiUrl})`);
@@ -133,10 +133,10 @@ async function main(): Promise<number> {
     try {
       const meta = { source: "cli" as const, ...gitMeta(target), appName: o["app-name"] ? String(o["app-name"]) : undefined };
       const result = await uploadReports(reports, { apiUrl, token, meta });
-      for (const s of result.scans) process.stderr.write(`shipcheck: uploaded → ${s.url ?? s.scanId}\n`);
+      for (const s of result.scans) process.stderr.write(`okayed: uploaded → ${s.url ?? s.scanId}\n`);
     } catch (e) {
       // The scan result still decides the exit code; a failed upload is reported, not hidden.
-      process.stderr.write(`shipcheck: ${(e as Error).message}\n`);
+      process.stderr.write(`okayed: ${(e as Error).message}\n`);
       if (failOn !== "never") return 2;
     }
   }
@@ -149,7 +149,7 @@ async function main(): Promise<number> {
 }
 
 /**
- * `shipcheck fix`: show (or with --write, apply) the mechanical fixes, then list what needs a person.
+ * `okayed fix`: show (or with --write, apply) the mechanical fixes, then list what needs a person.
  * Exit 0 when nothing is left that blocks, 1 when blockers remain after the fixes.
  */
 function runFix(target: string, opts: { platform?: Platform; distribution?: MacDistribution; write: boolean }): number {
@@ -159,7 +159,7 @@ function runFix(target: string, opts: { platform?: Platform; distribution?: MacD
     for (const facts of parseInput(target, { platform: opts.platform, distribution: opts.distribution })) {
       const report = runRules(facts);
       const plan = planFixes(facts, report);
-      print(`\nShipCheck fix · ${facts.platform}${facts.module ? ` (${facts.module})` : ""} · ${facts.bundleId ?? facts.root}`);
+      print(`\nOkayed fix · ${facts.platform}${facts.module ? ` (${facts.module})` : ""} · ${facts.bundleId ?? facts.root}`);
       if (plan.actions.length) {
         print(opts.write ? "\n  Fixed:" : "\n  Can fix (run again with --write):");
         for (const a of plan.actions) {
@@ -168,7 +168,7 @@ function runFix(target: string, opts: { platform?: Platform; distribution?: MacD
         }
         if (opts.write) applyFixes(facts.root, plan.actions);
         total += plan.actions.length;
-      } else print("\n  Nothing ShipCheck can fix automatically.");
+      } else print("\n  Nothing Okayed can fix automatically.");
       if (plan.manual.length) {
         print("\n  Needs you:");
         for (const m of plan.manual) {
@@ -181,11 +181,11 @@ function runFix(target: string, opts: { platform?: Platform; distribution?: MacD
   } catch (e) {
     return fail((e as Error).message);
   }
-  print(`\n${opts.write ? `Applied ${total} fix${total === 1 ? "" : "es"}.` : total ? `${total} fix${total === 1 ? "" : "es"} ready: run \`npx shipcheck fix ${target} --write\`.` : ""} ${blockersLeft ? `${blockersLeft} blocker${blockersLeft === 1 ? "" : "s"} still need${blockersLeft === 1 ? "s" : ""} you.` : ""}`.trim());
+  print(`\n${opts.write ? `Applied ${total} fix${total === 1 ? "" : "es"}.` : total ? `${total} fix${total === 1 ? "" : "es"} ready: run \`npx okayed fix ${target} --write\`.` : ""} ${blockersLeft ? `${blockersLeft} blocker${blockersLeft === 1 ? "" : "s"} still need${blockersLeft === 1 ? "s" : ""} you.` : ""}`.trim());
   return blockersLeft ? 1 : 0;
 }
 
-/** `shipcheck init`: write .github/workflows/shipcheck.yml for the apps found in this repo. */
+/** `okayed init`: write .github/workflows/okayed.yml for the apps found in this repo. */
 function runInit(target: string, opts: { force: boolean; distribution?: MacDistribution }): number {
   const root = resolve(target);
   let found: { platform: Platform; distribution?: MacDistribution }[];
@@ -194,14 +194,14 @@ function runInit(target: string, opts: { force: boolean; distribution?: MacDistr
   } catch (e) {
     return fail(`${(e as Error).message} Run init from your app's repository root (or pass its path).`);
   }
-  const file = join(root, ".github", "workflows", "shipcheck.yml");
+  const file = join(root, ".github", "workflows", "okayed.yml");
   if (existsSync(file) && !opts.force) return fail(`${relative(process.cwd(), file) || file} already exists. Pass --force to replace it.`);
   const platforms = [...new Set(found.map((f) => f.platform))];
   const direct = found.some((f) => f.platform === "macos" && f.distribution === "direct");
   const matrix = platforms.length > 1;
   const yml = [
-    "# ShipCheck: App Store and Google Play checks on every pull request.",
-    "name: ShipCheck",
+    "# Okayed: App Store and Google Play checks on every pull request.",
+    "name: Okayed",
     "on: [pull_request]",
     "",
     "permissions:",
@@ -210,12 +210,12 @@ function runInit(target: string, opts: { force: boolean; distribution?: MacDistr
     "  security-events: write   # code scanning alerts (public repos, or GitHub code scanning)",
     "",
     "jobs:",
-    "  shipcheck:",
+    "  okayed:",
     "    runs-on: ubuntu-latest   # no Mac runner needed",
     ...(matrix ? ["    strategy:", "      fail-fast: false", "      matrix:", `        platform: [${platforms.join(", ")}]`] : []),
     "    steps:",
     "      - uses: actions/checkout@v6",
-    "      - uses: shipcheck/action@v1",
+    "      - uses: useokayed/action@v1",
     ...(matrix || direct ? ["        with:"] : []),
     ...(matrix ? ["          platform: ${{ matrix.platform }}"] : []),
     ...(direct ? ["          distribution: direct   # Mac app sold outside the Mac App Store"] : []),
@@ -224,7 +224,7 @@ function runInit(target: string, opts: { force: boolean; distribution?: MacDistr
   mkdirSync(join(root, ".github", "workflows"), { recursive: true });
   writeFileSync(file, yml);
   print(`Wrote ${relative(process.cwd(), file) || file} for ${platforms.map((p) => (p === "ios" ? "iOS" : p === "macos" ? "macOS" : "Android")).join(" + ")}.`);
-  print("Next: commit it and open a pull request. ShipCheck comments on the PR with a Ship Score and the exact lines to fix.");
+  print("Next: commit it and open a pull request. Okayed comments on the PR with a Ship Score and the exact lines to fix.");
   print("Private repo without GitHub code scanning? Add `upload-sarif: false` under `with:`.");
   return 0;
 }
@@ -233,14 +233,14 @@ function print(s: string) {
   process.stdout.write(s + "\n");
 }
 function fail(msg: string): number {
-  process.stderr.write(`shipcheck: ${msg}\n`);
+  process.stderr.write(`okayed: ${msg}\n`);
   return 2;
 }
 
 main().then(
   (code) => (process.exitCode = code),
   (e) => {
-    process.stderr.write(`shipcheck: ${(e as Error).message}\n`);
+    process.stderr.write(`okayed: ${(e as Error).message}\n`);
     process.exitCode = 2;
   },
 );

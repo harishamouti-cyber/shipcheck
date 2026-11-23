@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createServer, type Server } from "node:http";
-import { BUILTIN_RULES } from "@shipcheck/core";
+import { BUILTIN_RULES } from "@okayed/core";
 import { getProvider } from "../lib/ai";
 import { OpenAICompatibleProvider, extractJson } from "../lib/ai/providers/openai-compatible";
 import { runStructured } from "../lib/ai/run";
@@ -76,7 +76,7 @@ describe("OpenAI-compatible provider", () => {
     seen = [];
     reply = { status: 200, content: JSON.stringify(GOOD) };
     await provider("json_schema").generate({ kind: "explain", system: "S", prompt: "P", schema: EXPLAIN_SCHEMA });
-    expect(seen[0]!.body.response_format).toMatchObject({ type: "json_schema", json_schema: { name: "shipcheck_explain", strict: true } });
+    expect(seen[0]!.body.response_format).toMatchObject({ type: "json_schema", json_schema: { name: "okayed_explain", strict: true } });
   });
 
   it("maps a bad key and a used-up allowance to clear errors", async () => {

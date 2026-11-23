@@ -10,7 +10,7 @@ const PITCH = 28; // px per code line: the proof's line pitch
 const ease = [0.16, 1, 0.3, 1] as const;
 
 /**
- * The hero's press proof: real ShipCheck output on the sample app.
+ * The hero's press proof: real Okayed output on the sample app.
  * Choose a margin mark and the proofreader's red leader redraws to its finding.
  */
 export function ProofSheet() {
@@ -146,7 +146,7 @@ export function ProofSheet() {
       </div>
 
       <figcaption className="flex items-center justify-between border-t border-rule px-5 py-2.5 font-mono text-[10.5px] tracking-[0.06em] text-ink-2 sm:px-7">
-        <span>SAMPLE DATA · npx shipcheck fixtures/ios-fail</span>
+        <span>SAMPLE DATA · npx okayed fixtures/ios-fail</span>
         <span className="tabular">
           SHIP SCORE <b className="text-red-text">{SAMPLE_SUMMARY.score}</b>/100
         </span>

@@ -264,7 +264,7 @@ export type AppFacts = {
   listing: ListingField[];
   /** fastlane/metadata/review_information (demo account and notes for App Review), when the folder exists. */
   reviewInfo?: { demoUser?: string; demoPassword?: string; notes?: string; file: string };
-  /** From .shipcheck/app-privacy.json / .shipcheck/data-safety.csv, or supplied by the dashboard. */
+  /** From .okayed/app-privacy.json / .okayed/data-safety.csv, or supplied by the dashboard. */
   storeDeclarations?: StoreDeclarations;
   ios?: {
     infoPlist: Record<string, unknown>;

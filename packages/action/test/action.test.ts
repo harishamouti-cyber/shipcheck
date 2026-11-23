@@ -94,7 +94,7 @@ describe("GitHub Action", () => {
     expect(r.summary).toContain("Ship Score");
     expect(requests.map((q) => q.method)).toEqual(["GET", "POST"]);
     expect(requests[0]!.auth).toBe("Bearer test-token");
-    expect(comments[0]!.body).toContain("<!-- shipcheck-report:fixtures/ios-fail -->");
+    expect(comments[0]!.body).toContain("<!-- okayed-report:fixtures/ios-fail -->");
   });
 
   it("updates the same comment on the next push instead of adding another", async () => {
@@ -116,7 +116,7 @@ describe("GitHub Action", () => {
     const r = await runAction({ SC_PATH: "fixtures/android-pass" });
     forbid = false;
     expect(r.code).toBe(0);
-    expect(r.stdout).toContain("::warning title=ShipCheck::Could not post the PR comment");
+    expect(r.stdout).toContain("::warning title=Okayed::Could not post the PR comment");
   });
 
   it("skips the comment outside pull requests and honours fail-on never", async () => {
@@ -130,7 +130,7 @@ describe("GitHub Action", () => {
   it("reports a clear error for a bad path", async () => {
     const r = await runAction({ SC_PATH: "nope" });
     expect(r.code).toBe(1);
-    expect(r.stdout).toContain("::error title=ShipCheck::Path not found");
+    expect(r.stdout).toContain("::error title=Okayed::Path not found");
   });
 
   it("uploads results to the dashboard only when upload is on, and links the scan in the PR comment", async () => {
@@ -163,7 +163,7 @@ describe("GitHub Action", () => {
     const r = await runAction({ SC_PATH: "fixtures/macos-fail" });
     expect(r.outputs).toMatchObject({ verdict: "RED", failed: "true" });
     expect(r.stdout).toMatch(/::error file=fixtures\/macos-fail\/Tracker\/TrackerApp\.swift,line=\d+,title=MAC-SELF-001/);
-    const comment = comments.find((c) => c.body.includes("shipcheck-report:fixtures/macos-fail -->"))!;
+    const comment = comments.find((c) => c.body.includes("okayed-report:fixtures/macos-fail -->"))!;
     expect(comment.body).toContain("macOS · Mac App Store");
     expect(comment.body).toContain("MAC-UPD-001");
     const direct = await runAction({ SC_PATH: "fixtures/macos-fail", SC_DISTRIBUTION: "direct" }, { ref: "refs/heads/main" });

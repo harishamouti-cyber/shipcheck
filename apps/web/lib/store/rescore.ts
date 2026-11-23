@@ -1,4 +1,4 @@
-import { compareDeclaration, summarize, type DataUse } from "@shipcheck/core";
+import { compareDeclaration, summarize, type DataUse } from "@okayed/core";
 import { rowToDeclaration, type DeclarationRow } from "./declarations";
 
 export type ShownScore = { score: number; verdict: "GREEN" | "YELLOW" | "RED"; blocker: number; warning: number; info: number; mismatches: number };

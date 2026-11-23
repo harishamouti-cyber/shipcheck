@@ -1,5 +1,5 @@
 import "server-only";
-import type { DataUse } from "@shipcheck/core";
+import type { DataUse } from "@okayed/core";
 import { requireUser } from "../data";
 import { sanitizeDataUse, type DeclarationRow } from "./declarations";
 

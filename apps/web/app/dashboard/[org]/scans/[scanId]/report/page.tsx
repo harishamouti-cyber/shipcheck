@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { compareDeclaration, mismatchFinding, NO_DECLARATION, summarize } from "@shipcheck/core";
+import { compareDeclaration, mismatchFinding, NO_DECLARATION, summarize } from "@okayed/core";
 import { getOrg, getScan, safeHttpsUrl, type Severity } from "@/lib/data";
 import { DISTRIBUTION_LABEL, INPUT_LABEL, PLATFORM_LABEL, fullDate } from "@/lib/format";
 import { SeverityMark, VerdictStamp } from "@/components/proof/marks";
@@ -140,7 +140,7 @@ export default async function ClientReport({ params }: { params: Promise<{ org: 
         )}
 
         <footer className="mt-10 border-t border-rule pt-4 text-[12px] leading-relaxed text-ink-3">
-          Prepared by {org.name}. Checks run with ShipCheck against the current App Store Review Guidelines and Google Play policies; each finding links to its official source.
+          Prepared by {org.name}. Checks run with Okayed against the current App Store Review Guidelines and Google Play policies; each finding links to its official source.
           A clean report lowers the risk of rejection but can&rsquo;t guarantee approval.
         </footer>
       </article>

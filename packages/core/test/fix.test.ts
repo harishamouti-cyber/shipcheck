@@ -7,7 +7,7 @@ import { applyFixes, parseInput, planFixes, runRules } from "../src/index.js";
 const FIX = join(__dirname, "..", "..", "..", "fixtures");
 const NOW = new Date("2026-11-23T00:00:00Z");
 const copy = (name: string) => {
-  const dir = mkdtempSync(join(tmpdir(), "shipcheck-fix-"));
+  const dir = mkdtempSync(join(tmpdir(), "okayed-fix-"));
   cpSync(join(FIX, name), dir, { recursive: true });
   return dir;
 };
@@ -97,7 +97,7 @@ const PBX = `// !$*UTF8*$!
 }
 `;
 
-describe("shipcheck fix", () => {
+describe("okayed fix", () => {
   it("creates the privacy manifest with the used required-reason categories and adds it to the Xcode target", () => {
     const dir = copy("ios-fail");
     writeFileSync(join(dir, "Demo.xcodeproj", "project.pbxproj"), PBX);

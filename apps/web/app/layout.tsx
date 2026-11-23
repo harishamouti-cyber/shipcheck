@@ -22,11 +22,11 @@ const satoshi = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "ShipCheck: catch App Store and Google Play rejections before you submit", template: "%s · ShipCheck" },
+  title: { default: "Okayed: catch App Store and Google Play rejections before you submit", template: "%s · Okayed" },
   description:
-    "ShipCheck checks iOS, macOS and Android apps against App Store and Google Play rules before you submit. Code rules decide, every finding shows the file and line. Free CLI and GitHub Action.",
+    "Okayed checks iOS, macOS and Android apps against App Store and Google Play rules before you submit. Code rules decide, every finding shows the file and line. Free CLI and GitHub Action.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3010"),
-  openGraph: { title: "ShipCheck", description: "Pull a proof of your app before you ship it." },
+  openGraph: { title: "Okayed", description: "Pull a proof of your app before you ship it." },
 };
 
 export const viewport: Viewport = { themeColor: "#00a3e0" };

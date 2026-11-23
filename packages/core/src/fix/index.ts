@@ -9,7 +9,7 @@ import { readText } from "../util/fs.js";
 import { pbxObjects } from "../parsers/pbxproj.js";
 
 /**
- * `shipcheck fix`: mechanical fixes ShipCheck can make safely. Anything that is a statement to
+ * `okayed fix`: mechanical fixes Okayed can make safely. Anything that is a statement to
  * Apple or Google (export compliance, purpose-string wording, data the app collects) is left to
  * the developer and listed with exact instructions instead.
  */
@@ -102,7 +102,7 @@ function privacyManifestFix(facts: AppFacts): FixAction[] {
     data = { NSPrivacyCollectedDataTypes: [], NSPrivacyAccessedAPITypes: [] };
     if (tracking.length) notes.push(`NSPrivacyTracking wasn't set: the app links tracking SDKs (${tracking.map((t) => t.name).join(", ")}). Set it to true and list NSPrivacyTrackingDomains if you track users.`);
     else data = { NSPrivacyTracking: false, NSPrivacyTrackingDomains: [], ...data };
-    notes.push("Add the data types your app collects to NSPrivacyCollectedDataTypes (Xcode's privacy report helps). ShipCheck can't decide that for you.");
+    notes.push("Add the data types your app collects to NSPrivacyCollectedDataTypes (Xcode's privacy report helps). Okayed can't decide that for you.");
   }
   const types = (Array.isArray(data.NSPrivacyAccessedAPITypes) ? data.NSPrivacyAccessedAPITypes : []) as { NSPrivacyAccessedAPIType?: string; NSPrivacyAccessedAPITypeReasons?: string[] }[];
   const declared = new Set(types.map((t) => t.NSPrivacyAccessedAPIType));
@@ -133,7 +133,7 @@ function privacyManifestFix(facts: AppFacts): FixAction[] {
     const pbxAction = addToXcodeProject(facts, file);
     if (pbxAction === "synced") notes.push("Your project uses Xcode folder sync, so the file is part of the app target automatically.");
     else if (pbxAction) actions.push(pbxAction);
-    else notes.push("Add PrivacyInfo.xcprivacy to your app target in Xcode (File > Add Files to…, tick the app target). ShipCheck couldn't safely edit this project file.");
+    else notes.push("Add PrivacyInfo.xcprivacy to your app target in Xcode (File > Add Files to…, tick the app target). Okayed couldn't safely edit this project file.");
   }
   return actions;
 }

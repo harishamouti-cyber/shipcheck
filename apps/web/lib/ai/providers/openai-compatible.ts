@@ -8,7 +8,7 @@ export type OpenAICompatibleOptions = {
   /**
    * "json_schema": send response_format json_schema (only for providers that document it).
    * "prompt" (default): put the schema in the system prompt and ask for JSON only.
-   * Either way ShipCheck validates the answer in code and retries once.
+   * Either way Okayed validates the answer in code and retries once.
    */
   structured?: "json_schema" | "prompt";
   /** Extra headers, e.g. {"X-Runcrate-Log":"off"} so the provider never stores prompts. */
@@ -63,7 +63,7 @@ export class OpenAICompatibleProvider implements AiProvider {
           { role: "user", content: req.prompt },
         ],
         ...(this.structured === "json_schema"
-          ? { response_format: { type: "json_schema" as const, json_schema: { name: `shipcheck_${req.kind}`, schema: req.schema, strict: true } } }
+          ? { response_format: { type: "json_schema" as const, json_schema: { name: `okayed_${req.kind}`, schema: req.schema, strict: true } } }
           : {}),
       });
     } catch (e) {

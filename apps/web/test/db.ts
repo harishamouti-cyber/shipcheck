@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { parseInput, runRules, type ScanReport } from "@shipcheck/core";
+import { parseInput, runRules, type ScanReport } from "@okayed/core";
 import type { Rpc } from "../lib/upload-api";
 
 const here = fileURLToPath(new URL(".", import.meta.url));

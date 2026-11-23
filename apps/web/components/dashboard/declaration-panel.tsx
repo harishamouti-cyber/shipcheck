@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { APPLE_DATA_TYPES, appleLabel, playLabel } from "@shipcheck/core";
+import { APPLE_DATA_TYPES, appleLabel, playLabel } from "@okayed/core";
 import type { AppRow, Org } from "@/lib/data";
 import type { DeclarationRow } from "@/lib/store/declarations";
 import type { ConnectionRow } from "@/lib/store/data";
@@ -7,7 +7,7 @@ import { fullDate, timeAgo } from "@/lib/format";
 import { DataSafetyUpload, LookupAppleApp, PrivacyLabelForm } from "./store-forms";
 import { cn } from "@/lib/utils";
 
-const SOURCE = { manual: "ticked in ShipCheck", csv: "Play Console CSV", asc: "App Store Connect" } as const;
+const SOURCE = { manual: "ticked in Okayed", csv: "Play Console CSV", asc: "App Store Connect" } as const;
 
 /** What this app declared to its store, and the form to change it. Lives on the app page. */
 export function DeclarationPanel({
