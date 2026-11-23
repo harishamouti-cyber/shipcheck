@@ -4,6 +4,15 @@ export type F = Omit<Finding, "ruleId">;
 export const VERIFIED = "2026-11-22";
 /** Rules added in Phase 8, checked against the official pages on this date. */
 export const VERIFIED_P8 = "2026-11-23";
+/** Mac rules (Phase 9), checked against App Review Guidelines (Last Updated October 16, 2026) and Apple's docs on this date. */
+export const VERIFIED_P9 = "2026-11-23";
+export const GUIDELINES_URL = "https://developer.apple.com/app-store/review/guidelines/";
+
+/** Path inside a Mac bundle shown to people: "Contents/XPCServices/Foo.xpc" rather than the full scan path. */
+export function shortPath(p: string): string {
+  const i = p.indexOf(".app/Contents/");
+  return i >= 0 ? p.slice(i + 5).replace(/\/Contents\/MacOS\/[^/]+$/, "") : p;
+}
 
 /** Short list of names: "A, B and 2 more". */
 export function names(list: string[], max = 3): string {

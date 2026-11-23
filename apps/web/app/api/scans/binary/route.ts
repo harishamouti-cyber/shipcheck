@@ -1,10 +1,10 @@
 import { getUser } from "@/lib/supabase/server";
-import { BinaryScanError, scanUploadedBinary } from "@/lib/scan-binary";
+import { BinaryScanError, parseDistribution, scanUploadedBinary } from "@/lib/scan-binary";
 
 const json = (status: number, body: unknown) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
 /**
- * Browser upload of an .ipa/.apk/.aab. The raw file is the request body (no multipart buffering);
+ * Browser upload of an .ipa/.apk/.aab, a zipped Mac .app or a .pkg. The raw file is the request body (no multipart buffering);
  * it is scanned on the server and deleted before the response is sent. Only findings are stored.
  */
 export async function POST(request: Request) {
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
 
   let reports;
   try {
-    reports = await scanUploadedBinary(request.body, filename);
+    reports = await scanUploadedBinary(request.body, filename, { distribution: parseDistribution(url.searchParams.get("distribution")) });
   } catch (e) {
     if (e instanceof BinaryScanError) return json(e.status, { error: e.message });
     return json(500, { error: "The scan failed. The file was deleted; please try again." });

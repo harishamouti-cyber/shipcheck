@@ -10,6 +10,7 @@ import {
   toMarkdown,
   toSarif,
   toText,
+  type MacDistribution,
   type Platform,
   type ScanReport,
 } from "@shipcheck/core";
@@ -20,13 +21,18 @@ ShipCheck ${VERSION} — catch App Store & Google Play rejections before you sub
 Usage
   npx shipcheck [path] [options]
 
-  path            Project folder (Xcode, Android, Flutter, React Native, Expo), .ipa, .apk or .aab. Default: .
+  path            Project folder (Xcode, Android, Flutter, React Native, Expo), .ipa, .apk, .aab,
+                  a macOS .app (or a .zip of one) or .pkg. Default: .
 
 Options
   -f, --format    text | json | markdown | sarif   (default: text)
   -o, --output    Write the report to a file instead of stdout
       --sarif     Also write a SARIF file to this path (for GitHub code scanning)
-  -p, --platform  ios | android   Only scan one side of a cross-platform repo
+  -p, --platform  ios | macos | android   Only scan one platform of a multi-platform repo
+      --distribution  app-store | direct   macOS: Mac App Store rules (default), or
+                  direct download (Developer ID, hardened runtime, notarization).
+                  Default: .shipcheck/config.json, else the app's signing certificate, else app-store
+      --outside-store Same as --distribution direct
       --fail-on   blocker | warning | never   Exit 1 when findings at this level exist (default: blocker)
       --disable   Comma-separated rule IDs to skip
       --rules     List all built-in rules and exit
@@ -53,6 +59,8 @@ async function main(): Promise<number> {
         output: { type: "string", short: "o" },
         sarif: { type: "string" },
         platform: { type: "string", short: "p" },
+        distribution: { type: "string" },
+        "outside-store": { type: "boolean" },
         "fail-on": { type: "string", default: "blocker" },
         disable: { type: "string" },
         rules: { type: "boolean" },
@@ -80,7 +88,9 @@ async function main(): Promise<number> {
   const failOn = String(o["fail-on"]);
   if (!["blocker", "warning", "never"].includes(failOn)) return fail(`Unknown --fail-on ${failOn}`);
   const platform = o.platform as Platform | undefined;
-  if (platform && platform !== "ios" && platform !== "android") return fail(`Unknown --platform ${platform}`);
+  if (platform && platform !== "ios" && platform !== "macos" && platform !== "android") return fail(`Unknown --platform ${platform}`);
+  const distribution = o["outside-store"] ? "direct" : (o.distribution as MacDistribution | undefined);
+  if (distribution && distribution !== "app-store" && distribution !== "direct") return fail(`Unknown --distribution ${distribution} (use app-store or direct)`);
 
   const target = args.positionals[0] ?? ".";
   const token = o.token ? String(o.token) : process.env.SHIPCHECK_TOKEN;
@@ -95,7 +105,7 @@ async function main(): Promise<number> {
   let reports: ScanReport[];
   try {
     const disabled = o.disable ? String(o.disable).split(",").map((s) => s.trim()) : undefined;
-    reports = parseInput(target, { platform }).map((facts) => runRules(facts, { disabled }));
+    reports = parseInput(target, { platform, distribution }).map((facts) => runRules(facts, { disabled }));
   } catch (e) {
     return fail((e as Error).message);
   }

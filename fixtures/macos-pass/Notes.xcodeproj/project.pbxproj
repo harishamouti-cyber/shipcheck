@@ -1,0 +1,85 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	objectVersion = 77;
+	objects = {
+		0000000000000000A0000004 /* Notes */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Notes; sourceTree = "<group>"; };
+		0000000000000000A0000005 /* Notes */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000A0000006 /* Build configuration list for PBXNativeTarget "Notes" */;
+			name = Notes;
+			productName = Notes;
+			productType = "com.apple.product-type.application";
+		};
+		0000000000000000A0000006 /* Build configuration list for PBXNativeTarget "Notes" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A0000007 /* Release */,
+			);
+			defaultConfigurationName = Release;
+		};
+		0000000000000000A0000007 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.notes;
+				MARKETING_VERSION = 1.4.0;
+				INFOPLIST_FILE = Notes/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = Notes/Notes.entitlements;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				DEVELOPMENT_TEAM = ABCDE12345;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		0000000000000000A0000008 /* NotesSync */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000A0000009 /* Build configuration list for PBXNativeTarget "NotesSync" */;
+			name = NotesSync;
+			productName = NotesSync;
+			productType = "com.apple.product-type.xpc-service";
+		};
+		0000000000000000A0000009 /* Build configuration list for PBXNativeTarget "NotesSync" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A000000A /* Release */,
+			);
+			defaultConfigurationName = Release;
+		};
+		0000000000000000A000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.notes.sync;
+				CODE_SIGN_ENTITLEMENTS = NotesSync/NotesSync.entitlements;
+				ENABLE_HARDENED_RUNTIME = YES;
+				DEVELOPMENT_TEAM = ABCDE12345;
+			};
+			name = Release;
+		};
+		0000000000000000A0000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = macosx;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+			};
+			name = Release;
+		};
+		0000000000000000A0000002 /* Build configuration list for PBXProject */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A0000001 /* Release */,
+			);
+		};
+		0000000000000000A0000003 /* Project object */ = {
+			isa = PBXProject;
+			buildConfigurationList = 0000000000000000A0000002 /* Build configuration list for PBXProject */;
+			targets = (
+				0000000000000000A0000005,
+				0000000000000000A0000008,
+			);
+		};
+	};
+	rootObject = 0000000000000000A0000003 /* Project object */;
+}

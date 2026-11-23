@@ -1,0 +1,14 @@
+{
+  "pins": [
+    {
+      "identity": "sparkle",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/sparkle-project/Sparkle",
+      "state": {
+        "revision": "0000000000000000000000000000000000000000",
+        "version": "2.6.4"
+      }
+    }
+  ],
+  "version": 2
+}

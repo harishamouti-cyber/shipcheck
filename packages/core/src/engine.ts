@@ -15,6 +15,11 @@ export const NO_DECLARATION = {
 const SEV_ORDER = { blocker: 0, warning: 1, info: 2 } as const;
 
 export function ruleApplies(rule: Rule, facts: AppFacts): boolean {
+  if (facts.platform === "macos") {
+    // App Review rules stay quiet for apps shipped outside the Mac App Store, and vice versa.
+    const want = rule.distribution ?? "app-store";
+    if (want !== "any" && want !== (facts.macos?.distribution ?? "app-store")) return false;
+  } else if (rule.distribution === "direct") return false;
   if (rule.platform === "all") return true;
   if (rule.platform === "apple") return facts.platform === "ios" || facts.platform === "macos";
   return rule.platform === facts.platform;
@@ -27,7 +32,7 @@ export function runRules(facts: AppFacts, opts: RunOptions = {}): ScanReport {
   const ctx = { policy: opts.policy ?? DEFAULT_POLICY, now: opts.now ?? new Date() };
   const findings: ScanReport["findings"] = [];
   const dataUse = buildDataUse(facts);
-  if (dataUse?.sources.length) {
+  if (dataUse?.sources.length && facts.macos?.distribution !== "direct") {
     const declared = dataUse.store === "app_store" ? facts.storeDeclarations?.appStore : facts.storeDeclarations?.googlePlay;
     if (!declared) facts.notAudited.push(NO_DECLARATION[dataUse.store]);
   }
@@ -52,6 +57,7 @@ export function runRules(facts: AppFacts, opts: RunOptions = {}): ScanReport {
       framework: facts.framework,
       module: facts.module,
       formFactor: facts.android?.formFactor,
+      distribution: facts.macos?.distribution,
       bundleId: facts.bundleId,
       version: facts.version,
       notAudited: facts.notAudited,

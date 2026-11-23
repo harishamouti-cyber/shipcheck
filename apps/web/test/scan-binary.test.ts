@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
-import { buildProtoXml, buildZip, plistXml } from "../../../packages/core/test/builders";
+import { buildCpio, buildMachO, buildProtoXml, buildXar, buildZip, plistDict, plistXml } from "../../../packages/core/test/builders";
+import { gzipSync } from "node:zlib";
 import { BinaryScanError, scanUploadedBinary } from "../lib/scan-binary";
 
 /** Browser .ipa/.apk/.aab upload: scanned on the server, then deleted (spec §12). */
@@ -72,5 +73,39 @@ describe("scanUploadedBinary", () => {
     expect((err as BinaryScanError).status).toBe(415);
     const empty = await scanUploadedBinary(stream(Buffer.alloc(0)), "app.ipa").catch((e) => e);
     expect((empty as BinaryScanError).status).toBe(400);
+  });
+
+  const macApp = (sandboxed: boolean) => [
+    { name: "Notes.app/Contents/Info.plist", data: plistDict({ CFBundleIdentifier: "com.example.notes", CFBundleExecutable: "Notes", CFBundleShortVersionString: "1.0", ITSAppUsesNonExemptEncryption: false }) },
+    { name: "Notes.app/Contents/MacOS/Notes", data: buildMachO({ teamId: "ABCDE12345", authority: "Developer ID Application: Jane (ABCDE12345)", timestamp: true, flags: 0x10000, entitlements: sandboxed ? { "com.apple.security.app-sandbox": true } : {} }) },
+    { name: "Notes.app/Contents/Resources/PrivacyInfo.xcprivacy", data: plistDict({}) },
+    { name: "Notes.app/Contents/CodeResources", data: "ticket" },
+  ];
+
+  it("scans a zipped Mac app; the dashboard's distribution choice decides the rules", async () => {
+    let deleted = "";
+    const zip = buildZip(macApp(false));
+    const auto = await scanUploadedBinary(stream(zip), "Notes.app.zip", { onDeleted: (p) => (deleted = p) });
+    expect(auto[0]!.facts).toMatchObject({ platform: "macos", inputKind: "mac-app", bundleId: "com.example.notes", distribution: "direct" });
+    expect(auto[0]!.findings).toEqual([]);
+    expect(deleted).toMatch(/upload\.zip$/);
+    expect(existsSync(deleted)).toBe(false);
+    const store = await scanUploadedBinary(stream(zip), "Notes.app.zip", { distribution: "app-store" });
+    expect(store[0]!.facts.distribution).toBe("app-store");
+    expect(store[0]!.findings.map((f) => f.ruleId)).toContain("MAC-SBX-001");
+  });
+
+  it("scans a .pkg installer", async () => {
+    const cpio = buildCpio(macApp(true).map((f) => ({ path: f.name, data: f.data })));
+    const pkg = buildXar([{ path: "Payload", data: gzipSync(cpio) }], { cert: "Developer ID Installer: Jane (ABCDE12345)", timestamp: true });
+    const r = await scanUploadedBinary(stream(pkg), "Notes-1.0.pkg");
+    expect(r[0]!.facts).toMatchObject({ platform: "macos", inputKind: "pkg", bundleId: "com.example.notes" });
+    expect(r[0]!.findings).toEqual([]);
+  });
+
+  it("explains a zip with no Mac app in it", async () => {
+    const err = await scanUploadedBinary(stream(buildZip([{ name: "notes.txt", data: "hi" }])), "stuff.zip").catch((e) => e);
+    expect((err as BinaryScanError).status).toBe(422);
+    expect((err as Error).message).toMatch(/zipped Mac app: No macOS app was found/);
   });
 });

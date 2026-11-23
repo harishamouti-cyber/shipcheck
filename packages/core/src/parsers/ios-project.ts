@@ -1,6 +1,7 @@
 import { readdirSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import type { AppFacts, DetectedSdk, Evidence, Framework, PrivacyManifest } from "../types.js";
+import type { AppFacts, DetectedSdk, Evidence, Framework, MacDistribution, PrivacyManifest } from "../types.js";
+import { DIRECT_PROJECT_NOTE, macProjectFacts } from "./mac-project.js";
 import { exists, lineOf, readText, rel, walk } from "../util/fs.js";
 import { parsePlist, plistKeyLine } from "../util/plist.js";
 import { IOS_PROTECTED_RESOURCES, IOS_RESOURCE_HINTS } from "../knowledge/ios-resources.js";
@@ -18,7 +19,7 @@ const NON_APP_TARGET = /(Tests?|UITests|Extension|Widget|Watch|Intents|Clip|Noti
  * Parse an Xcode project folder (native, or the ios/ folder of a Flutter / React Native app).
  * `root` is what the user asked to scan; `iosDir` is the folder holding the .xcodeproj.
  */
-export function parseIosProject(root: string, iosDir: string, framework: Framework): AppFacts {
+export function parseIosProject(root: string, iosDir: string, framework: Framework, opts: { as?: "ios" | "macos"; distribution?: MacDistribution } = {}): AppFacts {
   const notAudited: string[] = [];
   const pbxPath = findPbxproj(iosDir);
   const pbx = pbxPath ? readText(pbxPath) : undefined;
@@ -128,11 +129,16 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
   if (!sources.length && framework === "native") notAudited.push("No Swift/Objective-C source files found to scan.");
 
   const sdkroot = target?.settings.SDKROOT ?? (pbx?.match(/SDKROOT = (\w+);/)?.[1]);
-  const isMac = sdkroot === "macosx";
-  if (isMac) notAudited.push("Mac App Store rules (sandbox, auto-updaters, signing) arrive in Phase 9; shared Apple rules were run.");
+  const isMac = opts.as ? opts.as === "macos" : sdkroot === "macosx";
+  const mac = isMac && pbx && pbxPath
+    ? macProjectFacts({ root, iosDir, pbx, pbxPath, bundleId, infoPlist, infoPlistPath: chosen ? rel(root, chosen) : undefined, linkedSdks, texts, distribution: opts.distribution })
+    : undefined;
+  if (mac) entitlements = mac.entitlements;
+  if (mac?.macos.distribution === "direct") notAudited.push(DIRECT_PROJECT_NOTE);
 
   return {
     platform: isMac ? "macos" : "ios",
+    macos: mac?.macos,
     inputKind: "xcode-project",
     framework,
     frameworkEvidence: frameworkEvidenceFor(root, framework),

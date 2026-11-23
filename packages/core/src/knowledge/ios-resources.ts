@@ -18,6 +18,12 @@ export type ProtectedResource = {
   binarySymbols: string[];
   /** Only applies to iOS 14+/17+ style split keys etc. Free text shown in fix. */
   note?: string;
+  /** Platforms where this resource and key exist. Default: both iOS and macOS. */
+  platforms?: ("ios" | "macos")[];
+  /** macOS uses a different key (e.g. NSLocationUsageDescription for location). */
+  macKeys?: string[];
+  /** Missing key is a warning, not a blocker (the call fails quietly instead of crashing). */
+  missingIsWarning?: boolean;
 };
 
 export const IOS_PROTECTED_RESOURCES: ProtectedResource[] = [
@@ -67,6 +73,7 @@ export const IOS_PROTECTED_RESOURCES: ProtectedResource[] = [
     keys: ["NSPhotoLibraryAddUsageDescription", "NSPhotoLibraryUsageDescription"],
     patterns: [/\bPHPhotoLibrary\s*\.\s*requestAuthorization\s*\(\s*for:\s*\.addOnly/, /\bPHAccessLevelAddOnly\b/, /\bUIImageWriteToSavedPhotosAlbum\b/, /\bUISaveVideoAtPathToSavedPhotosAlbum\b/, /\bPHAssetChangeRequest\b/],
     binarySymbols: ["UIImageWriteToSavedPhotosAlbum", "PHAssetChangeRequest"],
+    macKeys: ["NSPhotoLibraryAddUsageDescription", "NSPhotoLibraryUsageDescription"],
   },
   {
     id: "location",
@@ -74,6 +81,7 @@ export const IOS_PROTECTED_RESOURCES: ProtectedResource[] = [
     keys: ["NSLocationWhenInUseUsageDescription"],
     patterns: [/\brequestWhenInUseAuthorization\b/, /\bCLLocationButton\b/],
     binarySymbols: ["requestWhenInUseAuthorization"],
+    macKeys: ["NSLocationUsageDescription"],
   },
   {
     id: "location-always",
@@ -82,6 +90,7 @@ export const IOS_PROTECTED_RESOURCES: ProtectedResource[] = [
     patterns: [/\brequestAlwaysAuthorization\b/],
     binarySymbols: ["requestAlwaysAuthorization"],
     note: "Apps that request Always authorization must also include NSLocationWhenInUseUsageDescription.",
+    macKeys: ["NSLocationUsageDescription"],
   },
   {
     id: "contacts",
@@ -118,6 +127,7 @@ export const IOS_PROTECTED_RESOURCES: ProtectedResource[] = [
     keys: ["NSMotionUsageDescription"],
     patterns: [/\bCMMotionActivityManager\b/, /\bCMPedometer\b/],
     binarySymbols: ["CMMotionActivityManager", "CMPedometer"],
+    platforms: ["ios"],
   },
   {
     id: "health",
@@ -126,6 +136,7 @@ export const IOS_PROTECTED_RESOURCES: ProtectedResource[] = [
     patterns: [/\brequestAuthorization\s*\(\s*toShare:/, /requestAuthorizationToShareTypes:/],
     binarySymbols: ["requestAuthorizationToShareTypes:readTypes:completion:"],
     note: "Reading health data needs NSHealthShareUsageDescription; writing needs NSHealthUpdateUsageDescription.",
+    platforms: ["ios"],
   },
   {
     id: "speech",
@@ -140,6 +151,7 @@ export const IOS_PROTECTED_RESOURCES: ProtectedResource[] = [
     keys: ["NSFaceIDUsageDescription"],
     patterns: [/\.deviceOwnerAuthenticationWithBiometrics\b/, /\bLAPolicyDeviceOwnerAuthenticationWithBiometrics\b/],
     binarySymbols: ["evaluatePolicy:localizedReason:reply:"],
+    platforms: ["ios"],
   },
   {
     id: "tracking",
@@ -154,6 +166,7 @@ export const IOS_PROTECTED_RESOURCES: ProtectedResource[] = [
     keys: ["NSHomeKitUsageDescription"],
     patterns: [/\bHMHomeManager\s*\(/, /\[\s*HMHomeManager\s+alloc\s*\]/],
     binarySymbols: ["HMHomeManager"],
+    platforms: ["ios"],
   },
   {
     id: "media-library",
@@ -161,6 +174,7 @@ export const IOS_PROTECTED_RESOURCES: ProtectedResource[] = [
     keys: ["NSAppleMusicUsageDescription"],
     patterns: [/\bMPMediaLibrary\s*\.\s*requestAuthorization\b/, /\bMPMediaQuery\b/],
     binarySymbols: ["MPMediaQuery"],
+    platforms: ["ios"],
   },
   {
     id: "nfc",
@@ -168,8 +182,26 @@ export const IOS_PROTECTED_RESOURCES: ProtectedResource[] = [
     keys: ["NFCReaderUsageDescription"],
     patterns: [/\bNFCNDEFReaderSession\b/, /\bNFCTagReaderSession\b/],
     binarySymbols: ["NFCNDEFReaderSession", "NFCTagReaderSession"],
+    platforms: ["ios"],
   },
 ];
+
+IOS_PROTECTED_RESOURCES.push({
+  id: "apple-events",
+  label: "Apple events (controlling other apps)",
+  keys: ["NSAppleEventsUsageDescription"],
+  patterns: [/\bNSAppleScript\s*\(/, /\[\s*NSAppleScript\s+alloc\s*\]/, /\bSBApplication\s*\(/, /\bAESendMessage\s*\(/],
+  binarySymbols: ["NSAppleScript", "SBApplication", "_AESendMessage"],
+  platforms: ["macos"],
+  missingIsWarning: true,
+  note: "Without it, macOS 10.14+ refuses the Apple events and the automation silently fails.",
+});
+
+/** The resources that exist on a platform, with that platform's purpose-string keys. */
+export function protectedResourcesFor(platform: string): ProtectedResource[] {
+  const p = platform === "macos" ? "macos" : "ios";
+  return IOS_PROTECTED_RESOURCES.filter((r) => !r.platforms || r.platforms.includes(p)).map((r) => (p === "macos" && r.macKeys ? { ...r, keys: r.macKeys } : r));
+}
 
 export const ALL_USAGE_KEYS = new Set(IOS_PROTECTED_RESOURCES.flatMap((r) => r.keys).concat(["NSLocationAlwaysUsageDescription"]));
 
@@ -196,5 +228,6 @@ export const IOS_RESOURCE_HINTS: Record<string, { crossPatterns: RegExp[]; depHi
   tracking: { crossPatterns: [/\bAppTrackingTransparency\s*\.\s*requestTrackingAuthorization\b/, /\brequestTrackingPermissionsAsync\b/, /\brequestTrackingPermission\b/, /\bPermission\.appTrackingTransparency\b/, /\bPERMISSIONS\.IOS\.APP_TRACKING_TRANSPARENCY\b/], depHint: /tracking|transparency|\batt\b|idfa|ads|admob|adjust|appsflyer|branch|facebook|fbsdk|singular|kochava|applovin|ironsource|unity-?ads|tiktok/i },
   homekit: { crossPatterns: [], depHint: /homekit|home-?kit/i },
   "media-library": { crossPatterns: [/\bOnAudioQuery\b/, /\bPermission\.mediaLibrary\b/, /\bPERMISSIONS\.IOS\.MEDIA_LIBRARY\b/], depHint: /music|media|audio|player|song|itunes/i },
+  "apple-events": { crossPatterns: [], depHint: /applescript|scripting-?bridge|automation/i },
   nfc: { crossPatterns: [/\bNfcManager\b/, /\bFlutterNfcKit\b/], depHint: /nfc/i },
 };

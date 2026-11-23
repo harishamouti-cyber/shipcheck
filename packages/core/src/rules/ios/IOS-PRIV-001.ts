@@ -20,6 +20,15 @@ export const IOS_PRIV_001: Rule = {
     const usesRequired = ios.usesRequiredReasonApis.filter((u) => u.origin !== "sdk");
     const out: F[] = [];
 
+    if (!appManifests.length && facts.platform === "macos") {
+      // macOS: required-reason declarations don't apply; collected data types are still asked for on all platforms.
+      return [{
+        severity: "info",
+        confidence: "likely",
+        message: `No app-level PrivacyInfo.xcprivacy found${facts.inputKind === "xcode-project" ? "" : " (Contents/Resources/PrivacyInfo.xcprivacy)"}. Apple asks apps on all platforms to describe the data they collect there; required-reason API declarations aren't required on macOS.`,
+        evidence: [],
+      }];
+    }
     if (!appManifests.length) {
       const strong = usesRequired.length > 0;
       out.push({

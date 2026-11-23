@@ -8,23 +8,33 @@ import { cn } from "@/lib/utils";
 type Status = { kind: "idle" } | { kind: "uploading"; name: string; pct: number } | { kind: "scanning"; name: string } | { kind: "error"; message: string };
 
 const MAX = 500 * 1024 * 1024;
+const EXTS = [".ipa", ".apk", ".aab", ".zip", ".pkg"];
+
+type Distribution = "auto" | "app-store" | "direct";
+const DISTRIBUTIONS: { value: Distribution; label: string; hint: string }[] = [
+  { value: "auto", label: "Detect", hint: "From the signing certificate: Developer ID means outside the store." },
+  { value: "app-store", label: "Mac App Store", hint: "Sandbox, no self-updaters, App Review rules." },
+  { value: "direct", label: "Outside the store", hint: "Developer ID signing, Hardened Runtime and notarization." },
+];
 
 export function UploadDrop({ orgId }: { orgId: string }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [distribution, setDistribution] = useState<Distribution>("auto");
   const busy = status.kind === "uploading" || status.kind === "scanning";
 
   function send(file: File) {
     const lower = file.name.toLowerCase();
-    if (![".ipa", ".apk", ".aab"].some((ext) => lower.endsWith(ext)))
-      return setStatus({ kind: "error", message: `${file.name} isn't an .ipa, .apk or .aab file.` });
+    if (!EXTS.some((ext) => lower.endsWith(ext)))
+      return setStatus({ kind: "error", message: `${file.name} isn't an .ipa, .apk, .aab, zipped Mac app or .pkg file. For a Mac .app, right-click it and choose Compress first.` });
     if (file.size > MAX) return setStatus({ kind: "error", message: "That file is larger than 500 MB." });
 
     // XHR, not fetch: it reports upload progress.
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", `/api/scans/binary?org=${encodeURIComponent(orgId)}`);
+    const dist = distribution !== "auto" && (lower.endsWith(".zip") || lower.endsWith(".pkg")) ? `&distribution=${distribution}` : "";
+    xhr.open("POST", `/api/scans/binary?org=${encodeURIComponent(orgId)}${dist}`);
     xhr.setRequestHeader("content-type", "application/octet-stream");
     xhr.setRequestHeader("x-filename", encodeURIComponent(file.name));
     xhr.upload.onprogress = (e) => e.lengthComputable && setStatus({ kind: "uploading", name: file.name, pct: Math.round((e.loaded / e.total) * 100) });
@@ -44,6 +54,25 @@ export function UploadDrop({ orgId }: { orgId: string }) {
 
   return (
     <div>
+      <fieldset className="mb-5" disabled={busy}>
+        <legend className="text-[14px] font-bold">Mac apps: where will you ship it?</legend>
+        <div className="mt-2 grid grid-cols-3 overflow-hidden rounded-[2px] border border-ink" role="radiogroup">
+          {DISTRIBUTIONS.map((d, i) => (
+            <label
+              key={d.value}
+              className={cn(
+                "flex min-h-11 cursor-pointer items-center justify-center px-2 py-2 text-center text-[13.5px] font-bold leading-tight transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cyan sm:text-[14px]",
+                i > 0 && "border-l border-ink",
+                distribution === d.value ? "bg-ink text-paper" : "bg-sheet text-ink hover:bg-paper-2",
+              )}
+            >
+              <input type="radio" name="distribution" value={d.value} checked={distribution === d.value} onChange={() => setDistribution(d.value)} className="sr-only" />
+              {d.label}
+            </label>
+          ))}
+        </div>
+        <p className="mt-2 text-[13.5px] text-ink-2">{DISTRIBUTIONS.find((d) => d.value === distribution)!.hint} Ignored for iPhone and Android builds.</p>
+      </fieldset>
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -78,17 +107,17 @@ export function UploadDrop({ orgId }: { orgId: string }) {
         ) : (
           <>
             <FileUp className="size-8 text-ink-3" />
-            <p className="mt-4 text-[18px] font-bold">Drop an .ipa, .apk or .aab here</p>
-            <p className="mt-1 text-[14.5px] text-ink-2">Up to 500 MB. The app is added to this organization on its first scan.</p>
+            <p className="mt-4 text-[18px] font-bold">Drop an .ipa, .apk, .aab, zipped Mac app or .pkg here</p>
+            <p className="mt-1 text-[14.5px] text-ink-2">Up to 500 MB. For a Mac .app, right-click it and choose Compress. The app is added to this organization on its first scan.</p>
             <Button type="button" variant="outline" className="mt-6" onClick={() => input.current?.click()}>
               Choose a file
             </Button>
             <input
               ref={input}
               type="file"
-              accept=".ipa,.apk,.aab"
+              accept=".ipa,.apk,.aab,.zip,.pkg"
               className="sr-only"
-              aria-label="Choose an .ipa, .apk or .aab file"
+              aria-label="Choose an .ipa, .apk, .aab, zipped Mac app or .pkg file"
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) send(f);

@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-22",
+  "version": "2026-11-23",
   "android": {
     "targetSdk": {
       "effectiveDate": "2026-08-31",
@@ -20,5 +20,27 @@
       "enforcementDate": "2027-02-01",
       "sourceUrl": "https://developer.android.com/guide/practices/page-sizes"
     }
+  },
+  "macos": {
+    "screenshotSizes": [
+      [
+        1280,
+        800
+      ],
+      [
+        1440,
+        900
+      ],
+      [
+        2560,
+        1600
+      ],
+      [
+        2880,
+        1800
+      ]
+    ],
+    "screenshotSourceUrl": "https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications",
+    "notarizationMinSdk": "10.9"
   }
 }

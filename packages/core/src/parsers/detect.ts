@@ -1,7 +1,14 @@
 import { readdirSync, statSync } from "node:fs";
 import { attachDeclarationFiles } from "../declarations/load.js";
 import { join, resolve } from "node:path";
-import type { AppFacts, Framework, Platform } from "../types.js";
+import type { AppFacts, Framework, MacDistribution, Platform } from "../types.js";
+import { dirname } from "node:path";
+import { ZipArchive } from "../util/zip.js";
+import { DirBundleFS, ZipBundleFS } from "../util/bundle-fs.js";
+import { findAppBundles, parseMacApp } from "./mac-app.js";
+import { parsePkg } from "./mac-pkg.js";
+import { readDistributionConfig } from "./mac-common.js";
+import { xcodePlatforms } from "./mac-project.js";
 import { exists, readText } from "../util/fs.js";
 import { parseIosProject } from "./ios-project.js";
 import { parseAndroidProject, findAppModules } from "./android-project.js";
@@ -10,7 +17,11 @@ import { parseApk } from "./apk.js";
 import { parseAab } from "./aab.js";
 import { parseExpoProject, readExpoConfig } from "./expo-config.js";
 
-export type DetectOptions = { platform?: Platform };
+export type DetectOptions = {
+  platform?: Platform;
+  /** macOS: "direct" checks Developer ID signing and notarization instead of Mac App Store rules. */
+  distribution?: MacDistribution;
+};
 
 /**
  * Work out what `input` is and parse it. A cross-platform repo (Flutter / React Native)
@@ -21,21 +32,41 @@ export function parseInput(input: string, opts: DetectOptions = {}): AppFacts[] 
   if (!exists(path)) throw new Error(`Path not found: ${input}`);
   const st = statSync(path);
 
+  const lower = path.toLowerCase();
+  const distribution = opts.distribution ?? readDistributionConfig(st.isFile() ? dirname(path) : path);
   if (st.isFile()) {
-    const lower = path.toLowerCase();
     if (lower.endsWith(".ipa")) return [parseIpa(path)];
     if (lower.endsWith(".apk")) return [parseApk(path)];
     if (lower.endsWith(".aab")) return [parseAab(path)];
-    throw new Error(`Unsupported file type: ${input}. Pass a project folder, .ipa, .apk or .aab.`);
+    if (lower.endsWith(".pkg")) return parsePkg(path, { distribution });
+    if (lower.endsWith(".zip")) return [parseZip(path, distribution)];
+    throw new Error(`Unsupported file type: ${input}. Pass a project folder, .ipa, .apk, .aab, a macOS .app (or .zip of one) or .pkg.`);
+  }
+  // A built Mac app is a folder: Name.app/Contents/Info.plist.
+  if (/\.app\/?$/.test(lower) && exists(join(path, "Contents", "Info.plist"))) {
+    const fs = new DirBundleFS(dirname(path), path);
+    return [parseMacApp(fs, findAppBundles(fs)[0] ?? path.split("/").pop()!, { root: path, inputKind: "mac-app", distribution })];
   }
 
   const framework = detectFramework(path);
   const results: AppFacts[] = [];
   const wantIos = !opts.platform || opts.platform === "ios";
+  const wantMac = !opts.platform || opts.platform === "macos";
   const wantAndroid = !opts.platform || opts.platform === "android";
 
   const iosDir = findIosDir(path);
-  if (wantIos && iosDir) results.push(parseIosProject(path, iosDir, framework));
+  if (iosDir && (wantIos || wantMac)) {
+    const pbx = findPbx(iosDir);
+    const platforms = pbx ? xcodePlatforms(pbx, iosDir) : ["ios" as const];
+    for (const p of platforms) {
+      if ((p === "ios" && wantIos) || (p === "macos" && wantMac)) results.push(parseIosProject(path, iosDir, framework, { as: p, distribution }));
+    }
+    // --platform macos on a project that only builds for iOS: say so instead of scanning nothing.
+    if (!results.length && opts.platform === "macos") throw new Error(`The Xcode project in ${input} has no macOS app target.`);
+  }
+  // Flutter / React Native macOS: the Mac runner lives in macos/.
+  const macDir = framework !== "native" ? [join(path, "macos"), join(path, "macOS")].find(hasXcodeproj) : undefined;
+  if (wantMac && macDir && macDir !== iosDir) results.push(parseIosProject(path, macDir, framework, { as: "macos", distribution }));
 
   const androidDir = findAndroidDir(path);
   if (wantAndroid && androidDir) {
@@ -53,7 +84,7 @@ export function parseInput(input: string, opts: DetectOptions = {}): AppFacts[] 
     if (framework === "expo") {
       throw new Error("This looks like an Expo project, but no app.json was found. Add app.json, run `npx expo prebuild`, or scan the built .ipa/.aab.");
     }
-    throw new Error(`No iOS (.xcodeproj) or Android (com.android.application) project found in ${input}.`);
+    throw new Error(`No iOS/macOS (.xcodeproj) or Android (com.android.application) project found in ${input}.`);
   }
   return results;
 }
@@ -95,6 +126,24 @@ function findIosDir(root: string): string | undefined {
     if (!name.startsWith(".") && name !== "node_modules" && name !== "Pods" && isDir(d) && hasXcodeproj(d)) return d;
   }
   return undefined;
+}
+
+function findPbx(dir: string): string | undefined {
+  for (const n of list(dir)) if (n.endsWith(".xcodeproj") && n !== "Pods.xcodeproj") {
+    const t = readText(join(dir, n, "project.pbxproj"));
+    if (t) return t;
+  }
+  return undefined;
+}
+
+/** A .zip holding a macOS .app (Finder "Compress", or `ditto -c -k --keepParent`), or an .ipa renamed to .zip. */
+function parseZip(path: string, distribution?: MacDistribution): AppFacts {
+  const zip = ZipArchive.fromFile(path);
+  const fs = new ZipBundleFS(zip);
+  const app = findAppBundles(fs)[0];
+  if (app) return parseMacApp(fs, app, { root: path, inputKind: "mac-app", distribution });
+  if (zip.entries.some((e) => /^Payload\/[^/]+\.app\/Info\.plist$/.test(e.name))) return parseIpa(path, zip);
+  throw new Error("No macOS app was found in this .zip. Zip the .app itself (right-click > Compress).");
 }
 
 function hasXcodeproj(dir: string): boolean {

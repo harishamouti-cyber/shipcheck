@@ -266,6 +266,138 @@ const EXPLAIN: Record<string, Template> = {
     code: { language: "kotlin", fileHint: "ChatScreen.kt", snippet: "IconButton(onClick = { viewModel.report(message.id) }) {\n    Icon(Icons.Outlined.Flag, contentDescription = \"Report this response\")\n}" },
     caveats: "Apps that only summarize non-AI content, or use AI to improve an existing feature, are out of scope for now.",
   },
+  "MAC-SBX-001": {
+    summary: "Part of the Mac app runs without App Sandbox, which the Mac App Store requires for every executable.",
+    why: "Guideline 2.4.5(i) says Mac App Store apps must be sandboxed. App Store Connect checks every executable in the bundle, including helpers and XPC services (ITMS-90296).",
+    steps: [
+      "In Xcode, select the app target > Signing & Capabilities > + Capability > App Sandbox.",
+      "Repeat for every helper, login item and XPC service target.",
+      "For a command-line helper, give it com.apple.security.app-sandbox and com.apple.security.inherit only.",
+      "Tick only the access each target needs (network, files the user picks, camera…), then re-archive.",
+    ],
+    code: { language: "xml", fileHint: "Helper.entitlements", snippet: "<key>com.apple.security.app-sandbox</key>\n<true/>\n<key>com.apple.security.inherit</key>\n<true/>" },
+    caveats: "Third-party helpers (like Sparkle's updater) are often not sandboxed; they usually shouldn't ship in a Mac App Store build at all.",
+  },
+  "MAC-SBX-002": {
+    summary: "The app relies on temporary-exception entitlements that App Review looks at closely.",
+    why: "Apple asks for usage information on each temporary exception: why the app needs it and what it enables. Exceptions that a standard entitlement could replace get questioned.",
+    steps: [
+      "List each com.apple.security.temporary-exception.* key in your entitlements file.",
+      "Replace what you can: user-selected files and security-scoped bookmarks instead of file paths, scripting-targets instead of apple-events.",
+      "For the rest, write one or two sentences per key for App Store Connect's sandbox information.",
+    ],
+    code: { language: "xml", fileHint: "App.entitlements", snippet: "<key>com.apple.security.files.user-selected.read-write</key>\n<true/>\n<key>com.apple.security.files.bookmarks.app-scope</key>\n<true/>" },
+    caveats: "Exceptions needed by an auto-updater (Sparkle's mach-lookup keys) go away once the updater is removed from the store build.",
+  },
+  "MAC-SBX-003": {
+    summary: "The app's sandbox entitlements don't match what its code does.",
+    why: "Inside the sandbox, anything not entitled is blocked silently, and entitlements nothing uses get questioned under 2.4.5(i).",
+    steps: [
+      "Open the target's Signing & Capabilities > App Sandbox section.",
+      "Tick each kind of access the code really uses (Outgoing Connections, Camera, Audio Input, User Selected File…).",
+      "Untick anything the app doesn't use, then test the feature in a Release build.",
+    ],
+    code: { language: "xml", fileHint: "App.entitlements", snippet: "<key>com.apple.security.device.camera</key>\n<true/>\n<key>com.apple.security.network.client</key>\n<true/>" },
+    caveats: "A feature used only by an SDK may not show up in your own code; keep its entitlement if that SDK needs it.",
+  },
+  "MAC-SELF-001": {
+    summary: "The app tries to install things outside its own bundle or to run with root privileges.",
+    why: "Guideline 2.4.5 requires a self-contained single bundle: no third-party installers, kernel extensions, code in shared locations, or root escalation.",
+    steps: [
+      "Remove bundled .pkg installers, .kext files, privileged helpers and launch daemons from the Mac App Store build.",
+      "Replace SMJobBless or AuthorizationExecuteWithPrivileges with work the sandboxed app can do itself.",
+      "Keep data in the app's container or in folders the user picks.",
+    ],
+    code: { language: "swift", fileHint: "Storage.swift", snippet: "let dir = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)" },
+    caveats: "Some features (system-wide daemons, drivers) can only ship outside the Mac App Store; scan that build with the outside-the-store option.",
+  },
+  "MAC-CODE-001": {
+    summary: "The app appears to run shell commands or load code at runtime.",
+    why: "Guideline 2.5.2 forbids downloading, installing or running code that adds or changes features after review.",
+    steps: [
+      "Check what the flagged call runs: if it's a downloaded script or plug-in, remove it.",
+      "Move bundled scripts into a signed, sandboxed helper inside the app, or use the matching Apple API instead of a shell.",
+      "Explain any remaining use in the review notes.",
+    ],
+    code: { language: "swift", fileHint: "Archive.swift", snippet: "// Instead of running /usr/bin/zip in a shell:\ntry FileManager.default.zipItem(at: source, to: destination) // or Apple's Compression framework" },
+    caveats: "Running a helper you ship inside the bundle is fine; the finding is a prompt to check.",
+  },
+  "MAC-UPD-001": {
+    summary: "The app ships its own updater, which the Mac App Store doesn't allow.",
+    why: "Guideline 2.4.5(vii): Mac App Store apps must get updates through the Mac App Store; other update mechanisms are not allowed.",
+    steps: [
+      "Create a separate build configuration (e.g. 'Release-AppStore') or target for the store.",
+      "Link Sparkle only in the direct-download configuration and guard its code with a compile flag.",
+      "Remove SUFeedURL / SUPublicEDKey from the store build's Info.plist.",
+    ],
+    code: { language: "swift", fileHint: "AppDelegate.swift", snippet: "#if !APPSTORE\nimport Sparkle\nlet updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)\n#endif" },
+    caveats: "Keep Sparkle in the version you sell outside the store; scan that build with the outside-the-store option.",
+  },
+  "MAC-SIGN-001": {
+    summary: "Some code in the app isn't signed, or is signed by a different team.",
+    why: "App Store Connect and the notary service reject unsigned code, and macOS refuses to load another team's code into a hardened or sandboxed app.",
+    steps: [
+      "Archive in Xcode and export with Distribute App so everything is signed with your team.",
+      "For prebuilt frameworks, turn on Code Sign On Copy in the Embed Frameworks build phase.",
+      "Check the result with: codesign --verify --deep --strict --verbose=2 MyApp.app",
+    ],
+    code: { language: "bash", fileHint: "Terminal", snippet: "codesign --verify --deep --strict --verbose=2 MyApp.app\ncodesign -dvv MyApp.app/Contents/Frameworks/Vendor.framework" },
+    caveats: "A development build scanned by mistake looks ad-hoc signed; scan the exported build.",
+  },
+  "MAC-LOGIN-001": {
+    summary: "The app can start at login without using SMAppService or without asking the user.",
+    why: "Guideline 2.4.5(iii): Mac App Store apps may not auto-launch or run code at login without consent.",
+    steps: [
+      "Add a 'Launch at login' toggle in Settings, off by default.",
+      "Call SMAppService.mainApp.register() only when the user turns it on.",
+      "Remove LaunchAgents plists, LSSharedFileList and AppleScript login-item code.",
+    ],
+    code: { language: "swift", fileHint: "SettingsView.swift", snippet: "Toggle(\"Launch at login\", isOn: $launchAtLogin)\n    .onChange(of: launchAtLogin) { _, on in\n        try? on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()\n    }" },
+    caveats: "If the toggle lives only in a web page or onboarding screen ShipCheck can't read, mention it in review notes.",
+  },
+  "MAC-META-001": {
+    summary: "The Mac listing mentions other platforms, or a screenshot isn't a size the Mac App Store accepts.",
+    why: "Guideline 2.3.10 asks listings to leave out other platforms; App Store Connect only accepts 16:10 Mac screenshots (1280×800, 1440×900, 2560×1600, 2880×1800).",
+    steps: [
+      "Remove mentions of Windows, Linux or other non-Apple platforms from the description and keywords.",
+      "Export screenshots at one of the accepted sizes, showing the app in use.",
+    ],
+    code: { language: "bash", fileHint: "Terminal", snippet: "sips -z 1600 2560 Screenshot.png --out Mac-01.png" },
+    caveats: "Mentioning iPhone or iPad versions of your app is fine.",
+  },
+  "MAC-DIST-001": {
+    summary: "Hardened Runtime is off, so this build can't be notarized for download outside the store.",
+    why: "Apple's notary service requires Hardened Runtime on every executable; without notarization Gatekeeper blocks the app.",
+    steps: [
+      "Add the Hardened Runtime capability to the app and every helper target (ENABLE_HARDENED_RUNTIME = YES).",
+      "Under Resource Access, tick what the app uses (Camera, Audio Input, Location, Apple Events…).",
+      "Archive, export with Developer ID, and notarize.",
+    ],
+    code: { language: "bash", fileHint: "Terminal", snippet: "codesign --force --options runtime --timestamp --sign \"Developer ID Application: Your Name (TEAMID)\" MyApp.app" },
+    caveats: "Some plug-in hosts need runtime exceptions (allow-jit, disable-library-validation); add only the ones you need.",
+  },
+  "MAC-DIST-002": {
+    summary: "The build isn't signed with Developer ID and a secure timestamp, so notarization will fail.",
+    why: "Apps distributed outside the Mac App Store must be signed with a Developer ID certificate and include a secure timestamp from Apple.",
+    steps: [
+      "In Xcode Organizer, choose Distribute App > Direct Distribution.",
+      "When signing by hand, use your Developer ID Application certificate with --timestamp.",
+      "Sign installer packages with your Developer ID Installer certificate (productsign).",
+    ],
+    code: { language: "bash", fileHint: "Terminal", snippet: "productsign --sign \"Developer ID Installer: Your Name (TEAMID)\" MyApp-unsigned.pkg MyApp.pkg" },
+    caveats: "Apple Distribution certificates are for the App Store only.",
+  },
+  "MAC-DIST-003": {
+    summary: "Something else in the build will stop notarization, or the ticket isn't stapled.",
+    why: "The notary service rejects debug builds (get-task-allow), binaries built with SDKs older than macOS 10.9, and binary-plist entitlements.",
+    steps: [
+      "Archive and export from Xcode instead of copying a Debug build.",
+      "Notarize: xcrun notarytool submit MyApp.zip --keychain-profile notary --wait",
+      "Staple the ticket: xcrun stapler staple MyApp.app",
+    ],
+    code: { language: "bash", fileHint: "Terminal", snippet: "xcrun notarytool submit MyApp.zip --keychain-profile notary --wait\nxcrun stapler staple MyApp.app" },
+    caveats: "An unstapled ticket still works online; stapling helps users who are offline.",
+  },
 };
 
 const GENERIC: Template = {

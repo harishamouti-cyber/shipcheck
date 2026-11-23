@@ -58,4 +58,19 @@ describe("shipcheck CLI", () => {
     const rules = run("--rules").stdout;
     for (const id of ["IOS-PERM-003", "IOS-PRIV-004", "IOS-ACCT-001", "IOS-LOGIN-001", "IOS-AI-001", "AND-PERM-002", "AND-AI-001"]) expect(rules).toContain(id);
   });
+
+  it("scans macOS projects in both distribution modes", () => {
+    const fail = run(join(FIX, "macos-fail"), "-f", "json");
+    expect(fail.status).toBe(1);
+    const report = JSON.parse(fail.stdout);
+    expect(report.facts).toMatchObject({ platform: "macos", distribution: "app-store" });
+    expect(report.findings.map((f: { ruleId: string }) => f.ruleId)).toContain("MAC-UPD-001");
+    const direct = JSON.parse(run(join(FIX, "macos-fail"), "--outside-store", "-f", "json").stdout);
+    expect(direct.facts.distribution).toBe("direct");
+    expect(direct.findings.map((f: { ruleId: string }) => f.ruleId)).toContain("MAC-DIST-001");
+    expect(run(join(FIX, "macos-pass"), "--distribution", "direct").status).toBe(0);
+    expect(run(join(FIX, "macos-pass"), "--distribution", "nope").stderr).toMatch(/Unknown --distribution/);
+    expect(run(join(FIX, "macos-pass"), "-p", "macos").status).toBe(0);
+    expect(run("--rules").stdout).toMatch(/MAC-SBX-001/);
+  });
 });

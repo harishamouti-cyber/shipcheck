@@ -13,7 +13,7 @@ export function toText(reports: ScanReport[]): string {
     const f = r.facts;
     const verdictColor = r.summary.verdict === "RED" ? red : r.summary.verdict === "YELLOW" ? yellow : green;
     lines.push("");
-    lines.push(bold(`ShipCheck · ${f.platform === "ios" ? "iOS" : f.platform === "android" ? "Android" : "macOS"} · ${f.inputKind}${f.framework !== "native" ? ` (${f.framework})` : ""}${f.module ? ` · module ${f.module}` : ""}${f.formFactor && f.formFactor !== "phone" ? ` · ${f.formFactor}` : ""}`));
+    lines.push(bold(`ShipCheck · ${f.platform === "ios" ? "iOS" : f.platform === "android" ? "Android" : "macOS"} · ${f.inputKind}${f.framework !== "native" ? ` (${f.framework})` : ""}${f.module ? ` · module ${f.module}` : ""}${f.formFactor && f.formFactor !== "phone" ? ` · ${f.formFactor}` : ""}${f.platform === "macos" ? (f.distribution === "direct" ? " · outside the Mac App Store (Developer ID)" : " · Mac App Store") : ""}`));
     lines.push(dim(`${f.bundleId ?? "unknown bundle id"}${f.version ? ` · v${f.version}` : ""}`));
     lines.push("");
     if (!r.findings.length) lines.push(green("  ✔ No issues found by the built-in rules."));

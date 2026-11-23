@@ -32,6 +32,8 @@ export type ScanRow = {
   not_audited: string[];
   scanned_at: string;
   created_at: string;
+  /** macOS only: "app-store" or "direct" (outside the store), from the stored report. */
+  distribution?: string | null;
 };
 export type FindingRow = {
   id: number;
@@ -50,7 +52,7 @@ export type FindingRow = {
 };
 
 const SCAN_COLS =
-  "id, app_id, source, commit_sha, branch, repo, pr_number, input_kind, framework, module, app_version, tool_version, score, verdict, blocker_count, warning_count, info_count, not_audited, scanned_at, created_at";
+  "id, app_id, source, commit_sha, branch, repo, pr_number, input_kind, framework, module, app_version, tool_version, score, verdict, blocker_count, warning_count, info_count, not_audited, scanned_at, created_at, distribution:report->facts->>distribution";
 
 export async function requireUser() {
   const { supabase, user } = await getUser();

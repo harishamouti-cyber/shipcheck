@@ -10,7 +10,8 @@ export function toMarkdown(reports: ScanReport[]): string {
     const f = r.facts;
     const name = f.platform === "ios" ? "iOS" : f.platform === "android" ? "Android" : "macOS";
     out.push("");
-    out.push(`### ${VERDICT[r.summary.verdict]} ${name}${f.module ? ` (${f.module})` : ""} — Ship Score **${r.summary.score}/100**`);
+    const dist = f.platform === "macos" ? (f.distribution === "direct" ? " · outside the Mac App Store" : " · Mac App Store") : "";
+    out.push(`### ${VERDICT[r.summary.verdict]} ${name}${f.module ? ` (${f.module})` : ""}${dist} — Ship Score **${r.summary.score}/100**`);
     out.push(`\`${f.bundleId ?? "unknown"}\`${f.version ? ` · v${f.version}` : ""} · ${r.summary.blocker} blocker · ${r.summary.warning} warning · ${r.summary.info} info`);
     out.push("");
     if (!r.findings.length) {

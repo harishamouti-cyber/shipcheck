@@ -475,7 +475,7 @@ var require_dom = __commonJS({
        * @see https://www.w3.org/TR/REC-DOM-Level-1/level-one-core.html#ID-5CED94D7 DOM Level 1 Core
        * @see https://dom.spec.whatwg.org/#dom-domimplementation-hasfeature DOM Living Standard
        */
-      hasFeature: function(feature, version) {
+      hasFeature: function(feature, version2) {
         return true;
       },
       /**
@@ -654,8 +654,8 @@ var require_dom = __commonJS({
         });
       },
       // Introduced in DOM Level 2:
-      isSupported: function(feature, version) {
-        return this.ownerDocument.implementation.hasFeature(feature, version);
+      isSupported: function(feature, version2) {
+        return this.ownerDocument.implementation.hasFeature(feature, version2);
       },
       // Introduced in DOM Level 2:
       hasAttributes: function() {
@@ -5116,7 +5116,7 @@ var require_XMLDOMImplementation = __commonJS({
         //           In Level 1, this is the string "1.0". If the version is 
         //           not specified, supporting any version of the feature will 
         //           cause the method to return true.
-        hasFeature(feature, version) {
+        hasFeature(feature, version2) {
           return true;
         }
         // Creates a new document type declaration.
@@ -5142,7 +5142,7 @@ var require_XMLDOMImplementation = __commonJS({
         // of the specified feature and version.
         // `feature` name of the feature requested.
         // `version` version number of the feature to test
-        getFeature(feature, version) {
+        getFeature(feature, version2) {
           throw new Error("This DOM method is not implemented.");
         }
       };
@@ -5192,8 +5192,8 @@ var require_XMLDOMStringList = __commonJS({
           }
           // Test if a string is part of this DOMStringList.
           // `str` the string to look for
-          contains(str4) {
-            return this.arr.indexOf(str4) !== -1;
+          contains(str5) {
+            return this.arr.indexOf(str5) !== -1;
           }
         }
         ;
@@ -5922,16 +5922,16 @@ var require_XMLDeclaration = __commonJS({
         // `version` A version number string, e.g. 1.0
         // `encoding` Encoding declaration, e.g. UTF-8
         // `standalone` standalone document declaration: true or false
-        constructor(parent, version, encoding, standalone) {
+        constructor(parent, version2, encoding, standalone) {
           super(parent);
-          if (isObject(version)) {
-            ({ version, encoding, standalone } = version);
+          if (isObject(version2)) {
+            ({ version: version2, encoding, standalone } = version2);
           }
-          if (!version) {
-            version = "1.0";
+          if (!version2) {
+            version2 = "1.0";
           }
           this.type = NodeType.Declaration;
-          this.version = this.stringify.xmlVersion(version);
+          this.version = this.stringify.xmlVersion(version2);
           if (encoding != null) {
             this.encoding = this.stringify.xmlEncoding(encoding);
           }
@@ -6501,20 +6501,20 @@ var require_XMLText = __commonJS({
         });
         Object.defineProperty(XMLText2.prototype, "wholeText", {
           get: function() {
-            var next, prev, str4;
-            str4 = "";
+            var next, prev, str5;
+            str5 = "";
             prev = this.previousSibling;
             while (prev) {
-              str4 = prev.data + str4;
+              str5 = prev.data + str5;
               prev = prev.previousSibling;
             }
-            str4 += this.data;
+            str5 += this.data;
             next = this.nextSibling;
             while (next) {
-              str4 = str4 + next.data;
+              str5 = str5 + next.data;
               next = next.nextSibling;
             }
-            return str4;
+            return str5;
           }
         });
         return XMLText2;
@@ -7004,10 +7004,10 @@ var require_XMLNode = __commonJS({
           // `version` A version number string, e.g. 1.0
           // `encoding` Encoding declaration, e.g. UTF-8
           // `standalone` standalone document declaration: true or false
-          declaration(version, encoding, standalone) {
+          declaration(version2, encoding, standalone) {
             var doc, xmldec;
             doc = this.document();
-            xmldec = new XMLDeclaration(doc, version, encoding, standalone);
+            xmldec = new XMLDeclaration(doc, version2, encoding, standalone);
             if (doc.children.length === 0) {
               doc.children.unshift(xmldec);
             } else if (doc.children[0].type === NodeType.Declaration) {
@@ -7159,8 +7159,8 @@ var require_XMLNode = __commonJS({
           doc() {
             return this.document();
           }
-          dec(version, encoding, standalone) {
-            return this.declaration(version, encoding, standalone);
+          dec(version2, encoding, standalone) {
+            return this.declaration(version2, encoding, standalone);
           }
           e(name, attributes, text) {
             return this.element(name, attributes, text);
@@ -7227,7 +7227,7 @@ var require_XMLNode = __commonJS({
             throw new Error("This DOM method is not implemented." + this.debugInfo());
           }
           // DOM level 2
-          isSupported(feature, version) {
+          isSupported(feature, version2) {
             return true;
           }
           hasAttributes() {
@@ -7284,7 +7284,7 @@ var require_XMLNode = __commonJS({
             }
             return true;
           }
-          getFeature(feature, version) {
+          getFeature(feature, version2) {
             throw new Error("This DOM method is not implemented." + this.debugInfo());
           }
           setUserData(key, data, handler) {
@@ -7443,17 +7443,17 @@ var require_XMLNode = __commonJS({
         });
         Object.defineProperty(XMLNode2.prototype, "textContent", {
           get: function() {
-            var child, j, len, ref1, str4;
+            var child, j, len, ref1, str5;
             if (this.nodeType === NodeType.Element || this.nodeType === NodeType.DocumentFragment) {
-              str4 = "";
+              str5 = "";
               ref1 = this.children;
               for (j = 0, len = ref1.length; j < len; j++) {
                 child = ref1[j];
                 if (child.textContent) {
-                  str4 += child.textContent;
+                  str5 += child.textContent;
                 }
               }
-              return str4;
+              return str5;
             } else {
               return null;
             }
@@ -7629,61 +7629,61 @@ var require_XMLStringifier = __commonJS({
             }
             return this.assertLegalChar("" + val || "");
           }
-          assertLegalChar(str4) {
+          assertLegalChar(str5) {
             var regex, res;
             if (this.options.noValidation) {
-              return str4;
+              return str5;
             }
             if (this.options.version === "1.0") {
               regex = /[\0-\x08\x0B\f\x0E-\x1F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/g;
               if (this.options.invalidCharReplacement !== void 0) {
-                str4 = str4.replace(regex, this.options.invalidCharReplacement);
-              } else if (res = str4.match(regex)) {
-                throw new Error(`Invalid character in string: ${str4} at index ${res.index}`);
+                str5 = str5.replace(regex, this.options.invalidCharReplacement);
+              } else if (res = str5.match(regex)) {
+                throw new Error(`Invalid character in string: ${str5} at index ${res.index}`);
               }
             } else if (this.options.version === "1.1") {
               regex = /[\0\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/g;
               if (this.options.invalidCharReplacement !== void 0) {
-                str4 = str4.replace(regex, this.options.invalidCharReplacement);
-              } else if (res = str4.match(regex)) {
-                throw new Error(`Invalid character in string: ${str4} at index ${res.index}`);
+                str5 = str5.replace(regex, this.options.invalidCharReplacement);
+              } else if (res = str5.match(regex)) {
+                throw new Error(`Invalid character in string: ${str5} at index ${res.index}`);
               }
             }
-            return str4;
+            return str5;
           }
-          assertLegalName(str4) {
+          assertLegalName(str5) {
             var regex;
             if (this.options.noValidation) {
-              return str4;
+              return str5;
             }
-            str4 = this.assertLegalChar(str4);
+            str5 = this.assertLegalChar(str5);
             regex = /^([:A-Z_a-z\xC0-\xD6\xD8-\xF6\xF8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]|[\uD800-\uDB7F][\uDC00-\uDFFF])([\x2D\.0-:A-Z_a-z\xB7\xC0-\xD6\xD8-\xF6\xF8-\u037D\u037F-\u1FFF\u200C\u200D\u203F\u2040\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]|[\uD800-\uDB7F][\uDC00-\uDFFF])*$/;
-            if (!str4.match(regex)) {
-              throw new Error(`Invalid character in name: ${str4}`);
+            if (!str5.match(regex)) {
+              throw new Error(`Invalid character in name: ${str5}`);
             }
-            return str4;
+            return str5;
           }
           // Escapes special characters in text
           // See http://www.w3.org/TR/2000/WD-xml-c14n-20000119.html#charescaping
           // `str` the string to escape
-          textEscape(str4) {
+          textEscape(str5) {
             var ampregex;
             if (this.options.noValidation) {
-              return str4;
+              return str5;
             }
             ampregex = this.options.noDoubleEncoding ? /(?!&(lt|gt|amp|apos|quot);)&/g : /&/g;
-            return str4.replace(ampregex, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r/g, "&#xD;");
+            return str5.replace(ampregex, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r/g, "&#xD;");
           }
           // Escapes special characters in attribute values
           // See http://www.w3.org/TR/2000/WD-xml-c14n-20000119.html#charescaping
           // `str` the string to escape
-          attEscape(str4) {
+          attEscape(str5) {
             var ampregex;
             if (this.options.noValidation) {
-              return str4;
+              return str5;
             }
             ampregex = this.options.noDoubleEncoding ? /(?!&(lt|gt|amp|apos|quot);)&/g : /&/g;
-            return str4.replace(ampregex, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;").replace(/\t/g, "&#x9;").replace(/\n/g, "&#xA;").replace(/\r/g, "&#xD;");
+            return str5.replace(ampregex, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;").replace(/\t/g, "&#x9;").replace(/\n/g, "&#xA;").replace(/\r/g, "&#xD;");
           }
         }
         ;
@@ -8707,13 +8707,13 @@ var require_XMLDocumentCB = __commonJS({
         // `version` A version number string, e.g. 1.0
         // `encoding` Encoding declaration, e.g. UTF-8
         // `standalone` standalone document declaration: true or false
-        declaration(version, encoding, standalone) {
+        declaration(version2, encoding, standalone) {
           var node;
           this.openCurrent();
           if (this.documentStarted) {
             throw new Error("declaration() must be the first node.");
           }
-          node = new XMLDeclaration(this, version, encoding, standalone);
+          node = new XMLDeclaration(this, version2, encoding, standalone);
           this.onData(this.writer.declaration(node, this.writerOptions, this.currentLevel + 1), this.currentLevel + 1);
           return this;
         }
@@ -8927,8 +8927,8 @@ var require_XMLDocumentCB = __commonJS({
         ins(target, value) {
           return this.instruction(target, value);
         }
-        dec(version, encoding, standalone) {
-          return this.declaration(version, encoding, standalone);
+        dec(version2, encoding, standalone) {
+          return this.declaration(version2, encoding, standalone);
         }
         dtd(root, pubID, sysID) {
           return this.doctype(root, pubID, sysID);
@@ -10449,13 +10449,13 @@ var require_BigInteger = __commonJS({
       BigInteger.prototype.toString = function(radix, alphabet) {
         if (radix === undefined2) radix = 10;
         if (radix !== 10 || alphabet) return toBaseString(this, radix, alphabet);
-        var v = this.value, l = v.length, str4 = String(v[--l]), zeros = "0000000", digit;
+        var v = this.value, l = v.length, str5 = String(v[--l]), zeros = "0000000", digit;
         while (--l >= 0) {
           digit = String(v[l]);
-          str4 += zeros.slice(digit.length) + digit;
+          str5 += zeros.slice(digit.length) + digit;
         }
         var sign = this.sign ? "-" : "";
-        return sign + str4;
+        return sign + str5;
       };
       SmallInteger.prototype.toString = function(radix, alphabet) {
         if (radix === undefined2) radix = 10;
@@ -10698,7 +10698,7 @@ var require_bplistParser = __commonJS({
           }
         }
         function bufferToHexString(buffer2) {
-          let str4 = "";
+          let str5 = "";
           let i;
           for (i = 0; i < buffer2.length; i++) {
             if (buffer2[i] != 0) {
@@ -10707,17 +10707,17 @@ var require_bplistParser = __commonJS({
           }
           for (; i < buffer2.length; i++) {
             const part = "00" + buffer2[i].toString(16);
-            str4 += part.substr(part.length - 2);
+            str5 += part.substr(part.length - 2);
           }
-          return str4;
+          return str5;
         }
         function parseInteger() {
           const length = Math.pow(2, objInfo);
           if (length < exports2.maxObjectSize) {
             const data = buffer.slice(offset + 1, offset + 1 + length);
             if (length === 16) {
-              const str4 = bufferToHexString(data);
-              return bigInt(str4, 16);
+              const str5 = bufferToHexString(data);
+              return bigInt(str5, 16);
             }
             return data.reduce((acc, curr) => {
               acc <<= 8;
@@ -10903,26 +10903,29 @@ var require_bplistParser = __commonJS({
 });
 
 // src/index.ts
-import { appendFileSync, readFileSync as readFileSync4, writeFileSync } from "fs";
-import { join as join9, relative as relative2, resolve as resolve2 } from "path";
+import { appendFileSync, readFileSync as readFileSync7, writeFileSync } from "fs";
+import { join as join12, relative as relative2, resolve as resolve2 } from "path";
 
 // ../core/dist/index.js
 var import_plist = __toESM(require_plist(), 1);
 var import_bplist_parser = __toESM(require_bplistParser(), 1);
-import { readdirSync as readdirSync5, statSync as statSync5 } from "fs";
+import { readdirSync as readdirSync6, statSync as statSync5 } from "fs";
 import { join as join2 } from "path";
 import { readdirSync, statSync, readFileSync, existsSync } from "fs";
 import { join, relative, sep } from "path";
-import { join as join8, resolve } from "path";
-import { readdirSync as readdirSync3, statSync as statSync3 } from "fs";
-import { basename as basename2, dirname, join as join5 } from "path";
-import { join as join3 } from "path";
-import { readdirSync as readdirSync2, statSync as statSync2 } from "fs";
-import { join as join4 } from "path";
-import { basename } from "path";
-import { readdirSync as readdirSync4, statSync as statSync4 } from "fs";
-import { basename as basename3, dirname as dirname2, join as join6 } from "path";
+import { join as join11, resolve } from "path";
+import { dirname as dirname3 } from "path";
 import { readFileSync as readFileSync2 } from "fs";
+import { constants, inflateRawSync } from "zlib";
+import { closeSync, lstatSync, openSync, readFileSync as readFileSync3, readSync, readdirSync as readdirSync2, readlinkSync } from "fs";
+import { basename, join as join3, posix } from "path";
+import { posix as posix2 } from "path";
+import { join as join4 } from "path";
+import { readFileSync as readFileSync4 } from "fs";
+import { join as join5 } from "path";
+import { readFileSync as readFileSync5 } from "fs";
+import { gunzipSync as gunzipSync2 } from "zlib";
+import { gunzipSync, inflateSync } from "zlib";
 
 // ../../node_modules/.pnpm/fast-xml-parser@5.2.5/node_modules/fast-xml-parser/src/util.js
 var nameStartChar = ":A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD";
@@ -11674,28 +11677,28 @@ var CHAR_0 = 48;
 var CHAR_9 = 57;
 var CHAR_MINUS = 45;
 var MINUS_SET = /* @__PURE__ */ new Set([8722, 65293, 65123]);
-function anynum(str4) {
-  if (typeof str4 !== "string") return str4;
-  const len = str4.length;
-  if (len === 0) return str4;
-  let firstHit = -1;
+function anynum(str5) {
+  if (typeof str5 !== "string") return str5;
+  const len = str5.length;
+  if (len === 0) return str5;
+  let firstHit2 = -1;
   for (let i = 0; i < len; i++) {
-    const cc = str4.charCodeAt(i);
+    const cc = str5.charCodeAt(i);
     if (cc >= CHAR_0 && cc <= CHAR_9 || cc === CHAR_MINUS) continue;
     if (cc < TABLE_OFFSET) {
       if (MINUS_SET.has(cc)) {
-        firstHit = i;
+        firstHit2 = i;
         break;
       }
       continue;
     }
     if (cc >= 55296 && cc <= 56319) {
       if (i + 1 < len) {
-        const low = str4.charCodeAt(i + 1);
+        const low = str5.charCodeAt(i + 1);
         if (low >= 56320 && low <= 57343) {
           const cp = 65536 + (cc - 55296 << 10) + (low - 56320);
           if (HIGH_MAP.has(cp)) {
-            firstHit = i;
+            firstHit2 = i;
             break;
           }
         }
@@ -11703,26 +11706,26 @@ function anynum(str4) {
       continue;
     }
     if (TABLE[cc - TABLE_OFFSET] !== NOT_DIGIT || MINUS_SET.has(cc)) {
-      firstHit = i;
+      firstHit2 = i;
       break;
     }
   }
-  if (firstHit === -1) return str4;
+  if (firstHit2 === -1) return str5;
   const chars = [];
-  if (firstHit > 0) chars.push(str4.slice(0, firstHit));
-  for (let i = firstHit; i < len; i++) {
-    const cc = str4.charCodeAt(i);
+  if (firstHit2 > 0) chars.push(str5.slice(0, firstHit2));
+  for (let i = firstHit2; i < len; i++) {
+    const cc = str5.charCodeAt(i);
     if (cc >= CHAR_0 && cc <= CHAR_9 || cc === CHAR_MINUS) {
-      chars.push(str4[i]);
+      chars.push(str5[i]);
       continue;
     }
     if (cc < TABLE_OFFSET) {
-      chars.push(MINUS_SET.has(cc) ? "-" : str4[i]);
+      chars.push(MINUS_SET.has(cc) ? "-" : str5[i]);
       continue;
     }
     if (cc >= 55296 && cc <= 56319) {
       if (i + 1 < len) {
-        const low = str4.charCodeAt(i + 1);
+        const low = str5.charCodeAt(i + 1);
         if (low >= 56320 && low <= 57343) {
           const cp = 65536 + (cc - 55296 << 10) + (low - 56320);
           const d2 = HIGH_MAP.get(cp);
@@ -11733,7 +11736,7 @@ function anynum(str4) {
           }
         }
       }
-      chars.push(str4[i]);
+      chars.push(str5[i]);
       continue;
     }
     if (MINUS_SET.has(cc)) {
@@ -11741,7 +11744,7 @@ function anynum(str4) {
       continue;
     }
     const d = TABLE[cc - TABLE_OFFSET];
-    chars.push(d !== NOT_DIGIT ? String.fromCharCode(d + 48) : str4[i]);
+    chars.push(d !== NOT_DIGIT ? String.fromCharCode(d + 48) : str5[i]);
   }
   return chars.join("");
 }
@@ -11764,12 +11767,12 @@ var consider = {
   // "null", "infinity" (Infinity type), "string" ("Infinity" (the string literal))
   unicode: false
 };
-function toNumber(str4, options = {}) {
+function toNumber(str5, options = {}) {
   options = Object.assign({}, consider, options);
-  if (!str4 || typeof str4 !== "string") return str4;
-  let trimmedStr = str4.trim();
-  if (trimmedStr.length === 0) return str4;
-  else if (options.skipLike !== void 0 && options.skipLike.test(trimmedStr)) return str4;
+  if (!str5 || typeof str5 !== "string") return str5;
+  let trimmedStr = str5.trim();
+  if (trimmedStr.length === 0) return str5;
+  else if (options.skipLike !== void 0 && options.skipLike.test(trimmedStr)) return str5;
   else if (trimmedStr === "0") return 0;
   if (options.unicode) {
     trimmedStr = anynum_default(trimmedStr);
@@ -11783,10 +11786,10 @@ function toNumber(str4, options = {}) {
     return parse_int(trimmedStr, 8);
   } else if (!isFinite(trimmedStr)) {
     const num2 = Number(trimmedStr);
-    if (Number.isNaN(num2)) return str4;
-    return handleInfinity(str4, num2, options);
+    if (Number.isNaN(num2)) return str5;
+    return handleInfinity(str5, num2, options);
   } else if (trimmedStr.includes("e") || trimmedStr.includes("E")) {
-    return resolveEnotation(str4, trimmedStr, options);
+    return resolveEnotation(str5, trimmedStr, options);
   } else {
     const match = numRegex.exec(trimmedStr);
     if (match) {
@@ -11798,35 +11801,35 @@ function toNumber(str4, options = {}) {
         trimmedStr[leadingZeros.length + 1] === "."
       ) : trimmedStr[leadingZeros.length] === ".";
       if (!options.leadingZeros && (leadingZeros.length > 1 || leadingZeros.length === 1 && !decimalAdjacentToLeadingZeros)) {
-        return str4;
+        return str5;
       } else {
         const num2 = Number(trimmedStr);
         const parsedStr = String(num2);
         if (num2 === 0) return num2;
         if (parsedStr.search(/[eE]/) !== -1) {
           if (options.eNotation) return num2;
-          else return str4;
+          else return str5;
         } else if (trimmedStr.indexOf(".") !== -1) {
           if (parsedStr === "0") return num2;
           else if (parsedStr === numTrimmedByZeros) return num2;
           else if (parsedStr === `${sign}${numTrimmedByZeros}`) return num2;
-          else return str4;
+          else return str5;
         }
         let n = leadingZeros ? numTrimmedByZeros : trimmedStr;
         if (leadingZeros) {
-          return n === parsedStr || sign + n === parsedStr ? num2 : str4;
+          return n === parsedStr || sign + n === parsedStr ? num2 : str5;
         } else {
-          return n === parsedStr || n === sign + parsedStr ? num2 : str4;
+          return n === parsedStr || n === sign + parsedStr ? num2 : str5;
         }
       }
     } else {
-      return str4;
+      return str5;
     }
   }
 }
 var eNotationRegx = /^([-+])?(0*)(\d*(\.\d*)?[eE][-\+]?\d+)$/;
-function resolveEnotation(str4, trimmedStr, options) {
-  if (!options.eNotation) return str4;
+function resolveEnotation(str5, trimmedStr, options) {
+  if (!options.eNotation) return str5;
   const notation = trimmedStr.match(eNotationRegx);
   if (notation) {
     let sign = notation[1] || "";
@@ -11836,18 +11839,18 @@ function resolveEnotation(str4, trimmedStr, options) {
       // 0E.
       trimmedStr[leadingZeros.length + 1] === eChar
     ) : trimmedStr[leadingZeros.length] === eChar;
-    if (leadingZeros.length > 1 && eAdjacentToLeadingZeros) return str4;
+    if (leadingZeros.length > 1 && eAdjacentToLeadingZeros) return str5;
     else if (leadingZeros.length === 1 && (notation[3].startsWith(`.${eChar}`) || notation[3][0] === eChar)) {
       return Number(trimmedStr);
     } else if (leadingZeros.length > 0) {
       if (options.leadingZeros && !eAdjacentToLeadingZeros) {
         return Number(trimmedStr);
-      } else return str4;
+      } else return str5;
     } else {
       return Number(trimmedStr);
     }
   } else {
-    return str4;
+    return str5;
   }
 }
 function trimZeros(numStr) {
@@ -11863,14 +11866,14 @@ function trimZeros(numStr) {
   return numStr;
 }
 function parse_int(numStr, base) {
-  const str4 = numStr.trim();
-  if (base === 2 || base === 8) numStr = str4.substring(2);
+  const str5 = numStr.trim();
+  if (base === 2 || base === 8) numStr = str5.substring(2);
   if (parseInt) return parseInt(numStr, base);
   else if (Number.parseInt) return Number.parseInt(numStr, base);
   else if (window && window.parseInt) return window.parseInt(numStr, base);
   else throw new Error("parseInt, Number.parseInt, window.parseInt are not supported");
 }
-function handleInfinity(str4, num2, options) {
+function handleInfinity(str5, num2, options) {
   const isPositive = num2 === Infinity;
   switch (options.infinity.toLowerCase()) {
     case "null":
@@ -11882,7 +11885,7 @@ function handleInfinity(str4, num2, options) {
       return isPositive ? "Infinity" : "-Infinity";
     case "original":
     default:
-      return str4;
+      return str5;
   }
 }
 
@@ -11934,8 +11937,8 @@ var OrderedObjParser = class {
       "copyright": { regex: /&(copy|#169);/g, val: "\xA9" },
       "reg": { regex: /&(reg|#174);/g, val: "\xAE" },
       "inr": { regex: /&(inr|#8377);/g, val: "\u20B9" },
-      "num_dec": { regex: /&#([0-9]{1,7});/g, val: (_, str4) => String.fromCodePoint(Number.parseInt(str4, 10)) },
-      "num_hex": { regex: /&#x([0-9a-fA-F]{1,6});/g, val: (_, str4) => String.fromCodePoint(Number.parseInt(str4, 16)) }
+      "num_dec": { regex: /&#([0-9]{1,7});/g, val: (_, str5) => String.fromCodePoint(Number.parseInt(str5, 10)) },
+      "num_hex": { regex: /&#x([0-9a-fA-F]{1,6});/g, val: (_, str5) => String.fromCodePoint(Number.parseInt(str5, 16)) }
     };
     this.addExternalEntities = addExternalEntities;
     this.parseXml = parseXml;
@@ -12301,12 +12304,12 @@ function tagExpWithClosingIndex(xmlData, i, closingChar = ">") {
     tagExp += ch;
   }
 }
-function findClosingIndex(xmlData, str4, i, errMsg) {
-  const closingIndex = xmlData.indexOf(str4, i);
+function findClosingIndex(xmlData, str5, i, errMsg) {
+  const closingIndex = xmlData.indexOf(str5, i);
   if (closingIndex === -1) {
     throw new Error(errMsg);
   } else {
-    return closingIndex + str4.length - 1;
+    return closingIndex + str5.length - 1;
   }
 }
 function readTagExp(xmlData, i, removeNSPrefix, closingChar = ">") {
@@ -12540,10 +12543,21 @@ var XMLParser = class {
 };
 
 // ../core/dist/index.js
-import { readFileSync as readFileSync3 } from "fs";
-import { inflateRawSync } from "zlib";
+import { join as join6 } from "path";
+import { basename as basename2 } from "path";
+import { readdirSync as readdirSync4, statSync as statSync3 } from "fs";
+import { basename as basename3, dirname, join as join8 } from "path";
+import { readdirSync as readdirSync3, statSync as statSync2 } from "fs";
 import { join as join7 } from "path";
-import { basename as basename4 } from "path";
+import { readdirSync as readdirSync5, statSync as statSync4 } from "fs";
+import { basename as basename4, dirname as dirname2, join as join9 } from "path";
+import { readFileSync as readFileSync6 } from "fs";
+import { join as join10 } from "path";
+import { basename as basename5 } from "path";
+var BUILT_INPUT_KINDS = ["ipa", "apk", "aab", "mac-app", "pkg"];
+function isBuiltInput(kind) {
+  return BUILT_INPUT_KINDS.includes(kind);
+}
 var VENDOR_DIRS = /* @__PURE__ */ new Set([
   "node_modules",
   "Pods",
@@ -12955,6 +12969,237 @@ function attachDeclarationFiles(facts, root) {
   }
   return facts;
 }
+var ZipArchive = class _ZipArchive {
+  constructor(buf) {
+    this.buf = buf;
+    this.readCentralDirectory();
+  }
+  entries = [];
+  byName = /* @__PURE__ */ new Map();
+  static fromFile(path) {
+    return new _ZipArchive(readFileSync2(path));
+  }
+  readCentralDirectory() {
+    const b = this.buf;
+    let eocd = -1;
+    for (let i = b.length - 22; i >= Math.max(0, b.length - 22 - 65535); i--) {
+      if (b.readUInt32LE(i) === 101010256) {
+        eocd = i;
+        break;
+      }
+    }
+    if (eocd < 0) throw new Error("Not a valid ZIP file (no end of central directory record)");
+    let count = b.readUInt16LE(eocd + 10);
+    let cdOffset = b.readUInt32LE(eocd + 16);
+    if (cdOffset === 4294967295 || count === 65535) {
+      const loc = eocd - 20;
+      if (loc >= 0 && b.readUInt32LE(loc) === 117853008) {
+        const z64 = Number(b.readBigUInt64LE(loc + 8));
+        count = Number(b.readBigUInt64LE(z64 + 32));
+        cdOffset = Number(b.readBigUInt64LE(z64 + 48));
+      }
+    }
+    let p = cdOffset;
+    for (let n = 0; n < count; n++) {
+      if (b.readUInt32LE(p) !== 33639248) throw new Error("Corrupt ZIP central directory");
+      const madeBy = b.readUInt16LE(p + 4) >> 8;
+      const method = b.readUInt16LE(p + 10);
+      let compressedSize = b.readUInt32LE(p + 20);
+      let uncompressedSize = b.readUInt32LE(p + 24);
+      const nameLen = b.readUInt16LE(p + 28);
+      const extraLen = b.readUInt16LE(p + 30);
+      const commentLen = b.readUInt16LE(p + 32);
+      const externalAttrs = b.readUInt32LE(p + 38);
+      let localHeaderOffset = b.readUInt32LE(p + 42);
+      const name = b.toString("utf8", p + 46, p + 46 + nameLen);
+      let e = p + 46 + nameLen;
+      const eEnd = e + extraLen;
+      while (e + 4 <= eEnd) {
+        const id = b.readUInt16LE(e);
+        const size = b.readUInt16LE(e + 2);
+        if (id === 1) {
+          let q = e + 4;
+          if (uncompressedSize === 4294967295) {
+            uncompressedSize = Number(b.readBigUInt64LE(q));
+            q += 8;
+          }
+          if (compressedSize === 4294967295) {
+            compressedSize = Number(b.readBigUInt64LE(q));
+            q += 8;
+          }
+          if (localHeaderOffset === 4294967295) {
+            localHeaderOffset = Number(b.readBigUInt64LE(q));
+          }
+        }
+        e += 4 + size;
+      }
+      const lhNameLen = b.readUInt16LE(localHeaderOffset + 26);
+      const lhExtraLen = b.readUInt16LE(localHeaderOffset + 28);
+      const dataOffset = localHeaderOffset + 30 + lhNameLen + lhExtraLen;
+      const entry = { name, method, compressedSize, uncompressedSize, localHeaderOffset, dataOffset };
+      if (madeBy === 3 && (externalAttrs >>> 16 & 61440) === 40960) entry.symlink = true;
+      this.entries.push(entry);
+      this.byName.set(name, entry);
+      p += 46 + nameLen + extraLen + commentLen;
+    }
+  }
+  has(name) {
+    return this.byName.has(name);
+  }
+  get(name) {
+    return this.byName.get(name);
+  }
+  read(entryOrName) {
+    const entry = typeof entryOrName === "string" ? this.byName.get(entryOrName) : entryOrName;
+    if (!entry) throw new Error(`ZIP entry not found: ${String(entryOrName)}`);
+    const raw = this.buf.subarray(entry.dataOffset, entry.dataOffset + entry.compressedSize);
+    if (entry.method === 0) return Buffer.from(raw);
+    if (entry.method === 8) return inflateRawSync(raw);
+    throw new Error(`Unsupported ZIP compression method ${entry.method} for ${entry.name}`);
+  }
+  /** First `n` bytes of an entry without inflating all of it. */
+  readHead(entry, n) {
+    const raw = this.buf.subarray(entry.dataOffset, entry.dataOffset + entry.compressedSize);
+    if (entry.method === 0) return Buffer.from(raw.subarray(0, n));
+    if (entry.method === 8) {
+      try {
+        return inflateRawSync(raw.subarray(0, Math.min(raw.length, n + 1024)), { finishFlush: constants.Z_SYNC_FLUSH }).subarray(0, n);
+      } catch {
+        return this.read(entry).subarray(0, n);
+      }
+    }
+    return Buffer.alloc(0);
+  }
+};
+function resolvePath(fs, path) {
+  let parts = path.split("/");
+  for (let guard = 0; guard < 16; guard++) {
+    let changed = false;
+    for (let i = 1; i <= parts.length; i++) {
+      const prefix = parts.slice(0, i).join("/");
+      const target = fs.links.get(prefix);
+      if (target === void 0) continue;
+      const base = target.startsWith("/") ? target.slice(1) : posix.join(posix.dirname(prefix), target);
+      parts = posix.normalize([base, ...parts.slice(i)].join("/")).split("/");
+      changed = true;
+      break;
+    }
+    if (!changed) break;
+  }
+  return parts.join("/");
+}
+var DirBundleFS = class {
+  constructor(parent, bundleDir, maxFiles = 2e5) {
+    this.parent = parent;
+    const stack = [basename(bundleDir)];
+    while (stack.length && this.files.length < maxFiles) {
+      const relDir = stack.pop();
+      let names2;
+      try {
+        names2 = readdirSync2(join3(parent, relDir));
+      } catch {
+        continue;
+      }
+      for (const name of names2) {
+        const rel2 = `${relDir}/${name}`;
+        let st;
+        try {
+          st = lstatSync(join3(parent, rel2));
+        } catch {
+          continue;
+        }
+        if (st.isSymbolicLink()) {
+          try {
+            this.links.set(rel2, readlinkSync(join3(parent, rel2)));
+          } catch {
+          }
+        } else if (st.isDirectory()) stack.push(rel2);
+        else if (st.isFile()) {
+          this.files.push(rel2);
+          this.sizes.set(rel2, st.size);
+        }
+      }
+    }
+    this.files.sort();
+  }
+  files = [];
+  links = /* @__PURE__ */ new Map();
+  sizes = /* @__PURE__ */ new Map();
+  abs(path) {
+    return join3(this.parent, resolvePath(this, path));
+  }
+  read(path) {
+    try {
+      return readFileSync3(this.abs(path));
+    } catch {
+      return void 0;
+    }
+  }
+  head(path, n) {
+    let fd;
+    try {
+      fd = openSync(this.abs(path), "r");
+      const b = Buffer.alloc(n);
+      const got = readSync(fd, b, 0, n, 0);
+      return b.subarray(0, got);
+    } catch {
+      return void 0;
+    } finally {
+      if (fd !== void 0) closeSync(fd);
+    }
+  }
+  size(path) {
+    return this.sizes.get(resolvePath(this, path));
+  }
+};
+var ZipBundleFS = class {
+  constructor(zip) {
+    this.zip = zip;
+    for (const e of zip.entries) {
+      if (e.name.endsWith("/") || e.name.startsWith("__MACOSX/") || /(^|\/)\._/.test(e.name)) continue;
+      if (e.symlink) this.links.set(e.name, zip.read(e).toString("utf8"));
+      else this.files.push(e.name);
+    }
+  }
+  files = [];
+  links = /* @__PURE__ */ new Map();
+  read(path) {
+    const e = this.zip.get(resolvePath(this, path));
+    return e ? this.zip.read(e) : void 0;
+  }
+  head(path, n) {
+    const e = this.zip.get(resolvePath(this, path));
+    return e ? this.zip.readHead(e, n) : void 0;
+  }
+  size(path) {
+    return this.zip.get(resolvePath(this, path))?.uncompressedSize;
+  }
+};
+var MemoryBundleFS = class {
+  files = [];
+  links = /* @__PURE__ */ new Map();
+  data = /* @__PURE__ */ new Map();
+  constructor(entries, prefix = "") {
+    for (const e of entries) {
+      const path = prefix + e.path;
+      const type = e.mode & 61440;
+      if (type === 40960) this.links.set(path, e.data.toString("utf8"));
+      else if (type === 32768 || type === 0) {
+        this.files.push(path);
+        this.data.set(path, e.data);
+      }
+    }
+  }
+  read(path) {
+    return this.data.get(resolvePath(this, path));
+  }
+  head(path, n) {
+    return this.read(path)?.subarray(0, n);
+  }
+  size(path) {
+    return this.read(path)?.length;
+  }
+};
 function parsePlist(buf) {
   try {
     if (buf.subarray(0, 6).toString("ascii") === "bplist") {
@@ -12975,6 +13220,242 @@ function plistKeyLine(text, key) {
   const idx = text.indexOf(`<key>${key}</key>`);
   if (idx < 0) return void 0;
   return text.slice(0, idx).split("\n").length;
+}
+var CPU = { 7: "x86", 16777223: "x86_64", 12: "arm", 16777228: "arm64", 33554444: "arm64_32" };
+var PLATFORM = { 1: "macos", 2: "ios", 3: "tvos", 4: "watchos", 6: "maccatalyst", 7: "ios-simulator", 11: "visionos" };
+function isMachO(head) {
+  if (head.length < 4) return false;
+  const le = head.readUInt32LE(0);
+  const be = head.readUInt32BE(0);
+  if (le === 4277009103 || le === 4277009102) return true;
+  if (be === 3405691582 || be === 3405691583) return head.length < 8 || head.readUInt32BE(4) < 20;
+  return false;
+}
+function parseMachO(buf) {
+  if (!isMachO(buf)) return void 0;
+  const be = buf.readUInt32BE(0);
+  if (be === 3405691582 || be === 3405691583) {
+    const is64 = be === 3405691583;
+    const n = buf.readUInt32BE(4);
+    const slices = [];
+    for (let i = 0; i < n; i++) {
+      const at = 8 + i * (is64 ? 32 : 20);
+      if (at + 20 > buf.length) break;
+      const offset = is64 ? Number(buf.readBigUInt64BE(at + 8)) : buf.readUInt32BE(at + 8);
+      const size = is64 ? Number(buf.readBigUInt64BE(at + 16)) : buf.readUInt32BE(at + 12);
+      const s2 = parseThin(buf.subarray(offset, offset + size));
+      if (s2) slices.push(s2);
+    }
+    return slices.length ? { slices } : void 0;
+  }
+  const s = parseThin(buf);
+  return s ? { slices: [s] } : void 0;
+}
+function primarySlice(m) {
+  return m.slices.find((s) => s.cpu === "arm64") ?? m.slices[0];
+}
+function parseThin(b) {
+  if (b.length < 28) return void 0;
+  const magic = b.readUInt32LE(0);
+  const is64 = magic === 4277009103;
+  if (!is64 && magic !== 4277009102) return void 0;
+  const cputype = b.readUInt32LE(4);
+  const filetype = b.readUInt32LE(12);
+  const ncmds = b.readUInt32LE(16);
+  let p = is64 ? 32 : 28;
+  const slice = {
+    cpu: CPU[cputype] ?? `cpu${cputype}`,
+    fileType: filetype === 2 ? "execute" : filetype === 6 ? "dylib" : filetype === 8 ? "bundle" : "other",
+    dylibs: []
+  };
+  for (let i = 0; i < ncmds && p + 8 <= b.length; i++) {
+    const cmd = b.readUInt32LE(p);
+    const size = b.readUInt32LE(p + 4);
+    if (size < 8) break;
+    if (cmd === 29 && p + 16 <= b.length) {
+      const off = b.readUInt32LE(p + 8);
+      const len = b.readUInt32LE(p + 12);
+      if (off + len <= b.length) slice.signature = parseSignature(b.subarray(off, off + len));
+    } else if ((cmd === 12 || cmd === 2147483672 || cmd === 2147483679 || cmd === 2147483683 || cmd === 32) && p + 12 <= b.length) {
+      const nameOff = b.readUInt32LE(p + 8);
+      const end = b.indexOf(0, p + nameOff);
+      slice.dylibs.push(b.toString("utf8", p + nameOff, end > 0 && end < p + size ? end : p + size));
+    } else if (cmd === 50 && p + 20 <= b.length) {
+      slice.platform = PLATFORM[b.readUInt32LE(p + 8)] ?? `platform${b.readUInt32LE(p + 8)}`;
+      slice.minOS = version(b.readUInt32LE(p + 12));
+      slice.sdk = version(b.readUInt32LE(p + 16));
+    } else if ((cmd === 36 || cmd === 37) && p + 16 <= b.length && !slice.platform) {
+      slice.platform = cmd === 36 ? "macos" : "ios";
+      slice.minOS = version(b.readUInt32LE(p + 8));
+      slice.sdk = version(b.readUInt32LE(p + 12));
+    }
+    p += size;
+  }
+  return slice;
+}
+function version(v) {
+  const patch = v & 255;
+  return `${v >>> 16}.${v >>> 8 & 255}${patch ? `.${patch}` : ""}`;
+}
+function compareVersions(a, b) {
+  const pa = a.split(".").map(Number);
+  const pb = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d) return d;
+  }
+  return 0;
+}
+var CERT_PREFIXES = [
+  [/Developer ID Application/, "developer-id"],
+  [/Apple Distribution/, "apple-distribution"],
+  [/3rd Party Mac Developer Application/, "mac-app-distribution"],
+  [/Apple Development|Mac Developer|iPhone Developer/, "development"],
+  [/Apple Mac OS Application Signing/, "app-store-resigned"],
+  [/Software Signing|Apple Code Signing/, "apple"]
+];
+var LEAF_RE = /(Developer ID Application|Apple Distribution|3rd Party Mac Developer Application|Apple Development|Mac Developer|iPhone Developer|Apple Mac OS Application Signing|Software Signing)(: [\x20-\x7e]{1,120}?\([A-Z0-9]{10}\))?/;
+var TIMESTAMP_OID = Buffer.from([6, 11, 42, 134, 72, 134, 247, 13, 1, 9, 16, 2, 14]);
+function certKindOf(authority) {
+  if (!authority) return void 0;
+  return CERT_PREFIXES.find(([re]) => re.test(authority))?.[1] ?? "other";
+}
+function readCms(der) {
+  const text = der.toString("latin1");
+  const m = text.match(LEAF_RE);
+  return { authority: m?.[0], secureTimestamp: der.indexOf(TIMESTAMP_OID) >= 0 };
+}
+function parseSignature(blob) {
+  if (blob.length < 12 || blob.readUInt32BE(0) !== 4208856256) return void 0;
+  const count = blob.readUInt32BE(8);
+  const sig = { flags: 0, adhoc: false, hardenedRuntime: false, linkerSigned: false, entitlements: {}, secureTimestamp: false };
+  let sawCd = false;
+  for (let i = 0; i < count && 12 + i * 8 + 8 <= blob.length; i++) {
+    const type = blob.readUInt32BE(12 + i * 8);
+    const off = blob.readUInt32BE(16 + i * 8);
+    if (off + 8 > blob.length) continue;
+    const magic = blob.readUInt32BE(off);
+    const len = Math.min(blob.readUInt32BE(off + 4), blob.length - off);
+    const body = blob.subarray(off, off + len);
+    if (magic === 4208856066 && (type === 0 || !sawCd)) {
+      sawCd = true;
+      readCodeDirectory(body, sig);
+    } else if (magic === 4208882033) {
+      const raw = body.subarray(8);
+      sig.entitlementsBinaryPlist = raw.subarray(0, 6).toString("latin1") === "bplist";
+      sig.entitlements = parsePlist(Buffer.from(raw)) ?? {};
+    } else if (magic === 4208882034 && !Object.keys(sig.entitlements).length) {
+      sig.entitlements = decodeDerEntitlements(body.subarray(8)) ?? {};
+    } else if (magic === 4208855809 && len > 8) {
+      const cms = readCms(body.subarray(8));
+      sig.authority = cms.authority;
+      sig.secureTimestamp = cms.secureTimestamp;
+    }
+  }
+  if (!sawCd) return void 0;
+  sig.certKind = certKindOf(sig.authority);
+  return sig;
+}
+function readCodeDirectory(cd, sig) {
+  if (cd.length < 44) return;
+  const ver = cd.readUInt32BE(8);
+  sig.flags = cd.readUInt32BE(12);
+  sig.adhoc = (sig.flags & 2) !== 0;
+  sig.hardenedRuntime = (sig.flags & 65536) !== 0;
+  sig.linkerSigned = (sig.flags & 131072) !== 0;
+  const identOff = cd.readUInt32BE(20);
+  if (identOff && identOff < cd.length) sig.identifier = cstr(cd, identOff);
+  if (ver >= 131584 && cd.length >= 52) {
+    const teamOff = cd.readUInt32BE(48);
+    if (teamOff && teamOff < cd.length) sig.teamId = cstr(cd, teamOff) || void 0;
+  }
+}
+function cstr(b, at) {
+  const end = b.indexOf(0, at);
+  return b.toString("utf8", at, end < 0 ? b.length : end);
+}
+function decodeDerEntitlements(buf) {
+  try {
+    const top = readTlv(buf, 0);
+    if (!top) return void 0;
+    let p = top.start;
+    const ver = readTlv(buf, p);
+    if (!ver) return void 0;
+    p = ver.end;
+    const dict = readTlv(buf, p);
+    if (!dict) return void 0;
+    const v = derValue(buf, dict);
+    return v && typeof v === "object" && !Array.isArray(v) ? v : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function readTlv(b, p) {
+  if (p + 2 > b.length) return void 0;
+  let tag = b[p++];
+  if ((tag & 31) === 31) {
+    let t = 0;
+    let c2;
+    do {
+      c2 = b[p++];
+      t = t << 7 | c2 & 127;
+    } while (c2 & 128);
+    tag = (tag & 224) << 8 | t;
+  }
+  let len = b[p++];
+  if (len & 128) {
+    const n = len & 127;
+    len = 0;
+    for (let i = 0; i < n; i++) len = len * 256 + b[p++];
+  }
+  return { tag, start: p, end: p + len };
+}
+function derValue(b, t) {
+  const kids = () => {
+    const out = [];
+    for (let p = t.start; p < t.end; ) {
+      const k = readTlv(b, p);
+      if (!k) break;
+      out.push(k);
+      p = k.end;
+    }
+    return out;
+  };
+  switch (t.tag) {
+    case 1:
+      return b[t.start] !== 0;
+    case 2:
+      return b.readIntBE(t.start, Math.min(6, t.end - t.start));
+    case 12:
+      return b.toString("utf8", t.start, t.end);
+    case 48:
+      return kids().map((k) => derValue(b, k));
+    case 49:
+    // SET of key/value SEQUENCEs
+    case 40960 | 16:
+    // [CONTEXT 16] constructed, long-form tag
+    case 176: {
+      const o = {};
+      const entries = t.tag === 49 ? kids() : kids().flatMap((k) => k.tag === 49 ? derKids(b, k) : [k]);
+      for (const e of entries) {
+        const [k, v] = derKids(b, e);
+        if (k && v) o[String(derValue(b, k))] = derValue(b, v);
+      }
+      return o;
+    }
+    default:
+      return void 0;
+  }
+}
+function derKids(b, t) {
+  const out = [];
+  for (let p = t.start; p < t.end; ) {
+    const k = readTlv(b, p);
+    if (!k) break;
+    out.push(k);
+    p = k.end;
+  }
+  return out;
 }
 var IOS_PROTECTED_RESOURCES = [
   {
@@ -13022,14 +13503,16 @@ var IOS_PROTECTED_RESOURCES = [
     label: "Photo library (add only)",
     keys: ["NSPhotoLibraryAddUsageDescription", "NSPhotoLibraryUsageDescription"],
     patterns: [/\bPHPhotoLibrary\s*\.\s*requestAuthorization\s*\(\s*for:\s*\.addOnly/, /\bPHAccessLevelAddOnly\b/, /\bUIImageWriteToSavedPhotosAlbum\b/, /\bUISaveVideoAtPathToSavedPhotosAlbum\b/, /\bPHAssetChangeRequest\b/],
-    binarySymbols: ["UIImageWriteToSavedPhotosAlbum", "PHAssetChangeRequest"]
+    binarySymbols: ["UIImageWriteToSavedPhotosAlbum", "PHAssetChangeRequest"],
+    macKeys: ["NSPhotoLibraryAddUsageDescription", "NSPhotoLibraryUsageDescription"]
   },
   {
     id: "location",
     label: "Location (when in use)",
     keys: ["NSLocationWhenInUseUsageDescription"],
     patterns: [/\brequestWhenInUseAuthorization\b/, /\bCLLocationButton\b/],
-    binarySymbols: ["requestWhenInUseAuthorization"]
+    binarySymbols: ["requestWhenInUseAuthorization"],
+    macKeys: ["NSLocationUsageDescription"]
   },
   {
     id: "location-always",
@@ -13037,7 +13520,8 @@ var IOS_PROTECTED_RESOURCES = [
     keys: ["NSLocationAlwaysAndWhenInUseUsageDescription"],
     patterns: [/\brequestAlwaysAuthorization\b/],
     binarySymbols: ["requestAlwaysAuthorization"],
-    note: "Apps that request Always authorization must also include NSLocationWhenInUseUsageDescription."
+    note: "Apps that request Always authorization must also include NSLocationWhenInUseUsageDescription.",
+    macKeys: ["NSLocationUsageDescription"]
   },
   {
     id: "contacts",
@@ -13073,7 +13557,8 @@ var IOS_PROTECTED_RESOURCES = [
     label: "Motion & fitness",
     keys: ["NSMotionUsageDescription"],
     patterns: [/\bCMMotionActivityManager\b/, /\bCMPedometer\b/],
-    binarySymbols: ["CMMotionActivityManager", "CMPedometer"]
+    binarySymbols: ["CMMotionActivityManager", "CMPedometer"],
+    platforms: ["ios"]
   },
   {
     id: "health",
@@ -13081,7 +13566,8 @@ var IOS_PROTECTED_RESOURCES = [
     keys: ["NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription"],
     patterns: [/\brequestAuthorization\s*\(\s*toShare:/, /requestAuthorizationToShareTypes:/],
     binarySymbols: ["requestAuthorizationToShareTypes:readTypes:completion:"],
-    note: "Reading health data needs NSHealthShareUsageDescription; writing needs NSHealthUpdateUsageDescription."
+    note: "Reading health data needs NSHealthShareUsageDescription; writing needs NSHealthUpdateUsageDescription.",
+    platforms: ["ios"]
   },
   {
     id: "speech",
@@ -13095,7 +13581,8 @@ var IOS_PROTECTED_RESOURCES = [
     label: "Face ID",
     keys: ["NSFaceIDUsageDescription"],
     patterns: [/\.deviceOwnerAuthenticationWithBiometrics\b/, /\bLAPolicyDeviceOwnerAuthenticationWithBiometrics\b/],
-    binarySymbols: ["evaluatePolicy:localizedReason:reply:"]
+    binarySymbols: ["evaluatePolicy:localizedReason:reply:"],
+    platforms: ["ios"]
   },
   {
     id: "tracking",
@@ -13109,23 +13596,40 @@ var IOS_PROTECTED_RESOURCES = [
     label: "HomeKit",
     keys: ["NSHomeKitUsageDescription"],
     patterns: [/\bHMHomeManager\s*\(/, /\[\s*HMHomeManager\s+alloc\s*\]/],
-    binarySymbols: ["HMHomeManager"]
+    binarySymbols: ["HMHomeManager"],
+    platforms: ["ios"]
   },
   {
     id: "media-library",
     label: "Apple Music / media library",
     keys: ["NSAppleMusicUsageDescription"],
     patterns: [/\bMPMediaLibrary\s*\.\s*requestAuthorization\b/, /\bMPMediaQuery\b/],
-    binarySymbols: ["MPMediaQuery"]
+    binarySymbols: ["MPMediaQuery"],
+    platforms: ["ios"]
   },
   {
     id: "nfc",
     label: "NFC",
     keys: ["NFCReaderUsageDescription"],
     patterns: [/\bNFCNDEFReaderSession\b/, /\bNFCTagReaderSession\b/],
-    binarySymbols: ["NFCNDEFReaderSession", "NFCTagReaderSession"]
+    binarySymbols: ["NFCNDEFReaderSession", "NFCTagReaderSession"],
+    platforms: ["ios"]
   }
 ];
+IOS_PROTECTED_RESOURCES.push({
+  id: "apple-events",
+  label: "Apple events (controlling other apps)",
+  keys: ["NSAppleEventsUsageDescription"],
+  patterns: [/\bNSAppleScript\s*\(/, /\[\s*NSAppleScript\s+alloc\s*\]/, /\bSBApplication\s*\(/, /\bAESendMessage\s*\(/],
+  binarySymbols: ["NSAppleScript", "SBApplication", "_AESendMessage"],
+  platforms: ["macos"],
+  missingIsWarning: true,
+  note: "Without it, macOS 10.14+ refuses the Apple events and the automation silently fails."
+});
+function protectedResourcesFor(platform) {
+  const p = platform === "macos" ? "macos" : "ios";
+  return IOS_PROTECTED_RESOURCES.filter((r) => !r.platforms || r.platforms.includes(p)).map((r) => p === "macos" && r.macKeys ? { ...r, keys: r.macKeys } : r);
+}
 var ALL_USAGE_KEYS = new Set(IOS_PROTECTED_RESOURCES.flatMap((r) => r.keys).concat(["NSLocationAlwaysUsageDescription"]));
 var IOS_RESOURCE_HINTS = {
   camera: { crossPatterns: [/\bCameraController\s*\(/, /\bImageSource\.camera\b/, /\bavailableCameras\s*\(/, /\bMobileScanner\b/, /\brequestCameraPermission\w*\s*\(/, /\blaunchCamera(?:Async)?\s*\(/, /<Camera(?:View)?\b/, /\bPermission\.camera\b/, /\bPERMISSIONS\.IOS\.CAMERA\b/, /\buseCameraPermission\b/], depHint: /camera|scanner|barcode|qr|vision|mlkit|zxing|image_?picker|image-?picker|document-?scanner|avfoundation/i },
@@ -13145,63 +13649,134 @@ var IOS_RESOURCE_HINTS = {
   tracking: { crossPatterns: [/\bAppTrackingTransparency\s*\.\s*requestTrackingAuthorization\b/, /\brequestTrackingPermissionsAsync\b/, /\brequestTrackingPermission\b/, /\bPermission\.appTrackingTransparency\b/, /\bPERMISSIONS\.IOS\.APP_TRACKING_TRANSPARENCY\b/], depHint: /tracking|transparency|\batt\b|idfa|ads|admob|adjust|appsflyer|branch|facebook|fbsdk|singular|kochava|applovin|ironsource|unity-?ads|tiktok/i },
   homekit: { crossPatterns: [], depHint: /homekit|home-?kit/i },
   "media-library": { crossPatterns: [/\bOnAudioQuery\b/, /\bPermission\.mediaLibrary\b/, /\bPERMISSIONS\.IOS\.MEDIA_LIBRARY\b/], depHint: /music|media|audio|player|song|itunes/i },
+  "apple-events": { crossPatterns: [], depHint: /applescript|scripting-?bridge|automation/i },
   nfc: { crossPatterns: [/\bNfcManager\b/, /\bFlutterNfcKit\b/], depHint: /nfc/i }
 };
-var ACCOUNT_CREATION = [
-  { id: "firebase-auth", name: "Firebase Auth sign-up", re: /\bcreateUser(?:WithEmail(?:AndPassword)?|\s*\(\s*withEmail)\b/ },
-  { id: "supabase-auth", name: "Supabase sign-up", re: /\bauth\s*\.\s*signUp\s*\(/ },
-  { id: "amplify-auth", name: "Amplify sign-up", re: /\b(?:Amplify\s*\.\s*)?Auth\s*\.\s*signUp\s*\(/ },
-  { id: "signup-endpoint", name: "sign-up API call", re: /(?:^|["'`])[^"'`\s]*\/(?:api\/)?(?:auth\/)?(?:sign-?up|register|accounts?\/create)(?:$|["'`?])/im },
-  { id: "signup-ui", name: '"Create account" / "Sign up" UI', re: /(?:^|["'>`])\s*(?:Create (?:an |your |new )?account|Sign up(?: (?:with|for) [\w ]{1,20})?|Register (?:now|an account|for an account))\s*[.!]?\s*(?:$|["'<`])/im }
+var SANDBOX = "com.apple.security.app-sandbox";
+var GET_TASK_ALLOW = "com.apple.security.get-task-allow";
+var TEMP_EXCEPTION_PREFIX = "com.apple.security.temporary-exception.";
+var MAC_RESOURCES = [
+  { id: "camera", label: "camera", sandbox: ["com.apple.security.device.camera"], hardened: "com.apple.security.device.camera", checkUnused: true },
+  { id: "microphone", label: "microphone", sandbox: ["com.apple.security.device.microphone", "com.apple.security.device.audio-input"], hardened: "com.apple.security.device.audio-input", checkUnused: true },
+  { id: "location", label: "location", sandbox: ["com.apple.security.personal-information.location"], hardened: "com.apple.security.personal-information.location", checkUnused: true },
+  { id: "contacts", label: "contacts", sandbox: ["com.apple.security.personal-information.addressbook"], hardened: "com.apple.security.personal-information.addressbook", checkUnused: true },
+  { id: "calendars", label: "calendars and reminders", sandbox: ["com.apple.security.personal-information.calendars"], hardened: "com.apple.security.personal-information.calendars", checkUnused: true },
+  { id: "photos", label: "Photos library", sandbox: ["com.apple.security.personal-information.photos-library", "com.apple.security.assets.pictures.read-only", "com.apple.security.assets.pictures.read-write"], hardened: "com.apple.security.personal-information.photos-library", checkUnused: true },
+  { id: "bluetooth", label: "Bluetooth", sandbox: ["com.apple.security.device.bluetooth"], checkUnused: true },
+  {
+    id: "usb",
+    label: "USB devices",
+    sandbox: ["com.apple.security.device.usb"],
+    checkUnused: true,
+    code: [/\bIOUSBHost(?:Device|Interface)\b/, /\bkIOUSB(?:Host)?DeviceClassName\b/, /IOServiceMatching\s*\(\s*"IOUSB/],
+    binary: ["IOUSBHostDevice", "IOUSBHostInterface"]
+  },
+  {
+    id: "print",
+    label: "printing",
+    sandbox: ["com.apple.security.print"],
+    checkUnused: true,
+    code: [/\bNSPrintOperation\b/, /\.printOperation\s*\(/, /\bPDFView\b[^\n]*\bprint\s*\(/],
+    binary: ["NSPrintOperation"]
+  },
+  {
+    id: "network",
+    label: "outgoing network connections",
+    sandbox: ["com.apple.security.network.client"],
+    checkUnused: false,
+    code: [/\bURLSession\b/, /\bNSURLSession\b/, /\bAF\.request\s*\(/, /\bAlamofire\b/, /\bNWConnection\s*\(/, /\bURLSessionWebSocketTask\b/],
+    binary: ["NSURLSessionDataTask", "NSURLSessionWebSocketTask", "nw_connection_create"]
+  },
+  {
+    id: "user-files",
+    label: "files the user picks (Open/Save panels)",
+    sandbox: ["com.apple.security.files.user-selected.read-only", "com.apple.security.files.user-selected.read-write"],
+    checkUnused: false,
+    code: [/\bNSOpenPanel\b/, /\.fileImporter\s*\(/, /\bNSDocumentController\b/],
+    binary: ["NSOpenPanel"]
+  },
+  {
+    id: "user-files-write",
+    label: "saving files where the user chooses (Save panel)",
+    sandbox: ["com.apple.security.files.user-selected.read-write"],
+    checkUnused: false,
+    code: [/\bNSSavePanel\b/, /\.fileExporter\s*\(/],
+    binary: ["NSSavePanel"]
+  },
+  {
+    id: "apple-events",
+    label: "sending Apple events to other apps",
+    sandbox: ["com.apple.security.automation.apple-events", "com.apple.security.temporary-exception.apple-events", "com.apple.security.scripting-targets"],
+    hardened: "com.apple.security.automation.apple-events",
+    checkUnused: false,
+    code: [/\bNSAppleScript\s*\(/, /\[\s*NSAppleScript\s+alloc\s*\]/, /\bSBApplication\s*\(/, /\bAESendMessage\s*\(/, /\bNSAppleEventDescriptor\b[^\n]*\bsendEvent\b/],
+    binary: ["NSAppleScript", "SBApplication", "_AESendMessage"]
+  }
 ];
-var ACCOUNT_DELETION = [
-  { id: "delete-user-call", name: "deletes the signed-in user", re: /\b(?:currentUser|user|auth\.currentUser)\s*[?!]?\s*\.\s*delete\s*\(/ },
-  { id: "delete-account-fn", name: "account deletion function", re: /\b(?:delete|remove|close)_?(?:My)?(?:User)?Account\w*\s*\(|\bdeleteUser\s*\(/i },
-  { id: "delete-account-endpoint", name: "account deletion API call", re: /(?:^|["'`])[^"'`\s]*\/(?:account|accounts|users?|me)\/(?:delete|remove|close)\b|(?:^|["'`])[^"'`\s]*\/delete-?account/im },
-  { id: "delete-account-ui", name: '"Delete account" UI', re: /\b(?:Delete|Remove|Close|Erase) (?:my |your |the )?account\b/i },
-  { id: "siwa-revoke", name: "Sign in with Apple token revocation", re: /appleid\.apple\.com\/auth\/revoke|\brevokeToken\b|\brevokeAccessToken\b/ }
+var SHARED_TO_MAC = {
+  camera: "camera",
+  microphone: "microphone",
+  location: "location",
+  "location-always": "location",
+  contacts: "contacts",
+  calendars: "calendars",
+  reminders: "calendars",
+  photos: "photos",
+  "photos-add": "photos",
+  bluetooth: "bluetooth"
+};
+var BUILD_SETTING_ENTITLEMENTS = {
+  ENABLE_OUTGOING_NETWORK_CONNECTIONS: ["com.apple.security.network.client"],
+  ENABLE_INCOMING_NETWORK_CONNECTIONS: ["com.apple.security.network.server"],
+  ENABLE_RESOURCE_ACCESS_CAMERA: ["com.apple.security.device.camera"],
+  ENABLE_RESOURCE_ACCESS_AUDIO_INPUT: ["com.apple.security.device.audio-input", "com.apple.security.device.microphone"],
+  ENABLE_RESOURCE_ACCESS_USB: ["com.apple.security.device.usb"],
+  ENABLE_RESOURCE_ACCESS_BLUETOOTH: ["com.apple.security.device.bluetooth"],
+  ENABLE_RESOURCE_ACCESS_PRINTING: ["com.apple.security.print"],
+  ENABLE_RESOURCE_ACCESS_LOCATION: ["com.apple.security.personal-information.location"],
+  ENABLE_RESOURCE_ACCESS_CONTACTS: ["com.apple.security.personal-information.addressbook"],
+  ENABLE_RESOURCE_ACCESS_CALENDARS: ["com.apple.security.personal-information.calendars"],
+  ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY: ["com.apple.security.personal-information.photos-library"]
+};
+var AUTO_UPDATERS = [
+  {
+    id: "sparkle",
+    name: "Sparkle",
+    frameworks: /^Sparkle$/,
+    deps: /^(Sparkle|sparkle|sparkle-project\/Sparkle)$/i,
+    code: [/\bSPUStandardUpdaterController\b/, /\bSPUUpdater\b/, /\bSUUpdater\b/, /^\s*import\s+Sparkle\b/m, /#import\s+<Sparkle\//],
+    binary: ["SPUStandardUpdaterController", "SPUUpdater", "SUUpdater"],
+    plistKeys: ["SUFeedURL", "SUPublicEDKey", "SUPublicDSAKeyFile", "SUEnableAutomaticChecks"]
+  },
+  { id: "squirrel", name: "Squirrel.Mac (Electron autoUpdater)", frameworks: /^Squirrel$/, deps: /^(Squirrel|squirrel\.mac|Squirrel\/Squirrel\.Mac|electron-updater|update-electron-app)$/i, code: [/\bSQRLUpdater\b/], binary: ["SQRLUpdater"], plistKeys: [] },
+  { id: "devmate", name: "DevMate", frameworks: /^DevMateKit$/, deps: /^DevMateKit$/i, code: [/\bDM_SUUpdater\b|\bDevMateKit\b/], binary: ["DM_SUUpdater"], plistKeys: [] }
 ];
-var THIRD_PARTY_LOGIN = [
-  { id: "google", name: "Google Sign-In", re: /\bGIDSignIn\b|\bGoogleSignIn\s*\(|\bGoogleAuthProvider\b|\bGoogleSignin\s*\.\s*signIn\b|\bGoogleSignInClient\b/ },
-  { id: "facebook", name: "Facebook Login", re: /\bFBSDKLoginManager\b|\bFBLoginButton\b|\bFacebookAuthProvider\b|\bLoginManager\s*\.\s*(?:logInWithPermissions|getInstance\s*\(\s*\)\s*\.\s*logIn)|\bFacebookAuth\s*\.\s*instance\s*\.\s*login\b/ },
-  { id: "x", name: "Log in with X / Twitter", re: /\bTwitterAuthProvider\b|\bTWTRTwitter\b/ },
-  { id: "linkedin", name: "Sign In with LinkedIn", re: /linkedin\.com\/oauth\/v2\/authorization/ },
-  { id: "amazon", name: "Login with Amazon", re: /\bAMZNAuthorizeRequest\b|\bAMZNAuthorizationManager\b/ },
-  { id: "wechat", name: "WeChat Login", re: /\bSendAuthReq\b|\bSendAuth\.Req\b/ }
+var LOGIN_APIS = [
+  { id: "SMAppService", name: "SMAppService", approved: true, code: [/\bSMAppService\b/], binary: ["SMAppService"] },
+  { id: "LaunchAtLogin", name: "LaunchAtLogin package (uses SMAppService)", approved: true, code: [/\bLaunchAtLogin\s*\.\s*(?:isEnabled|Toggle)\b/], binary: [] },
+  { id: "SMLoginItemSetEnabled", name: "SMLoginItemSetEnabled", approved: true, deprecated: true, code: [/\bSMLoginItemSetEnabled\s*\(/], binary: ["_SMLoginItemSetEnabled"] },
+  { id: "LSSharedFileList", name: "LSSharedFileList login items", approved: false, code: [/\bkLSSharedFileListSessionLoginItems\b/, /\bLSSharedFileListInsertItemURL\b/], binary: ["_kLSSharedFileListSessionLoginItems", "_LSSharedFileListInsertItemURL"] },
+  { id: "LaunchAgent file", name: "a hand-written LaunchAgents plist", approved: false, code: [/Library\/LaunchAgents\//, /\blaunchctl\b[^\n]{0,40}\b(?:load|bootstrap)\b/], binary: ["Library/LaunchAgents/", "launchctl load", "launchctl bootstrap"] },
+  { id: "AppleScript", name: "a System Events login item (AppleScript)", approved: false, code: [/make\s+(?:new\s+)?login item/i], binary: ["make login item", "make new login item"] }
 ];
-var THIRD_PARTY_LOGIN_DEPS = [
-  { id: "google", name: "Google Sign-In", deps: /^(GoogleSignIn|googlesignin-ios|GoogleSignInSwiftSupport|@react-native-google-signin\/google-signin|react-native-google-signin|google_sign_in|com\.google\.android\.gms:play-services-auth)$/ },
-  { id: "facebook", name: "Facebook Login", deps: /^(FBSDKLoginKit|FacebookLogin|flutter_facebook_auth|flutter_login_facebook|com\.facebook\.android:facebook-login)$/ },
-  { id: "amazon", name: "Login with Amazon", deps: /^(LoginWithAmazon)$/ },
-  { id: "wechat", name: "WeChat Login", deps: /^(WechatOpenSDK|fluwx|react-native-wechat-lib)$/ }
+var LOGIN_CONSENT = /\b(?:launch|open|start|run)(?:s|ing)?\s+(?:\w+\s+){0,2}(?:at|on|when you)\s+(?:log ?in|login|start-?up|system start)|\bLaunchAtLogin\.Toggle\b|\bLogin Items?\b/i;
+var INSTALL_OUTSIDE = [
+  { id: "privileged-helper", name: "SMJobBless privileged helper", code: [/\bSMJobBless\s*\(/], binary: ["_SMJobBless"] },
+  { id: "root", name: "AuthorizationExecuteWithPrivileges (root)", code: [/\bAuthorizationExecuteWithPrivileges\s*\(/], binary: ["_AuthorizationExecuteWithPrivileges"] },
+  { id: "setuid", name: "setuid", code: [/\bsetuid\s*\(\s*0\s*\)/, /chmod\s+[ug]\+s\b/, /\bS_ISUID\b/], binary: ["chmod u+s", "chmod 4755"] },
+  { id: "kext", name: "loads a kernel extension", code: [/\bkextload\b/, /\bKextManagerLoadKext\w*\s*\(/], binary: ["kextload", "_KextManagerLoadKextWithURL"] },
+  { id: "installer", name: "runs the macOS installer", code: [/\/usr\/sbin\/installer\b/], binary: ["/usr/sbin/installer"] },
+  { id: "shared-location", name: "writes to a shared system folder", code: [/["']\/(?:Library\/(?:LaunchDaemons|Extensions|PrivilegedHelperTools|Application Support)|usr\/local\/(?:bin|lib)|Applications)\/[^"']*["']/], binary: ["/Library/LaunchDaemons/", "/Library/PrivilegedHelperTools/", "/usr/local/bin/"] }
 ];
-var PRIVACY_LOGIN = [
-  { id: "siwa", name: "Sign in with Apple", re: /\bASAuthorizationAppleIDProvider\b|\bSignInWithAppleButton\b|\bAppleAuthProvider\b|providerID:\s*"apple\.com"|\bOAuthProvider\s*\(\s*["']apple\.com["']|\bAppleAuthentication\s*\.\s*signInAsync\b|\bappleAuth\s*\.\s*performRequest\b|\bSignInWithApple\s*\.\s*getAppleIDCredential\b/ }
+var CODE_EXECUTION = [
+  { id: "dlopen", name: "loads a library at runtime (dlopen)", code: [/\bdlopen\s*\(\s*(?!["'](?:\/usr\/lib|\/System)\/)(?!NULL|nil\b)/], binary: [] },
+  { id: "bundle-load", name: "loads a code bundle at runtime", code: [/\bBundle\s*\(\s*(?:url|path):[^)\n]*\)\s*[?!]?\s*\.\s*load(?:AndReturnError)?\s*\(/, /\[\s*\[\s*NSBundle\s+bundleWith(?:Path|URL):[^\]]*\]\s+load(?:AndReturnError:[^\]]*)?\]/], binary: [] },
+  { id: "chmod-exec", name: "makes a file executable", code: [/posixPermissions[^\n]{0,60}(?:0o?7[57]5|\b493\b|\b511\b)/, /chmod\s*\([^\n]{0,60}0o?7[57]5/, /chmod\s+\+x\b/, /chmod\s+7[57]5\b/], binary: ["chmod +x", "chmod 755"] }
 ];
-var PRIVACY_LOGIN_DEPS = /^(sign_in_with_apple|the_apple_sign_in|expo-apple-authentication|@invertase\/react-native-apple-authentication|react-native-apple-authentication)$/;
-var AI_ENDPOINTS = [
-  { id: "openai", name: "OpenAI API", re: /\bapi\.openai\.com\b|\.openai\.azure\.com\b/ },
-  { id: "anthropic", name: "Anthropic API", re: /\bapi\.anthropic\.com\b/ },
-  { id: "gemini", name: "Google Gemini API", re: /\bgenerativelanguage\.googleapis\.com\b|\baiplatform\.googleapis\.com\b/ },
-  { id: "mistral", name: "Mistral API", re: /\bapi\.mistral\.ai\b/ },
-  { id: "groq", name: "Groq API", re: /\bapi\.groq\.com\b/ },
-  { id: "deepseek", name: "DeepSeek API", re: /\bapi\.deepseek\.com\b/ },
-  { id: "xai", name: "xAI API", re: /\bapi\.x\.ai\b/ },
-  { id: "openrouter", name: "OpenRouter API", re: /\bopenrouter\.ai\/api\b/ },
-  { id: "perplexity", name: "Perplexity API", re: /\bapi\.perplexity\.ai\b/ },
-  { id: "cohere", name: "Cohere API", re: /\bapi\.cohere\.(?:ai|com)\b/ },
-  { id: "together", name: "Together AI API", re: /\bapi\.together\.(?:xyz|ai)\b/ }
-];
-var AI_WORD = String.raw`(?:\bAI\b|\bA\.I\.|OpenAI|ChatGPT|\bGPT\b|Anthropic|\bClaude\b|Gemini|artificial intelligence|language model|\bLLM\b|third[- ]party (?:AI|service|provider))`;
-var CONSENT_WORD = String.raw`(?:consent|agree|opt[- ]?in|permission|allow|share[sd]?|sent to|send(?:s|ing)? (?:your|the|this)|processed by|shared with)`;
-var AI_CONSENT = [
-  { id: "ai-consent", name: "AI data-sharing consent text", re: new RegExp(`${CONSENT_WORD}[^\\n"]{0,120}${AI_WORD}|${AI_WORD}[^\\n"]{0,120}${CONSENT_WORD}`, "i") }
-];
-var AI_REPORTING = [
-  { id: "report-content", name: "report / flag content UI", re: /\b(?:report|flag)(?:ing|ed)?\s+(?:this\s+|a\s+|an\s+)?(?:content|response|message|answer|output|image|reply|result|generation|chat|conversation|problem with (?:this|the) (?:response|answer|image))\b/i },
-  { id: "report-offensive", name: "report offensive content UI", re: /\b(?:report|flag)\b[^\n"]{0,40}\b(?:inappropriate|offensive|harmful|abusive)\b|\b(?:inappropriate|offensive|harmful)\s+(?:content|response|output)\b/i },
-  { id: "report-fn", name: "content reporting function", re: /\b(?:report|flag)(?:Content|Response|Message|Output|Generation|Image|Answer)\s*\(/ }
-];
+var SHELL_PATHS = /["'](?:\/bin\/(?:ba|z|c|tc)?sh|\/usr\/bin\/(?:env|python3?|ruby|perl|osascript|curl))["']/;
+var PROCESS_API = /\bProcess\s*\(\s*\)|\bNSTask\b|\bposix_spawn\w*\s*\(|\bsystem\s*\(\s*"|\bpopen\s*\(/;
+var SHELL_BINARY = ["/bin/bash", "/bin/zsh", "/bin/sh", "/usr/bin/python3", "/usr/bin/osascript", "/usr/bin/ruby", "/usr/bin/perl", "/usr/bin/env"];
+var PROCESS_BINARY = ["NSTask", "_posix_spawn", "_system"];
 var SDK_SIGNATURES = [
   {
     id: "firebase-analytics",
@@ -13523,6 +14098,61 @@ function findSignatureByPub(pkg) {
 function findSignaturesInDex(dex) {
   return SDK_SIGNATURES.filter((s) => s.android?.classes?.some((c2) => dex.indexOf("L" + c2, 0, "latin1") >= 0));
 }
+var ACCOUNT_CREATION = [
+  { id: "firebase-auth", name: "Firebase Auth sign-up", re: /\bcreateUser(?:WithEmail(?:AndPassword)?|\s*\(\s*withEmail)\b/ },
+  { id: "supabase-auth", name: "Supabase sign-up", re: /\bauth\s*\.\s*signUp\s*\(/ },
+  { id: "amplify-auth", name: "Amplify sign-up", re: /\b(?:Amplify\s*\.\s*)?Auth\s*\.\s*signUp\s*\(/ },
+  { id: "signup-endpoint", name: "sign-up API call", re: /(?:^|["'`])[^"'`\s]*\/(?:api\/)?(?:auth\/)?(?:sign-?up|register|accounts?\/create)(?:$|["'`?])/im },
+  { id: "signup-ui", name: '"Create account" / "Sign up" UI', re: /(?:^|["'>`])\s*(?:Create (?:an |your |new )?account|Sign up(?: (?:with|for) [\w ]{1,20})?|Register (?:now|an account|for an account))\s*[.!]?\s*(?:$|["'<`])/im }
+];
+var ACCOUNT_DELETION = [
+  { id: "delete-user-call", name: "deletes the signed-in user", re: /\b(?:currentUser|user|auth\.currentUser)\s*[?!]?\s*\.\s*delete\s*\(/ },
+  { id: "delete-account-fn", name: "account deletion function", re: /\b(?:delete|remove|close)_?(?:My)?(?:User)?Account\w*\s*\(|\bdeleteUser\s*\(/i },
+  { id: "delete-account-endpoint", name: "account deletion API call", re: /(?:^|["'`])[^"'`\s]*\/(?:account|accounts|users?|me)\/(?:delete|remove|close)\b|(?:^|["'`])[^"'`\s]*\/delete-?account/im },
+  { id: "delete-account-ui", name: '"Delete account" UI', re: /\b(?:Delete|Remove|Close|Erase) (?:my |your |the )?account\b/i },
+  { id: "siwa-revoke", name: "Sign in with Apple token revocation", re: /appleid\.apple\.com\/auth\/revoke|\brevokeToken\b|\brevokeAccessToken\b/ }
+];
+var THIRD_PARTY_LOGIN = [
+  { id: "google", name: "Google Sign-In", re: /\bGIDSignIn\b|\bGoogleSignIn\s*\(|\bGoogleAuthProvider\b|\bGoogleSignin\s*\.\s*signIn\b|\bGoogleSignInClient\b/ },
+  { id: "facebook", name: "Facebook Login", re: /\bFBSDKLoginManager\b|\bFBLoginButton\b|\bFacebookAuthProvider\b|\bLoginManager\s*\.\s*(?:logInWithPermissions|getInstance\s*\(\s*\)\s*\.\s*logIn)|\bFacebookAuth\s*\.\s*instance\s*\.\s*login\b/ },
+  { id: "x", name: "Log in with X / Twitter", re: /\bTwitterAuthProvider\b|\bTWTRTwitter\b/ },
+  { id: "linkedin", name: "Sign In with LinkedIn", re: /linkedin\.com\/oauth\/v2\/authorization/ },
+  { id: "amazon", name: "Login with Amazon", re: /\bAMZNAuthorizeRequest\b|\bAMZNAuthorizationManager\b/ },
+  { id: "wechat", name: "WeChat Login", re: /\bSendAuthReq\b|\bSendAuth\.Req\b/ }
+];
+var THIRD_PARTY_LOGIN_DEPS = [
+  { id: "google", name: "Google Sign-In", deps: /^(GoogleSignIn|googlesignin-ios|GoogleSignInSwiftSupport|@react-native-google-signin\/google-signin|react-native-google-signin|google_sign_in|com\.google\.android\.gms:play-services-auth)$/ },
+  { id: "facebook", name: "Facebook Login", deps: /^(FBSDKLoginKit|FacebookLogin|flutter_facebook_auth|flutter_login_facebook|com\.facebook\.android:facebook-login)$/ },
+  { id: "amazon", name: "Login with Amazon", deps: /^(LoginWithAmazon)$/ },
+  { id: "wechat", name: "WeChat Login", deps: /^(WechatOpenSDK|fluwx|react-native-wechat-lib)$/ }
+];
+var PRIVACY_LOGIN = [
+  { id: "siwa", name: "Sign in with Apple", re: /\bASAuthorizationAppleIDProvider\b|\bSignInWithAppleButton\b|\bAppleAuthProvider\b|providerID:\s*"apple\.com"|\bOAuthProvider\s*\(\s*["']apple\.com["']|\bAppleAuthentication\s*\.\s*signInAsync\b|\bappleAuth\s*\.\s*performRequest\b|\bSignInWithApple\s*\.\s*getAppleIDCredential\b/ }
+];
+var PRIVACY_LOGIN_DEPS = /^(sign_in_with_apple|the_apple_sign_in|expo-apple-authentication|@invertase\/react-native-apple-authentication|react-native-apple-authentication)$/;
+var AI_ENDPOINTS = [
+  { id: "openai", name: "OpenAI API", re: /\bapi\.openai\.com\b|\.openai\.azure\.com\b/ },
+  { id: "anthropic", name: "Anthropic API", re: /\bapi\.anthropic\.com\b/ },
+  { id: "gemini", name: "Google Gemini API", re: /\bgenerativelanguage\.googleapis\.com\b|\baiplatform\.googleapis\.com\b/ },
+  { id: "mistral", name: "Mistral API", re: /\bapi\.mistral\.ai\b/ },
+  { id: "groq", name: "Groq API", re: /\bapi\.groq\.com\b/ },
+  { id: "deepseek", name: "DeepSeek API", re: /\bapi\.deepseek\.com\b/ },
+  { id: "xai", name: "xAI API", re: /\bapi\.x\.ai\b/ },
+  { id: "openrouter", name: "OpenRouter API", re: /\bopenrouter\.ai\/api\b/ },
+  { id: "perplexity", name: "Perplexity API", re: /\bapi\.perplexity\.ai\b/ },
+  { id: "cohere", name: "Cohere API", re: /\bapi\.cohere\.(?:ai|com)\b/ },
+  { id: "together", name: "Together AI API", re: /\bapi\.together\.(?:xyz|ai)\b/ }
+];
+var AI_WORD = String.raw`(?:\bAI\b|\bA\.I\.|OpenAI|ChatGPT|\bGPT\b|Anthropic|\bClaude\b|Gemini|artificial intelligence|language model|\bLLM\b|third[- ]party (?:AI|service|provider))`;
+var CONSENT_WORD = String.raw`(?:consent|agree|opt[- ]?in|permission|allow|share[sd]?|sent to|send(?:s|ing)? (?:your|the|this)|processed by|shared with)`;
+var AI_CONSENT = [
+  { id: "ai-consent", name: "AI data-sharing consent text", re: new RegExp(`${CONSENT_WORD}[^\\n"]{0,120}${AI_WORD}|${AI_WORD}[^\\n"]{0,120}${CONSENT_WORD}`, "i") }
+];
+var AI_REPORTING = [
+  { id: "report-content", name: "report / flag content UI", re: /\b(?:report|flag)(?:ing|ed)?\s+(?:this\s+|a\s+|an\s+)?(?:content|response|message|answer|output|image|reply|result|generation|chat|conversation|problem with (?:this|the) (?:response|answer|image))\b/i },
+  { id: "report-offensive", name: "report offensive content UI", re: /\b(?:report|flag)\b[^\n"]{0,40}\b(?:inappropriate|offensive|harmful|abusive)\b|\b(?:inappropriate|offensive|harmful)\s+(?:content|response|output)\b/i },
+  { id: "report-fn", name: "content reporting function", re: /\b(?:report|flag)(?:Content|Response|Message|Output|Generation|Image|Answer)\s*\(/ }
+];
 var LANG_BY_EXT = [
   [".swift", "Swift"],
   [".m", "Objective-C"],
@@ -13549,7 +14179,7 @@ function collectAppCode(root, framework, native) {
     for (const f of walk(d, { exts: [".xml"] })) if (/\/res\/values[^/]*\/strings\.xml$/.test(f)) files.add(f);
   }
   if (framework === "flutter") {
-    const lib = join3(root, "lib");
+    const lib = join4(root, "lib");
     if (exists(lib)) for (const f of walk(lib, { exts: [".dart", ".arb"] })) files.add(f);
     for (const f of walk(root, { exts: [".arb"], maxFiles: 500 })) if (!f.includes("/ios/") && !f.includes("/android/")) files.add(f);
   }
@@ -13581,27 +14211,27 @@ function readSources(root, files) {
 }
 function crossPlatformDeps(root, projectDir) {
   const out = [];
-  const pkgPath = join3(projectDir, "package.json");
+  const pkgPath = join4(projectDir, "package.json");
   const pkgText = readText(pkgPath);
   if (pkgText) {
     try {
       const pkg = JSON.parse(pkgText);
-      for (const [name, version] of Object.entries(pkg.dependencies ?? {})) {
-        out.push({ id: name, name, via: "npm", version, evidence: { file: rel(root, pkgPath), line: lineOf(pkgText, pkgText.indexOf(`"${name}"`)), detail: `${name}@${version}` }, filesAvailable: false });
+      for (const [name, version2] of Object.entries(pkg.dependencies ?? {})) {
+        out.push({ id: name, name, via: "npm", version: version2, evidence: { file: rel(root, pkgPath), line: lineOf(pkgText, pkgText.indexOf(`"${name}"`)), detail: `${name}@${version2}` }, filesAvailable: false });
       }
     } catch {
     }
   }
-  const lockPath = join3(projectDir, "pubspec.lock");
+  const lockPath = join4(projectDir, "pubspec.lock");
   const lock = readText(lockPath);
   if (lock) {
     for (const m of lock.matchAll(/^ {2}([a-z0-9_]+):\n((?: {4}.*\n)+)/gm)) {
       if (/dependency: "?transitive"?/.test(m[2])) continue;
-      const version = m[2].match(/version: "([^"]+)"/)?.[1];
-      out.push({ id: m[1], name: m[1], via: "pub", version, evidence: { file: rel(root, lockPath), line: lineOf(lock, m.index), detail: `${m[1]}${version ? ` (${version})` : ""}` }, filesAvailable: false });
+      const version2 = m[2].match(/version: "([^"]+)"/)?.[1];
+      out.push({ id: m[1], name: m[1], via: "pub", version: version2, evidence: { file: rel(root, lockPath), line: lineOf(lock, m.index), detail: `${m[1]}${version2 ? ` (${version2})` : ""}` }, filesAvailable: false });
     }
   } else {
-    const specPath = join3(projectDir, "pubspec.yaml");
+    const specPath = join4(projectDir, "pubspec.yaml");
     const spec = readText(specPath);
     const deps = spec?.match(/^dependencies:\n((?:[ \t]+.*\n?|\n)+)/m)?.[1] ?? "";
     for (const m of deps.matchAll(/^ {2}([a-z0-9_]+):/gm)) {
@@ -13701,6 +14331,825 @@ function printableStrings(buf, minLen = 6, maxOut = 24 * 1024 * 1024) {
   }
   return parts.join("\n");
 }
+function scanSources(root, files, groups, maxPerKey = 3) {
+  const out = [];
+  const counts = /* @__PURE__ */ new Map();
+  for (const file of files) {
+    const text = readText(file);
+    if (!text) continue;
+    for (const g of groups) {
+      if ((counts.get(g.key) ?? 0) >= maxPerKey) continue;
+      for (const re of g.patterns) {
+        const global = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+        let m;
+        let found = false;
+        while (m = global.exec(text)) {
+          if (isCommentLine(text, m.index)) continue;
+          out.push({
+            key: g.key,
+            symbol: m[0].trim().slice(0, 80),
+            origin: "code",
+            evidence: { file: rel(root, file), line: lineOf(text, m.index), detail: m[0].trim().slice(0, 80) }
+          });
+          counts.set(g.key, (counts.get(g.key) ?? 0) + 1);
+          found = true;
+          break;
+        }
+        if (found) break;
+      }
+    }
+  }
+  return out;
+}
+function scanBinary(binary, file, groups) {
+  const out = [];
+  for (const g of groups) {
+    for (const sym of g.symbols) {
+      const needle = sym.endsWith("\0") ? "\0" + sym : sym;
+      if (binary.indexOf(needle, 0, "latin1") >= 0) {
+        const clean = sym.replace(/\0/g, "");
+        out.push({ key: g.key, symbol: clean, origin: "binary", evidence: { file, detail: `binary references ${clean}` } });
+        break;
+      }
+    }
+  }
+  return out;
+}
+function entitlementsFromBuildSettings(settings, resolve22 = (v) => v) {
+  const out = {};
+  const val = (k) => (resolve22(settings[k]) ?? "").trim();
+  const yes = (k) => /^(YES|true)$/i.test(val(k));
+  if (yes("ENABLE_APP_SANDBOX")) out[SANDBOX] = true;
+  for (const [setting, ents] of Object.entries(BUILD_SETTING_ENTITLEMENTS)) if (yes(setting)) for (const e of ents) out[e] = true;
+  const files = {
+    ENABLE_USER_SELECTED_FILES: "com.apple.security.files.user-selected",
+    ENABLE_FILE_ACCESS_DOWNLOADS_FOLDER: "com.apple.security.files.downloads",
+    ENABLE_FILE_ACCESS_PICTURE_FOLDER: "com.apple.security.assets.pictures",
+    ENABLE_FILE_ACCESS_MUSIC_FOLDER: "com.apple.security.assets.music",
+    ENABLE_FILE_ACCESS_MOVIES_FOLDER: "com.apple.security.assets.movies"
+  };
+  for (const [setting, prefix] of Object.entries(files)) {
+    const v = val(setting).toLowerCase().replace(/[^a-z]/g, "");
+    if (v === "readonly") out[`${prefix}.read-only`] = true;
+    else if (v === "readwrite") out[`${prefix}.read-write`] = true;
+  }
+  return out;
+}
+function temporaryExceptions(ents) {
+  return Object.keys(ents ?? {}).filter((k) => k.startsWith(TEMP_EXCEPTION_PREFIX) && ents[k] !== false);
+}
+function chooseDistribution(option, certKind) {
+  if (option) return { distribution: option, distributionSource: "option" };
+  if (certKind === "developer-id") return { distribution: "direct", distributionSource: "signature" };
+  if (certKind === "app-store-resigned" || certKind === "apple-distribution" || certKind === "mac-app-distribution") return { distribution: "app-store", distributionSource: "signature" };
+  return { distribution: "app-store", distributionSource: "default" };
+}
+function readDistributionConfig(dir) {
+  const text = readText(join5(dir, ".shipcheck", "config.json"));
+  if (!text) return void 0;
+  try {
+    const d = JSON.parse(text);
+    const v = d.macos?.distribution ?? d.distribution;
+    return v === "direct" || v === "app-store" ? v : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function imageSize(b) {
+  if (b.length > 24 && b.readUInt32BE(0) === 2303741511) return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  if (b.length > 4 && b[0] === 255 && b[1] === 216) {
+    let p = 2;
+    while (p + 9 < b.length) {
+      if (b[p] !== 255) return void 0;
+      const marker = b[p + 1];
+      const len = b.readUInt16BE(p + 2);
+      if (marker >= 192 && marker <= 207 && ![196, 200, 204].includes(marker)) return { height: b.readUInt16BE(p + 5), width: b.readUInt16BE(p + 7) };
+      p += 2 + len;
+    }
+  }
+  return void 0;
+}
+function readScreenshots(root, dirs) {
+  for (const d of dirs) {
+    const shots = join5(d, "fastlane", "screenshots");
+    if (!exists(shots)) continue;
+    const out = [];
+    for (const f of walk(shots, { exts: [".png", ".jpg", ".jpeg"], skipDirs: /* @__PURE__ */ new Set(), maxSize: 64 * 1024 * 1024 })) {
+      let head;
+      try {
+        head = readFileSync4(f).subarray(0, 256 * 1024);
+      } catch {
+        continue;
+      }
+      out.push({ file: rel(root, f), ...imageSize(head) });
+    }
+    return out;
+  }
+  return [];
+}
+function emptyMacSignals() {
+  return { installOutsideContainer: [], codeExecution: [], autoUpdaters: [], loginItems: [], loginConsent: [], resourceUse: [] };
+}
+function firstHit(src, res) {
+  for (const re of res) {
+    const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+    let m;
+    let guard = 0;
+    while ((m = g.exec(src.text)) && guard++ < 50) {
+      if (src.code && src.lines && isCommentLine(src.text, m.index)) continue;
+      const detail = m[0].replace(/\s+/g, " ").trim().slice(0, 80);
+      return src.lines ? { file: src.file, line: lineOf(src.text, m.index), detail } : { file: src.file, detail };
+    }
+  }
+  return void 0;
+}
+var push = (list2, item, key, max = 3) => {
+  if (list2.filter((x) => key(x) === key(item)).length < max) list2.push(item);
+};
+function scanMacText(sources, into = emptyMacSignals(), opts = {}) {
+  const origin = opts.binary ? "binary" : "code";
+  const via = opts.binary ? "binary" : "code";
+  const strHit = (src, needles) => {
+    for (const n of needles) if (src.text.includes(n)) return { file: src.file, detail: `binary references ${n.replace(/^_/, "")}` };
+    return void 0;
+  };
+  const hit = (src, code, binary) => opts.binary ? strHit(src, binary) : src.code ? firstHit(src, code) : void 0;
+  for (const src of sources) {
+    for (const p of INSTALL_OUTSIDE) {
+      const e = hit(src, p.code, p.binary);
+      if (e) push(into.installOutsideContainer, { key: p.id, symbol: p.name, origin, evidence: e }, (x) => x.key, 2);
+    }
+    for (const p of CODE_EXECUTION) {
+      const e = hit(src, p.code, p.binary);
+      if (e) push(into.codeExecution, { key: p.id, symbol: p.name, origin, evidence: e }, (x) => x.key, 2);
+    }
+    if (opts.binary ? strHit(src, PROCESS_BINARY) : src.code && PROCESS_API.test(src.text)) {
+      const e = opts.binary ? strHit(src, SHELL_BINARY) : firstHit(src, [SHELL_PATHS]);
+      if (e) push(into.codeExecution, { key: "shell", symbol: "runs a shell or script interpreter", origin, evidence: e }, (x) => x.key, 2);
+    }
+    for (const u of AUTO_UPDATERS) {
+      const e = hit(src, u.code, u.binary);
+      if (e) push(into.autoUpdaters, { id: u.id, name: u.name, evidence: e, via }, (x) => x.id, 2);
+    }
+    for (const l of LOGIN_APIS) {
+      const e = hit(src, l.code, l.binary);
+      if (e) push(into.loginItems, { id: l.id, name: l.name, evidence: e, via }, (x) => x.id, 2);
+    }
+    const consent = firstHit({ ...src, code: false }, [LOGIN_CONSENT]);
+    if (consent) push(into.loginConsent, { id: "toggle", name: "launch-at-login setting", evidence: consent, via }, (x) => x.id, 3);
+    for (const r of MAC_RESOURCES) {
+      if (!r.code && !r.binary) continue;
+      const e = hit(src, r.code ?? [], r.binary ?? []);
+      if (e) push(into.resourceUse, { key: r.id, symbol: e.detail ?? r.label, origin, evidence: e }, (x) => x.key, 3);
+    }
+  }
+  return into;
+}
+function findAppBundles(fs) {
+  const roots = /* @__PURE__ */ new Set();
+  for (const f of fs.files) {
+    const m = f.match(/^(.*?[^/]+\.app)\/Contents\/Info\.plist$/);
+    if (m && !/\.app\//.test(m[1])) roots.add(m[1]);
+  }
+  return [...roots].sort((a, b) => a.length - b.length);
+}
+var RESOURCE_EXT = /\.(png|jpe?g|gif|icns|ico|tiff?|heic|car|nib|storyboardc|strings|stringsdict|plist|json|txt|md|html?|css|js|mjs|map|svg|pdf|mp3|mp4|mov|wav|m4a|aiff?|caf|ttf|otf|woff2?|xcprivacy|sig|asar|pak|dat|bin|db|sqlite|xml|yml|yaml|lproj|mom|omo|momd|cer|der|pem|metallib|lua|py|rb|sh|h|swiftmodule|swiftdoc|modulemap|tbd|a|o|zip|gz|tar)$/i;
+function parseMacApp(fs, app, opts) {
+  const C = `${app}/Contents/`;
+  const notAudited = [...opts.notAudited ?? [], "Binary symbol matches show an API is referenced, not that the code path runs, so they are reported as 'likely'."];
+  const files = fs.files.filter((f) => f.startsWith(C) && !/\.framework\/Versions\/Current\//.test(f));
+  const has = new Set(files);
+  const infoPath = `${C}Info.plist`;
+  const infoPlist = parsePlist(fs.read(infoPath) ?? Buffer.alloc(0)) ?? {};
+  if (!Object.keys(infoPlist).length) throw new Error(`Not a macOS app bundle: ${infoPath} is missing or unreadable`);
+  const exe = typeof infoPlist.CFBundleExecutable === "string" ? infoPlist.CFBundleExecutable : void 0;
+  const exePath = exe ? `${C}MacOS/${exe}` : void 0;
+  const mainBin = exePath && has.has(exePath) ? fs.read(exePath) : void 0;
+  if (!exePath || !mainBin) throw new Error("The app's main executable (Contents/MacOS/<CFBundleExecutable>) is missing");
+  const code = [];
+  const binaries = /* @__PURE__ */ new Map([[exePath, mainBin]]);
+  const addCode = (path, role, bin, bundleId) => {
+    const m = parseMachO(bin);
+    const s = m ? primarySlice(m) : void 0;
+    const sig = s?.signature;
+    const signed = !!sig && !sig.linkerSigned;
+    const executable = role !== "framework" && (s?.fileType ?? "execute") === "execute";
+    code.push({
+      path,
+      role: executable || role === "main" ? role : "framework",
+      bundleId,
+      executable: role === "main" || executable,
+      evidence: { file: path, detail: "embedded code signature" },
+      signed,
+      adhoc: sig ? sig.adhoc || sig.linkerSigned : void 0,
+      teamId: sig?.teamId,
+      authority: sig?.authority,
+      certKind: sig?.certKind,
+      secureTimestamp: sig?.secureTimestamp,
+      hardenedRuntime: sig?.hardenedRuntime,
+      entitlements: sig ? sig.entitlements : void 0,
+      entitlementsBinaryPlist: sig?.entitlementsBinaryPlist,
+      sdk: s?.sdk,
+      minOS: s?.minOS
+    });
+  };
+  addCode(exePath, "main", mainBin, str(infoPlist.CFBundleIdentifier));
+  const nestedExes = /* @__PURE__ */ new Set();
+  for (const f of files) {
+    const m = f.match(/^(.+\.(app|xpc|appex|systemextension))\/Contents\/Info\.plist$/);
+    if (!m || m[1] === app) continue;
+    const b = m[1];
+    const plist2 = parsePlist(fs.read(f) ?? Buffer.alloc(0)) ?? {};
+    const e = str(plist2.CFBundleExecutable);
+    const p = e ? `${b}/Contents/MacOS/${e}` : void 0;
+    if (!p || !has.has(p)) continue;
+    const inner = b.slice(C.length);
+    const role = m[2] === "xpc" ? "xpc-service" : m[2] === "appex" ? "app-extension" : m[2] === "systemextension" ? "system-extension" : /^Library\/LoginItems\//.test(inner) ? "login-item" : "helper-app";
+    const bin = fs.read(p);
+    if (!bin) continue;
+    nestedExes.add(p);
+    binaries.set(p, bin);
+    addCode(p, role, bin, str(plist2.CFBundleIdentifier));
+  }
+  let machoCount = 0;
+  for (const f of files) {
+    if (f === exePath || nestedExes.has(f) || machoCount > 600) continue;
+    const base = posix2.basename(f);
+    if (RESOURCE_EXT.test(base) || /\.lproj\//.test(f) || /\/_CodeSignature\//.test(f)) continue;
+    if (base.includes(".") && !/\.(dylib|so|node|bundle|plugin)$/.test(base)) continue;
+    if ((fs.size(f) ?? 0) < 4096) continue;
+    const head = fs.head(f, 8);
+    if (!head || !isMachO(head)) continue;
+    machoCount++;
+    const bin = fs.read(f);
+    if (!bin) continue;
+    const inner = f.slice(C.length);
+    const inFramework = /\.framework\//.test(inner);
+    const role = /^Library\/LaunchServices\//.test(inner) ? "privileged-helper" : "helper-tool";
+    addCode(f, role, bin);
+    if (code[code.length - 1].executable && !inFramework) binaries.set(f, bin);
+  }
+  const main2 = code[0];
+  const entitlements = main2.entitlements ?? {};
+  if (!main2.signed) notAudited.push("The main executable isn't signed (or only linker-signed), so its entitlements are unknown. Scan the build you export for upload or notarization.");
+  if (main2.certKind === "development" || main2.adhoc) notAudited.push("This build is signed for development, not distribution. Scan the copy you export from Xcode (Organizer > Distribute App).");
+  const privacyManifests = files.filter((f) => f.endsWith(".xcprivacy")).map((f) => {
+    const inner = f.slice(C.length);
+    const fw = inner.match(/Frameworks\/([^/]+)\.framework\//);
+    const bundle = inner.match(/^Resources\/([^/]+)\.bundle\//);
+    const nested = inner.match(/([^/]+)\.(?:app|xpc|appex)\//);
+    const owner = fw ? fw[1] : bundle ? bundle[1].replace(/_Privacy$|Privacy$/, "") : nested ? nested[1] : inner === "Resources/PrivacyInfo.xcprivacy" ? "app" : inner.split("/")[0];
+    return { path: f, owner, data: parsePlist(fs.read(f) ?? Buffer.alloc(0)) ?? {}, inBuild: true };
+  });
+  const withManifest = new Set(privacyManifests.map((m) => m.owner.toLowerCase()));
+  const frameworkNames = /* @__PURE__ */ new Set();
+  const bundleNames = /* @__PURE__ */ new Set();
+  for (const f of files) {
+    const fw = f.slice(C.length).match(/^Frameworks\/([^/]+)\.framework\//);
+    if (fw) frameworkNames.add(fw[1]);
+    const b = f.slice(C.length).match(/^Resources\/([^/]+)\.bundle\//);
+    if (b) bundleNames.add(b[1]);
+  }
+  const linkedSdks = [];
+  for (const name of frameworkNames) {
+    linkedSdks.push({ id: findSignatureByFramework(name)?.id ?? name, name, via: "framework", evidence: { file: `${C}Frameworks/${name}.framework`, detail: `${name}.framework` }, filesAvailable: true, hasPrivacyManifest: withManifest.has(name.toLowerCase()) });
+  }
+  for (const b of bundleNames) {
+    const name = b.replace(/_Privacy$|Privacy$/, "");
+    if (frameworkNames.has(name)) continue;
+    linkedSdks.push({ id: findSignatureByFramework(name)?.id ?? name, name, via: "bundle", evidence: { file: `${C}Resources/${b}.bundle`, detail: `${b}.bundle` }, filesAvailable: true, hasPrivacyManifest: withManifest.has(name.toLowerCase()) || withManifest.has(b.toLowerCase()) });
+  }
+  let framework = "native";
+  let frameworkEvidence;
+  if (frameworkNames.has("FlutterMacOS")) {
+    framework = "flutter";
+    frameworkEvidence = { file: `${C}Frameworks/FlutterMacOS.framework`, detail: "Flutter engine" };
+  } else if (has.has(`${C}Resources/main.jsbundle`) || frameworkNames.has("React") || frameworkNames.has("hermes")) {
+    framework = "react-native";
+    frameworkEvidence = { file: `${C}Resources/main.jsbundle`, detail: "React Native macOS" };
+  } else if (frameworkNames.has("Electron Framework")) {
+    framework = "unknown";
+    frameworkEvidence = { file: `${C}Frameworks/Electron Framework.framework`, detail: "Electron" };
+    notAudited.push("Electron app: its JavaScript (app.asar) wasn't searched, so code behaviour comes from the native binaries only.");
+  }
+  const texts = [];
+  const searched = [];
+  let budget = 96 * 1024 * 1024;
+  const addText = (file, label, text) => {
+    if (budget <= 0) return;
+    budget -= text.length;
+    texts.push({ file, text, lines: false, code: false });
+    if (!searched.includes(label)) searched.push(label);
+  };
+  for (const [p, bin] of binaries) addText(p, "app binary strings", printableStrings(bin, 6, budget));
+  const dartApp = `${C}Frameworks/App.framework/Versions/A/App`;
+  if (has.has(dartApp)) addText(dartApp, "Dart AOT strings", printableStrings(fs.read(dartApp), 6, budget));
+  if (has.has(`${C}Resources/main.jsbundle`)) addText(`${C}Resources/main.jsbundle`, "JS bundle", printableStrings(fs.read(`${C}Resources/main.jsbundle`), 6, budget));
+  for (const f of files) {
+    if (texts.length > 80) break;
+    if (/^Resources\/[^/]+\.lproj\/[^/]+\.strings$/.test(f.slice(C.length))) addText(f, "UI strings", decodeStrings(fs.read(f)));
+  }
+  const signals = scanSignals(texts, linkedSdks, { searched, entitlements, binary: true });
+  const mac = scanMacText(texts.filter((t) => t.file !== dartApp && !t.file.endsWith("main.jsbundle")), emptyMacSignals(), { binary: true });
+  const usesProtectedResources = scanBinary(mainBin, exePath, protectedResourcesFor("macos").map((r) => ({ key: r.id, symbols: r.binarySymbols })));
+  for (const u of AUTO_UPDATERS) {
+    const fw = [...frameworkNames].find((n) => u.frameworks.test(n));
+    if (fw) mac.autoUpdaters.unshift({ id: u.id, name: u.name, via: "binary", evidence: { file: `${C}Frameworks/${fw}.framework`, detail: `${fw}.framework is bundled` } });
+    const key = u.plistKeys.find((k) => k in infoPlist);
+    if (key) mac.autoUpdaters.push({ id: u.id, name: u.name, via: "config", evidence: { file: infoPath, detail: `Info.plist ${key}` } });
+  }
+  for (const c2 of code) if (c2.role === "login-item") mac.loginItems.push({ id: "login-item-bundle", name: "login item helper app", via: "binary", evidence: { file: c2.path.replace(/\/Contents\/MacOS\/.*$/, ""), detail: "Contents/Library/LoginItems" } });
+  const bundledInstallers = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const f of files) {
+    const inner = f.slice(C.length);
+    const kext = f.match(/^(.*?[^/]+\.kext)\//)?.[1];
+    const pkg = /\.m?pkg$/i.test(f) ? f : f.match(/^(.*?[^/]+\.m?pkg)\//i)?.[1];
+    const item = kext ? { kind: "kext", file: kext } : pkg ? { kind: "installer", file: pkg } : /^Library\/LaunchServices\/[^/]+$/.test(inner) ? { kind: "privileged-helper", file: f } : /^Library\/LaunchDaemons\/[^/]+\.plist$/.test(inner) ? { kind: "launch-daemon", file: f } : void 0;
+    if (item && !seen.has(item.file)) {
+      seen.add(item.file);
+      bundledInstallers.push({ kind: item.kind, evidence: { file: item.file, detail: "inside the app bundle" } });
+    }
+  }
+  if (infoPlist.SMPrivilegedExecutables) bundledInstallers.push({ kind: "privileged-helper", evidence: { file: infoPath, detail: "Info.plist SMPrivilegedExecutables (SMJobBless)" } });
+  const tempExceptions = code.flatMap((c2) => temporaryExceptions(c2.entitlements).map((key) => ({ key, path: c2.path, evidence: { file: c2.path, detail: key } })));
+  const macos = {
+    ...chooseDistribution(opts.distribution, main2.certKind),
+    builtBinary: true,
+    sandboxEnabled: main2.signed ? entitlements[SANDBOX] === true : void 0,
+    entitlementsEvidence: { file: exePath, detail: "embedded code signature" },
+    temporaryExceptionEntitlements: tempExceptions,
+    hardenedRuntime: main2.signed ? main2.hardenedRuntime : void 0,
+    code,
+    embeddedHelpers: code.filter((c2) => c2.role !== "main" && c2.executable).map((c2) => c2.path),
+    bundledInstallers,
+    bundlesInstallersOrKexts: bundledInstallers.length > 0,
+    ...mac,
+    downloadsExecutableCode: mac.codeExecution.length > 0,
+    screenshots: [],
+    stapled: has.has(`${C}CodeResources`),
+    installer: opts.installer
+  };
+  return {
+    platform: "macos",
+    inputKind: opts.inputKind,
+    framework,
+    frameworkEvidence,
+    signals,
+    root: opts.root,
+    bundleId: str(infoPlist.CFBundleIdentifier),
+    version: str(infoPlist.CFBundleShortVersionString),
+    notAudited,
+    listing: [],
+    ios: { infoPlist, infoPlistPath: infoPath, privacyManifests, linkedSdks, entitlements, usesRequiredReasonApis: [], usesProtectedResources },
+    macos
+  };
+}
+function str(v) {
+  return typeof v === "string" ? v : void 0;
+}
+function decodeStrings(buf) {
+  if (!buf) return "";
+  if (buf.subarray(0, 6).toString("latin1") === "bplist") {
+    const p = parsePlist(buf);
+    return p ? Object.entries(p).map(([k, v]) => `"${k}" = "${String(v)}";`).join("\n") : "";
+  }
+  if (buf[0] === 255 && buf[1] === 254 || buf.length > 1 && buf[1] === 0) return buf.toString("utf16le");
+  if (buf[0] === 254 && buf[1] === 255) return Buffer.from(buf).swap16().toString("utf16le");
+  return buf.toString("utf8");
+}
+var XarArchive = class {
+  constructor(buf) {
+    this.buf = buf;
+    if (buf.length < 28 || buf.toString("latin1", 0, 4) !== "xar!") throw new Error("Not a .pkg installer (no xar header)");
+    const headerSize = buf.readUInt16BE(4);
+    const tocLen = Number(buf.readBigUInt64BE(8));
+    this.heap = headerSize + tocLen;
+    const tocXml = inflateSync(buf.subarray(headerSize, headerSize + tocLen)).toString("utf8");
+    const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@", isArray: (name) => name === "file" || name === "X509Certificate" });
+    const toc = parser.parse(tocXml).xar?.toc;
+    if (!toc) throw new Error("Not a .pkg installer (empty table of contents)");
+    const walk2 = (nodes, prefix) => {
+      for (const n of nodes ?? []) {
+        const name = String(Array.isArray(n.name) ? n.name[0] : n.name);
+        const path = prefix ? `${prefix}/${name}` : name;
+        const data = n.data;
+        const f = {
+          path,
+          type: String(n.type ?? "file"),
+          offset: data ? Number(data.offset) : void 0,
+          length: data ? Number(data.length) : void 0,
+          size: data ? Number(data.size) : void 0,
+          encoding: data?.encoding?.["@style"]
+        };
+        this.files.push(f);
+        this.byPath.set(path, f);
+        if (n.file) walk2(n.file, path);
+      }
+    };
+    walk2(toc.file, "");
+    const sig = toc.signature;
+    const xsig = toc["x-signature"];
+    if (sig || xsig) {
+      const certs = (sig ?? xsig)?.KeyInfo?.X509Data?.X509Certificate ?? [];
+      const leafDer = certs[0] ? Buffer.from(String(certs[0]).replace(/\s+/g, ""), "base64") : void 0;
+      const authority = leafDer ? matchInstallerCert(leafDer.toString("latin1")) ?? readCms(leafDer).authority : void 0;
+      let secureTimestamp = false;
+      if (xsig && xsig.offset !== void 0) {
+        const off = this.heap + Number(xsig.offset);
+        secureTimestamp = readCms(buf.subarray(off, off + Number(xsig.size ?? 0))).secureTimestamp;
+      }
+      this.signature = { style: String(sig?.["@style"] ?? xsig?.["@style"] ?? ""), authority, certKind: installerKind(authority), secureTimestamp };
+    }
+  }
+  files = [];
+  signature;
+  heap;
+  byPath = /* @__PURE__ */ new Map();
+  has(path) {
+    return this.byPath.has(path);
+  }
+  /** Decoded contents of a file (gzip / zlib / stored). Throws for bzip2/xz, which Node can't decode. */
+  read(path) {
+    const f = this.byPath.get(path);
+    if (!f || f.offset === void 0 || f.length === void 0) throw new Error(`Not in package: ${path}`);
+    const raw = this.buf.subarray(this.heap + f.offset, this.heap + f.offset + f.length);
+    const enc = f.encoding ?? "application/octet-stream";
+    if (enc === "application/octet-stream") return Buffer.from(raw);
+    if (enc === "application/x-gzip") return raw[0] === 31 && raw[1] === 139 ? gunzipSync(raw) : inflateSync(raw);
+    throw new Error(`${path} uses ${enc} compression, which ShipCheck can't read yet`);
+  }
+};
+function matchInstallerCert(text) {
+  return text.match(/(Developer ID Installer|3rd Party Mac Developer Installer|Mac Installer Distribution)(: [\x20-\x7e]{1,120}?\([A-Z0-9]{10}\))?/)?.[0];
+}
+function installerKind(authority) {
+  if (!authority) return void 0;
+  if (/Developer ID Installer/.test(authority)) return "developer-id";
+  if (/3rd Party Mac Developer Installer|Mac Installer Distribution/.test(authority)) return "mac-app-distribution";
+  return certKindOf(authority);
+}
+function parseCpio(buf) {
+  const out = [];
+  let p = 0;
+  while (p + 6 <= buf.length) {
+    const magic = buf.toString("latin1", p, p + 6);
+    let nameSize;
+    let fileSize;
+    let mode;
+    let hdr;
+    let pad = (n) => n;
+    if (magic === "070707") {
+      const oct = (o, n) => parseInt(buf.toString("latin1", p + o, p + o + n), 8);
+      mode = oct(18, 6);
+      nameSize = oct(59, 6);
+      fileSize = oct(65, 11);
+      hdr = 76;
+    } else if (magic === "070701" || magic === "070702") {
+      const hex = (i) => parseInt(buf.toString("latin1", p + 6 + i * 8, p + 14 + i * 8), 16);
+      mode = hex(1);
+      fileSize = hex(6);
+      nameSize = hex(11);
+      hdr = 110;
+      pad = (n) => n + 3 & ~3;
+    } else break;
+    const nameStart = p + hdr;
+    const name = buf.toString("utf8", nameStart, nameStart + nameSize - 1);
+    const dataStart = magic === "070707" ? nameStart + nameSize : p + pad(hdr + nameSize);
+    if (name === "TRAILER!!!") break;
+    const data = buf.subarray(dataStart, dataStart + fileSize);
+    out.push({ path: name.replace(/^\.\//, "").replace(/^\.$/, ""), mode, data });
+    p = magic === "070707" ? dataStart + fileSize : p + pad(dataStart - p + fileSize);
+  }
+  return out.filter((e) => e.path);
+}
+function parsePkg(path, opts = {}) {
+  const xar = new XarArchive(readFileSync5(path));
+  const payloads = xar.files.filter((f) => /(^|\/)Payload$/.test(f.path) && f.type === "file").map((f) => f.path);
+  if (!payloads.length) throw new Error("This .pkg has no Payload (it may be a metapackage or a receipt-only package)");
+  const hasScripts = xar.files.some((f) => /(^|\/)Scripts$/.test(f.path));
+  const installer = {
+    file: "installer package",
+    signed: !!xar.signature,
+    authority: xar.signature?.authority,
+    certKind: xar.signature?.certKind,
+    secureTimestamp: xar.signature?.secureTimestamp,
+    hasScripts
+  };
+  const notAudited = [];
+  const entries = [];
+  for (const p of payloads) {
+    let raw;
+    try {
+      raw = xar.read(p);
+    } catch (e) {
+      notAudited.push(`${p} couldn't be read: ${e.message}.`);
+      continue;
+    }
+    let cpio;
+    if (raw[0] === 31 && raw[1] === 139) cpio = gunzipSync2(raw);
+    else if (raw.subarray(0, 6).toString("latin1").startsWith("0707")) cpio = raw;
+    else {
+      const kind = raw.subarray(0, 4).toString("latin1") === "pbzx" ? "pbzx (LZMA)" : raw.subarray(0, 3).toString("latin1") === "BZh" ? "bzip2" : "an unknown format";
+      notAudited.push(`${p} is compressed with ${kind}, which ShipCheck can't unpack yet. Scan the .app instead.`);
+      continue;
+    }
+    entries.push(...parseCpio(cpio));
+  }
+  const fs = new MemoryBundleFS(entries);
+  const apps = findAppBundles(fs);
+  if (!apps.length) {
+    if (notAudited.length) throw new Error(notAudited.join(" "));
+    throw new Error("No .app bundle was found in this installer package");
+  }
+  if (apps.length > 1) notAudited.push(`The package installs ${apps.length} apps; only ${apps[0]} was checked.`);
+  return [parseMacApp(fs, apps[0], { root: path, inputKind: "pkg", distribution: opts.distribution, notAudited, installer })];
+}
+function parseBuildConfigs(pbx) {
+  const out = [];
+  let from = 0;
+  while (true) {
+    const at = pbx.indexOf("isa = XCBuildConfiguration;", from);
+    if (at < 0) break;
+    const bsKey = pbx.indexOf("buildSettings = {", at);
+    if (bsKey < 0) break;
+    const header = pbx.slice(at, bsKey);
+    const baseConfigFile = header.match(/baseConfigurationReference = \w+ \/\* (.+?) \*\//)?.[1];
+    let depth = 0;
+    let i = bsKey + "buildSettings = ".length;
+    const start = i;
+    for (; i < pbx.length; i++) {
+      const ch = pbx[i];
+      if (ch === "{") depth++;
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) break;
+      }
+    }
+    const body = pbx.slice(start + 1, i);
+    const settings = {};
+    const re = /^\s*"?([A-Za-z0-9_]+(?:\[[^\]]*\])?)"?\s*=\s*("(?:[^"\\]|\\.)*"|[^;(\n]+);/gm;
+    let m;
+    while (m = re.exec(body)) {
+      let v = m[2].trim();
+      if (v.startsWith('"')) v = v.slice(1, -1).replace(/\\"/g, '"').replace(/\\n/g, "\n");
+      settings[m[1]] = v;
+    }
+    const after = pbx.slice(i, i + 200);
+    const name = after.match(/name = "?([^";]+)"?;/)?.[1] ?? "";
+    out.push({ name, settings, baseConfigFile });
+    from = i;
+  }
+  if (!out.length) {
+    const settings = {};
+    const re = /(?:^|[\s{;])([A-Z][A-Z0-9_]+)\s*=\s*("(?:[^"\\]|\\.)*"|[^;(\n{}]+);/gm;
+    let m;
+    while (m = re.exec(pbx)) {
+      let v = m[2].trim();
+      if (v.startsWith('"')) v = v.slice(1, -1);
+      if (!(m[1] in settings)) settings[m[1]] = v;
+    }
+    out.push({ name: "", settings });
+  }
+  return out;
+}
+function readXcconfigs(dir) {
+  const out = /* @__PURE__ */ new Map();
+  for (const f of walk(dir, { exts: [".xcconfig", ".xcconfig.template"] })) {
+    const vars = {};
+    for (const line of (readText(f) ?? "").split("\n")) {
+      const l = line.replace(/\/\/.*$/, "").trim();
+      const m = l.match(/^([A-Za-z0-9_]+)(?:\[[^\]]*\])?\s*=\s*(.*)$/);
+      if (m) vars[m[1]] = m[2].trim();
+    }
+    out.set(basename2(f), vars);
+  }
+  return out;
+}
+var NON_APP_BUNDLE = /(tests?|uitests|extension|widget|watch|intents|clip|notification|share|keyboard|action)(\b|$)/i;
+function mainTargetSettings(pbx, iosDir, infoPlistRel) {
+  const configs = parseBuildConfigs(pbx);
+  const xcconfigs = readXcconfigs(iosDir);
+  const isTarget = (c2) => !!c2.settings.PRODUCT_BUNDLE_IDENTIFIER || !!c2.settings.INFOPLIST_FILE || !!c2.settings.PRODUCT_NAME;
+  const projectLevel = configs.filter((c2) => !isTarget(c2));
+  let candidates = infoPlistRel ? configs.filter((c2) => c2.settings.INFOPLIST_FILE?.replace(/^"|"$/g, "").replace(/^\$\(SRCROOT\)\//, "") === infoPlistRel) : [];
+  if (!candidates.length) {
+    candidates = configs.filter((c2) => {
+      const id = c2.settings.PRODUCT_BUNDLE_IDENTIFIER;
+      return id && !NON_APP_BUNDLE.test(id) && !/TEST_HOST|BUNDLE_LOADER/.test(Object.keys(c2.settings).join(" "));
+    });
+    candidates.sort((a, b) => a.settings.PRODUCT_BUNDLE_IDENTIFIER.length - b.settings.PRODUCT_BUNDLE_IDENTIFIER.length);
+    const first = candidates[0]?.settings.PRODUCT_BUNDLE_IDENTIFIER;
+    candidates = candidates.filter((c2) => c2.settings.PRODUCT_BUNDLE_IDENTIFIER === first);
+  }
+  const pick = (list2) => list2.find((c2) => /release/i.test(c2.name)) ?? list2[0];
+  const target = pick(candidates);
+  const project = pick(projectLevel);
+  const xc = (file) => file ? xcconfigs.get(file) ?? xcconfigs.get(file + ".template") : void 0;
+  const anyXcconfig = (key) => {
+    for (const vars of xcconfigs.values()) if (vars[key] !== void 0) return vars[key];
+    return void 0;
+  };
+  const settings = {
+    ...project?.settings ?? {},
+    ...xc(project?.baseConfigFile) ?? {},
+    ...xc(target?.baseConfigFile) ?? {},
+    ...target?.settings ?? {}
+  };
+  const lookup = (key) => settings[key] ?? anyXcconfig(key);
+  const resolve22 = (value) => {
+    if (value === void 0) return void 0;
+    let v = value;
+    for (let pass = 0; pass < 5 && /\$[({]/.test(v); pass++) {
+      v = v.replace(/\$[({]([A-Za-z0-9_]+)(?::[^)}]*)?[)}]/g, (whole, key) => {
+        if (key === "inherited") return "";
+        const r = lookup(key);
+        return r !== void 0 ? r : whole;
+      });
+    }
+    return v.trim();
+  };
+  return { settings, resolve: resolve22 };
+}
+function pbxObjects(pbx) {
+  const out = /* @__PURE__ */ new Map();
+  const re = /^\s*([0-9A-Fa-f]{24})\s*(?:\/\*[^*]*\*\/\s*)?=\s*\{/gm;
+  let m;
+  while (m = re.exec(pbx)) {
+    let depth = 0;
+    let i = m.index + m[0].length - 1;
+    const start = i;
+    for (; i < pbx.length; i++) {
+      const ch = pbx[i];
+      if (ch === '"') {
+        for (i++; i < pbx.length && pbx[i] !== '"'; i++) if (pbx[i] === "\\") i++;
+      } else if (ch === "{") depth++;
+      else if (ch === "}" && --depth === 0) break;
+    }
+    out.set(m[1], pbx.slice(start + 1, i));
+    re.lastIndex = i;
+  }
+  return out;
+}
+function settingsOf(body) {
+  const bs = body.indexOf("buildSettings = {");
+  if (bs < 0) return {};
+  const settings = {};
+  const re = /^\s*"?([A-Za-z0-9_]+(?:\[[^\]]*\])?)"?\s*=\s*("(?:[^"\\]|\\.)*"|[^;(\n]+);/gm;
+  const sub = body.slice(bs + "buildSettings = {".length);
+  let m;
+  while (m = re.exec(sub)) {
+    let v = m[2].trim();
+    if (v.startsWith('"')) v = v.slice(1, -1).replace(/\\"/g, '"');
+    settings[m[1]] = v;
+  }
+  return settings;
+}
+function parseTargets(pbx, iosDir) {
+  const objs = pbxObjects(pbx);
+  const xcconfigs = readXcconfigs(iosDir);
+  const field = (body, key) => body.match(new RegExp(`\\b${key} = ("(?:[^"\\\\]|\\\\.)*"|[^;]+);`))?.[1]?.replace(/^"|"$/g, "").trim();
+  const configsOf = (listId) => {
+    const list2 = listId ? objs.get(listId) : void 0;
+    const ids = list2?.match(/buildConfigurations = \(([^)]*)\)/)?.[1]?.match(/[0-9A-Fa-f]{24}/g) ?? [];
+    const cfgs = ids.map((id) => objs.get(id) ?? "").filter(Boolean);
+    const release = cfgs.find((c2) => /\bname = "?Release"?;/.test(c2)) ?? cfgs[0];
+    if (!release) return void 0;
+    const base = release.match(/baseConfigurationReference = \w+ \/\* (.+?) \*\//)?.[1];
+    return { settings: settingsOf(release), base };
+  };
+  const projectBody = [...objs.values()].find((b) => /\bisa = PBXProject;/.test(b));
+  const project = configsOf(projectBody?.match(/buildConfigurationList = ([0-9A-Fa-f]{24})/)?.[1]);
+  const xc = (file) => file ? xcconfigs.get(file) ?? xcconfigs.get(file + ".template") : void 0;
+  const out = [];
+  for (const [id, body] of objs) {
+    if (!/\bisa = PBXNativeTarget;/.test(body)) continue;
+    const cfg = configsOf(body.match(/buildConfigurationList = ([0-9A-Fa-f]{24})/)?.[1]);
+    const settings = { ...project?.settings ?? {}, ...xc(project?.base) ?? {}, ...xc(cfg?.base) ?? {}, ...cfg?.settings ?? {} };
+    const resolve22 = (value) => {
+      if (value === void 0) return void 0;
+      let v = value;
+      for (let pass = 0; pass < 5 && /\$[({]/.test(v); pass++) {
+        v = v.replace(/\$[({]([A-Za-z0-9_]+)(?::[^)}]*)?[)}]/g, (whole, key) => key === "inherited" ? "" : key === "TARGET_NAME" || key === "PRODUCT_NAME" && !settings.PRODUCT_NAME ? field(body, "name") ?? whole : settings[key] ?? whole);
+      }
+      return v.trim();
+    };
+    out.push({ id, name: field(body, "name") ?? id, productType: field(body, "productType") ?? "", settings, resolve: resolve22 });
+  }
+  return out;
+}
+var ROLE_BY_TYPE = {
+  "com.apple.product-type.application": "helper-app",
+  "com.apple.product-type.xpc-service": "xpc-service",
+  "com.apple.product-type.tool": "helper-tool",
+  "com.apple.product-type.app-extension": "app-extension",
+  "com.apple.product-type.extensionkit-extension": "app-extension",
+  "com.apple.product-type.system-extension": "system-extension",
+  "com.apple.product-type.driver-extension": "system-extension",
+  "com.apple.product-type.framework": "framework",
+  "com.apple.product-type.library.dynamic": "framework",
+  "com.apple.product-type.bundle": "framework"
+};
+function isMacTarget(t) {
+  const sdk = t.resolve(t.settings.SDKROOT) ?? "";
+  const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
+  return sdk === "macosx" || /\bmacosx\b/.test(supported);
+}
+function xcodePlatforms(pbx, iosDir) {
+  const apps = parseTargets(pbx, iosDir).filter((t) => t.productType === "com.apple.product-type.application");
+  const out = /* @__PURE__ */ new Set();
+  for (const t of apps) {
+    const sdk = t.resolve(t.settings.SDKROOT) ?? "";
+    const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
+    if (isMacTarget(t)) out.add("macos");
+    if (sdk === "iphoneos" || /\biphoneos\b/.test(supported) || !sdk && !supported) out.add("ios");
+  }
+  return out.size ? [...out] : ["ios"];
+}
+function macProjectFacts(args) {
+  const { root, iosDir, pbx, pbxPath } = args;
+  const targets = parseTargets(pbx, iosDir).filter((t) => isMacTarget(t) && (ROLE_BY_TYPE[t.productType] !== void 0 || t.productType === "com.apple.product-type.kernel-extension"));
+  const apps = targets.filter((t) => t.productType === "com.apple.product-type.application");
+  const main2 = apps.find((t) => t.resolve(t.settings.PRODUCT_BUNDLE_IDENTIFIER) === args.bundleId) ?? apps.find((t) => !/helper|launcher|login/i.test(t.name)) ?? apps[0];
+  const pbxRel = rel(root, pbxPath);
+  const settingEvidence = (key) => {
+    const i = pbx.indexOf(key);
+    return { file: pbxRel, line: i >= 0 ? lineOf(pbx, i) : void 0, detail: key };
+  };
+  const code = [];
+  const bundledInstallers = [];
+  let mainEnts = {};
+  let mainEvidence;
+  for (const t of targets) {
+    if (t.productType === "com.apple.product-type.kernel-extension") {
+      bundledInstallers.push({ kind: "kext", evidence: { file: pbxRel, detail: `target ${t.name} builds a kernel extension` } });
+      continue;
+    }
+    let role = ROLE_BY_TYPE[t.productType];
+    if (t === main2) role = "main";
+    else if (role === "helper-app" && /launcher|login.?(item|helper)|autostart/i.test(`${t.name} ${t.settings.PRODUCT_BUNDLE_IDENTIFIER ?? ""}`)) role = "login-item";
+    const executable = role !== "framework";
+    const entFile = t.resolve(t.settings.CODE_SIGN_ENTITLEMENTS)?.replace(/^\$[({]SRCROOT[)}]\/?/, "").replace(/^\.\//, "");
+    const entAbs = entFile ? join6(iosDir, entFile) : void 0;
+    const entText = entAbs && exists(entAbs) ? readText(entAbs) : void 0;
+    const fromFile = entText && parsePlist(Buffer.from(entText)) || {};
+    const fromSettings = entitlementsFromBuildSettings(t.settings, t.resolve);
+    const entitlements = executable ? { ...fromSettings, ...fromFile } : void 0;
+    const evidence = entText ? { file: rel(root, entAbs), detail: `${t.name} entitlements` } : fromSettings[SANDBOX] ? settingEvidence("ENABLE_APP_SANDBOX") : { file: pbxRel, detail: `target ${t.name}` };
+    const flags = t.resolve(t.settings.OTHER_CODE_SIGN_FLAGS) ?? "";
+    code.push({
+      path: t.name,
+      role,
+      bundleId: t.resolve(t.settings.PRODUCT_BUNDLE_IDENTIFIER),
+      executable,
+      evidence,
+      teamId: t.resolve(t.settings.DEVELOPMENT_TEAM) || void 0,
+      hardenedRuntime: /^YES$/i.test(t.resolve(t.settings.ENABLE_HARDENED_RUNTIME) ?? "") || /(--options[= ]|-o\s*)\S*runtime/.test(flags),
+      entitlements
+    });
+    if (t === main2) {
+      mainEnts = entitlements ?? {};
+      mainEvidence = evidence;
+    }
+  }
+  if (!main2) code.unshift({ path: "app", role: "main", executable: true, evidence: { file: pbxRel }, entitlements: {} });
+  const mainCode = code.find((c2) => c2.role === "main");
+  if (mainCode !== code[0]) code.splice(code.indexOf(mainCode), 1), code.unshift(mainCode);
+  const sig = scanMacText(args.texts.filter((t) => t.code || /\.(strings|xcstrings|storyboard|xib)$/.test(t.file)), emptyMacSignals());
+  for (const u of AUTO_UPDATERS) {
+    const dep = args.linkedSdks.find((d) => u.deps.test(d.name));
+    if (dep) sig.autoUpdaters.unshift({ id: u.id, name: u.name, via: "dependency", evidence: dep.evidence });
+    const key = u.plistKeys.find((k) => k in args.infoPlist);
+    if (key) sig.autoUpdaters.push({ id: u.id, name: u.name, via: "config", evidence: { file: args.infoPlistPath, detail: `Info.plist ${key}` } });
+  }
+  const cart = readText(join6(iosDir, "Cartfile.resolved")) ?? readText(join6(root, "Cartfile.resolved"));
+  const cartHit = cart?.match(/^github "sparkle-project\/Sparkle".*$/m);
+  if (cartHit) sig.autoUpdaters.unshift({ id: "sparkle", name: "Sparkle", via: "dependency", evidence: { file: "Cartfile.resolved", line: lineOf(cart, cartHit.index), detail: cartHit[0] } });
+  for (const d of args.linkedSdks) {
+    if (/^LaunchAtLogin(-Modern|-Legacy)?$/i.test(d.name)) {
+      sig.loginItems.push({ id: "LaunchAtLogin", name: "LaunchAtLogin package (uses SMAppService)", via: "dependency", evidence: d.evidence });
+    }
+  }
+  for (const c2 of code) if (c2.role === "login-item") sig.loginItems.push({ id: "login-item-bundle", name: "login item helper target", via: "config", evidence: c2.evidence });
+  const tempExceptions = code.flatMap((c2) => temporaryExceptions(c2.entitlements).map((key) => ({ key, path: c2.path, evidence: { ...c2.evidence, detail: key } })));
+  const macos = {
+    ...chooseDistribution(args.distribution),
+    builtBinary: false,
+    sandboxEnabled: mainEnts[SANDBOX] === true,
+    entitlementsEvidence: mainEvidence,
+    temporaryExceptionEntitlements: tempExceptions,
+    hardenedRuntime: mainCode.hardenedRuntime,
+    code,
+    embeddedHelpers: code.filter((c2) => c2.role !== "main" && c2.executable).map((c2) => c2.path),
+    bundledInstallers,
+    bundlesInstallersOrKexts: bundledInstallers.length > 0,
+    ...sig,
+    downloadsExecutableCode: sig.codeExecution.length > 0,
+    screenshots: readScreenshots(root, [iosDir, root])
+  };
+  return { macos, entitlements: mainEnts };
+}
+var DIRECT_PROJECT_NOTE = "Developer ID certificate, secure timestamp and notarization are set when you export, so they weren't checked here. Scan the exported .app (or its .zip / .pkg) too.";
 var REQUIRED_REASON_CATEGORIES = [
   {
     key: "NSPrivacyAccessedAPICategoryFileTimestamp",
@@ -13774,50 +15223,6 @@ var REQUIRED_REASON_CATEGORIES = [
     ]
   }
 ];
-function scanSources(root, files, groups, maxPerKey = 3) {
-  const out = [];
-  const counts = /* @__PURE__ */ new Map();
-  for (const file of files) {
-    const text = readText(file);
-    if (!text) continue;
-    for (const g of groups) {
-      if ((counts.get(g.key) ?? 0) >= maxPerKey) continue;
-      for (const re of g.patterns) {
-        const global = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
-        let m;
-        let found = false;
-        while (m = global.exec(text)) {
-          if (isCommentLine(text, m.index)) continue;
-          out.push({
-            key: g.key,
-            symbol: m[0].trim().slice(0, 80),
-            origin: "code",
-            evidence: { file: rel(root, file), line: lineOf(text, m.index), detail: m[0].trim().slice(0, 80) }
-          });
-          counts.set(g.key, (counts.get(g.key) ?? 0) + 1);
-          found = true;
-          break;
-        }
-        if (found) break;
-      }
-    }
-  }
-  return out;
-}
-function scanBinary(binary, file, groups) {
-  const out = [];
-  for (const g of groups) {
-    for (const sym of g.symbols) {
-      const needle = sym.endsWith("\0") ? "\0" + sym : sym;
-      if (binary.indexOf(needle, 0, "latin1") >= 0) {
-        const clean = sym.replace(/\0/g, "");
-        out.push({ key: g.key, symbol: clean, origin: "binary", evidence: { file, detail: `binary references ${clean}` } });
-        break;
-      }
-    }
-  }
-  return out;
-}
 var APPLE_FIELDS = /* @__PURE__ */ new Set([
   "name",
   "subtitle",
@@ -13832,16 +15237,16 @@ var APPLE_FIELDS = /* @__PURE__ */ new Set([
 function readAppleListing(root, searchDirs) {
   const out = [];
   for (const dir of searchDirs) {
-    const meta = join4(dir, "fastlane", "metadata");
+    const meta = join7(dir, "fastlane", "metadata");
     if (!exists(meta)) continue;
     for (const locale of safeList(meta)) {
-      const ldir = join4(meta, locale);
+      const ldir = join7(meta, locale);
       if (locale === "android" || locale === "review_information" || !isDir(ldir)) continue;
       for (const f of safeList(ldir)) {
         const field = f.replace(/\.txt$/, "");
         if (!f.endsWith(".txt") || !APPLE_FIELDS.has(field)) continue;
-        const text = readText(join4(ldir, f));
-        if (text !== void 0) out.push({ locale, field, text, file: rel(root, join4(ldir, f)) });
+        const text = readText(join7(ldir, f));
+        if (text !== void 0) out.push({ locale, field, text, file: rel(root, join7(ldir, f)) });
       }
     }
     if (out.length) break;
@@ -13850,7 +15255,7 @@ function readAppleListing(root, searchDirs) {
 }
 function safeList(d) {
   try {
-    return readdirSync2(d);
+    return readdirSync3(d);
   } catch {
     return [];
   }
@@ -13862,120 +15267,14 @@ function isDir(p) {
     return false;
   }
 }
-function parseBuildConfigs(pbx) {
-  const out = [];
-  let from = 0;
-  while (true) {
-    const at = pbx.indexOf("isa = XCBuildConfiguration;", from);
-    if (at < 0) break;
-    const bsKey = pbx.indexOf("buildSettings = {", at);
-    if (bsKey < 0) break;
-    const header = pbx.slice(at, bsKey);
-    const baseConfigFile = header.match(/baseConfigurationReference = \w+ \/\* (.+?) \*\//)?.[1];
-    let depth = 0;
-    let i = bsKey + "buildSettings = ".length;
-    const start = i;
-    for (; i < pbx.length; i++) {
-      const ch = pbx[i];
-      if (ch === "{") depth++;
-      else if (ch === "}") {
-        depth--;
-        if (depth === 0) break;
-      }
-    }
-    const body = pbx.slice(start + 1, i);
-    const settings = {};
-    const re = /^\s*"?([A-Za-z0-9_]+(?:\[[^\]]*\])?)"?\s*=\s*("(?:[^"\\]|\\.)*"|[^;(\n]+);/gm;
-    let m;
-    while (m = re.exec(body)) {
-      let v = m[2].trim();
-      if (v.startsWith('"')) v = v.slice(1, -1).replace(/\\"/g, '"').replace(/\\n/g, "\n");
-      settings[m[1]] = v;
-    }
-    const after = pbx.slice(i, i + 200);
-    const name = after.match(/name = "?([^";]+)"?;/)?.[1] ?? "";
-    out.push({ name, settings, baseConfigFile });
-    from = i;
-  }
-  if (!out.length) {
-    const settings = {};
-    const re = /(?:^|[\s{;])([A-Z][A-Z0-9_]+)\s*=\s*("(?:[^"\\]|\\.)*"|[^;(\n{}]+);/gm;
-    let m;
-    while (m = re.exec(pbx)) {
-      let v = m[2].trim();
-      if (v.startsWith('"')) v = v.slice(1, -1);
-      if (!(m[1] in settings)) settings[m[1]] = v;
-    }
-    out.push({ name: "", settings });
-  }
-  return out;
-}
-function readXcconfigs(dir) {
-  const out = /* @__PURE__ */ new Map();
-  for (const f of walk(dir, { exts: [".xcconfig", ".xcconfig.template"] })) {
-    const vars = {};
-    for (const line of (readText(f) ?? "").split("\n")) {
-      const l = line.replace(/\/\/.*$/, "").trim();
-      const m = l.match(/^([A-Za-z0-9_]+)(?:\[[^\]]*\])?\s*=\s*(.*)$/);
-      if (m) vars[m[1]] = m[2].trim();
-    }
-    out.set(basename(f), vars);
-  }
-  return out;
-}
-var NON_APP_BUNDLE = /(tests?|uitests|extension|widget|watch|intents|clip|notification|share|keyboard|action)(\b|$)/i;
-function mainTargetSettings(pbx, iosDir, infoPlistRel) {
-  const configs = parseBuildConfigs(pbx);
-  const xcconfigs = readXcconfigs(iosDir);
-  const isTarget = (c2) => !!c2.settings.PRODUCT_BUNDLE_IDENTIFIER || !!c2.settings.INFOPLIST_FILE || !!c2.settings.PRODUCT_NAME;
-  const projectLevel = configs.filter((c2) => !isTarget(c2));
-  let candidates = infoPlistRel ? configs.filter((c2) => c2.settings.INFOPLIST_FILE?.replace(/^"|"$/g, "").replace(/^\$\(SRCROOT\)\//, "") === infoPlistRel) : [];
-  if (!candidates.length) {
-    candidates = configs.filter((c2) => {
-      const id = c2.settings.PRODUCT_BUNDLE_IDENTIFIER;
-      return id && !NON_APP_BUNDLE.test(id) && !/TEST_HOST|BUNDLE_LOADER/.test(Object.keys(c2.settings).join(" "));
-    });
-    candidates.sort((a, b) => a.settings.PRODUCT_BUNDLE_IDENTIFIER.length - b.settings.PRODUCT_BUNDLE_IDENTIFIER.length);
-    const first = candidates[0]?.settings.PRODUCT_BUNDLE_IDENTIFIER;
-    candidates = candidates.filter((c2) => c2.settings.PRODUCT_BUNDLE_IDENTIFIER === first);
-  }
-  const pick = (list2) => list2.find((c2) => /release/i.test(c2.name)) ?? list2[0];
-  const target = pick(candidates);
-  const project = pick(projectLevel);
-  const xc = (file) => file ? xcconfigs.get(file) ?? xcconfigs.get(file + ".template") : void 0;
-  const anyXcconfig = (key) => {
-    for (const vars of xcconfigs.values()) if (vars[key] !== void 0) return vars[key];
-    return void 0;
-  };
-  const settings = {
-    ...project?.settings ?? {},
-    ...xc(project?.baseConfigFile) ?? {},
-    ...xc(target?.baseConfigFile) ?? {},
-    ...target?.settings ?? {}
-  };
-  const lookup = (key) => settings[key] ?? anyXcconfig(key);
-  const resolve22 = (value) => {
-    if (value === void 0) return void 0;
-    let v = value;
-    for (let pass = 0; pass < 5 && /\$[({]/.test(v); pass++) {
-      v = v.replace(/\$[({]([A-Za-z0-9_]+)(?::[^)}]*)?[)}]/g, (whole, key) => {
-        if (key === "inherited") return "";
-        const r = lookup(key);
-        return r !== void 0 ? r : whole;
-      });
-    }
-    return v.trim();
-  };
-  return { settings, resolve: resolve22 };
-}
 var SOURCE_EXTS = [".swift", ".m", ".mm", ".h", ".c", ".cpp"];
 var NON_APP_TARGET = /(Tests?|UITests|Extension|Widget|Watch|Intents|Clip|NotificationService|Share|Keyboard)(\b|\/|$)/i;
-function parseIosProject(root, iosDir, framework) {
+function parseIosProject(root, iosDir, framework, opts = {}) {
   const notAudited = [];
   const pbxPath = findPbxproj(iosDir);
   const pbx = pbxPath ? readText(pbxPath) : void 0;
   if (!pbx) notAudited.push("No .xcodeproj found: build settings (bundle id, generated Info.plist keys) were not read.");
-  const plists = walk(iosDir, { exts: ["Info.plist"] }).filter((p) => basename2(p) === "Info.plist");
+  const plists = walk(iosDir, { exts: ["Info.plist"] }).filter((p) => basename3(p) === "Info.plist");
   const appPlists = plists.filter((p) => !NON_APP_TARGET.test(rel(iosDir, p)));
   const chosen = pickMainPlist(appPlists.length ? appPlists : plists);
   let infoPlist = {};
@@ -14000,19 +15299,19 @@ function parseIosProject(root, iosDir, framework) {
     }
   }
   const pick = (plistVal, setting) => {
-    const v = str(plistVal);
+    const v = str2(plistVal);
     const resolved = target?.resolve(v && v.includes("$") ? v : v ?? target.settings[setting]);
     const out = resolved && !resolved.includes("$") ? resolved : target?.resolve(target.settings[setting]);
     return out && !/\$[({]/.test(out) ? out : v && !v.includes("$") ? v : void 0;
   };
   const bundleId = pick(infoPlist.CFBundleIdentifier, "PRODUCT_BUNDLE_IDENTIFIER");
-  const version = pick(infoPlist.CFBundleShortVersionString, "MARKETING_VERSION");
+  const version2 = pick(infoPlist.CFBundleShortVersionString, "MARKETING_VERSION");
   if (!bundleId) notAudited.push("Bundle identifier could not be resolved (it may come from an xcconfig file that isn't in the repo).");
   const syncedGroups = !!pbx?.includes("PBXFileSystemSynchronizedRootGroup");
   const privacyManifests = walk(iosDir, { exts: [".xcprivacy"] }).filter((p) => !NON_APP_TARGET.test(rel(iosDir, p))).map((p) => {
     const raw = readText(p) ?? "";
     const data = parsePlist(Buffer.from(raw)) ?? {};
-    const inBuild = !pbx ? void 0 : syncedGroups || pbx.includes(basename2(p));
+    const inBuild = !pbx ? void 0 : syncedGroups || pbx.includes(basename3(p));
     return { path: rel(root, p), owner: "app", data, inBuild };
   });
   let entitlements = {};
@@ -14023,7 +15322,7 @@ function parseIosProject(root, iosDir, framework) {
   const linkedSdks = detectIosSdks(root, iosDir);
   for (const sdk of linkedSdks) {
     if (sdk.via !== "pod" || !sdk.filesAvailable || !sdk.hasPrivacyManifest) continue;
-    for (const p of walk(join5(iosDir, "Pods", sdk.name), { exts: [".xcprivacy"], skipDirs: /* @__PURE__ */ new Set() })) {
+    for (const p of walk(join8(iosDir, "Pods", sdk.name), { exts: [".xcprivacy"], skipDirs: /* @__PURE__ */ new Set() })) {
       const data = parsePlist(Buffer.from(readText(p) ?? "")) ?? {};
       privacyManifests.push({ path: rel(root, p), owner: sdk.name, data, inBuild: true });
     }
@@ -14057,17 +15356,20 @@ function parseIosProject(root, iosDir, framework) {
   }
   if (!sources.length && framework === "native") notAudited.push("No Swift/Objective-C source files found to scan.");
   const sdkroot = target?.settings.SDKROOT ?? pbx?.match(/SDKROOT = (\w+);/)?.[1];
-  const isMac = sdkroot === "macosx";
-  if (isMac) notAudited.push("Mac App Store rules (sandbox, auto-updaters, signing) arrive in Phase 9; shared Apple rules were run.");
+  const isMac = opts.as ? opts.as === "macos" : sdkroot === "macosx";
+  const mac = isMac && pbx && pbxPath ? macProjectFacts({ root, iosDir, pbx, pbxPath, bundleId, infoPlist, infoPlistPath: chosen ? rel(root, chosen) : void 0, linkedSdks, texts, distribution: opts.distribution }) : void 0;
+  if (mac) entitlements = mac.entitlements;
+  if (mac?.macos.distribution === "direct") notAudited.push(DIRECT_PROJECT_NOTE);
   return {
     platform: isMac ? "macos" : "ios",
+    macos: mac?.macos,
     inputKind: "xcode-project",
     framework,
     frameworkEvidence: frameworkEvidenceFor(root, framework),
     signals,
     root,
     bundleId,
-    version,
+    version: version2,
     notAudited,
     listing: readAppleListing(root, [iosDir, root]),
     ios: {
@@ -14088,7 +15390,7 @@ function findPbxproj(dir) {
   const candidates = [];
   for (const name of safeList2(dir)) {
     if (name.endsWith(".xcodeproj") && name !== "Pods.xcodeproj") {
-      const p = join5(dir, name, "project.pbxproj");
+      const p = join8(dir, name, "project.pbxproj");
       if (exists(p)) candidates.push(p);
     }
   }
@@ -14104,12 +15406,12 @@ function pickMainPlist(plists) {
   scored.sort((a, b) => b.score - a.score);
   return scored[0]?.p;
 }
-function str(v) {
+function str2(v) {
   return typeof v === "string" ? v : void 0;
 }
 function safeList2(d) {
   try {
-    return readdirSync3(d);
+    return readdirSync4(d);
   } catch {
     return [];
   }
@@ -14123,8 +15425,8 @@ function detectIosSdks(root, iosDir) {
     seen.add(k);
     sdks.push(s);
   };
-  const podLock = join5(iosDir, "Podfile.lock");
-  const podsDir = join5(iosDir, "Pods");
+  const podLock = join8(iosDir, "Podfile.lock");
+  const podsDir = join8(iosDir, "Pods");
   const lockText = readText(podLock);
   if (lockText) {
     const podsSection = lockText.split(/\n(?=[A-Z ]+:\n)/)[0] ?? "";
@@ -14135,15 +15437,15 @@ function detectIosSdks(root, iosDir) {
       const rootName = m[1].split("/")[0];
       if (!rootNames.has(rootName)) rootNames.set(rootName, m[2]);
     }
-    for (const [name, version] of rootNames) {
-      const podDir = join5(podsDir, name);
+    for (const [name, version2] of rootNames) {
+      const podDir = join8(podsDir, name);
       const filesAvailable = exists(podDir) && isDir2(podDir);
       add({
         id: findSignatureByPod(name)?.id ?? name,
         name,
         via: "pod",
-        version,
-        evidence: { file: rel(root, podLock), line: lineOf(lockText, lockText.indexOf(`- ${name} (`)), detail: `${name} (${version})` },
+        version: version2,
+        evidence: { file: rel(root, podLock), line: lineOf(lockText, lockText.indexOf(`- ${name} (`)), detail: `${name} (${version2})` },
         filesAvailable,
         hasPrivacyManifest: filesAvailable ? walk(podDir, { exts: [".xcprivacy"], skipDirs: /* @__PURE__ */ new Set() }).length > 0 : void 0
       });
@@ -14158,33 +15460,33 @@ function detectIosSdks(root, iosDir) {
       for (const pin of pins) {
         const identity = pin.identity ?? pin.package ?? "";
         if (!identity) continue;
-        const version = pin.state?.version ?? void 0;
+        const version2 = pin.state?.version ?? void 0;
         add({
           id: findSignatureBySpm(identity)?.id ?? identity,
           name: identity,
           via: "spm",
-          version,
-          evidence: { file: rel(root, resolved), line: lineOf(text, Math.max(0, text.indexOf(`"${identity}"`))), detail: `${identity}${version ? ` (${version})` : ""}` },
+          version: version2,
+          evidence: { file: rel(root, resolved), line: lineOf(text, Math.max(0, text.indexOf(`"${identity}"`))), detail: `${identity}${version2 ? ` (${version2})` : ""}` },
           filesAvailable: false
         });
       }
     } catch {
     }
   }
-  const pkgJson = join5(dirname(iosDir), "package.json");
+  const pkgJson = join8(dirname(iosDir), "package.json");
   const pkgText = iosDir !== root || exists(pkgJson) ? readText(pkgJson) : void 0;
   if (pkgText) {
     try {
       const pkg = JSON.parse(pkgText);
-      for (const [name, version] of Object.entries(pkg.dependencies ?? {})) {
+      for (const [name, version2] of Object.entries(pkg.dependencies ?? {})) {
         const sig = findSignatureByNpm(name);
         if (!sig && name !== "react-native") continue;
-        add({ id: sig?.id ?? name, name, via: "npm", version, evidence: { file: rel(root, pkgJson), detail: `${name}@${version}` }, filesAvailable: false });
+        add({ id: sig?.id ?? name, name, via: "npm", version: version2, evidence: { file: rel(root, pkgJson), detail: `${name}@${version2}` }, filesAvailable: false });
       }
     } catch {
     }
   }
-  const pubLock = join5(dirname(iosDir), "pubspec.lock");
+  const pubLock = join8(dirname(iosDir), "pubspec.lock");
   const pubText = readText(pubLock);
   if (pubText) {
     const re = /^ {2}([a-z0-9_]+):\n(?:\s{4}.*\n)*?\s{4}version: "([^"]+)"/gm;
@@ -14198,15 +15500,15 @@ function detectIosSdks(root, iosDir) {
 }
 function findPackageResolved(iosDir) {
   const out = [];
-  const direct = join5(iosDir, "Package.resolved");
+  const direct = join8(iosDir, "Package.resolved");
   if (exists(direct)) out.push(direct);
   for (const name of safeList2(iosDir)) {
     if (name.endsWith(".xcworkspace")) {
-      const p = join5(iosDir, name, "xcshareddata", "swiftpm", "Package.resolved");
+      const p = join8(iosDir, name, "xcshareddata", "swiftpm", "Package.resolved");
       if (exists(p)) out.push(p);
     }
     if (name.endsWith(".xcodeproj")) {
-      const p = join5(iosDir, name, "project.xcworkspace", "xcshareddata", "swiftpm", "Package.resolved");
+      const p = join8(iosDir, name, "project.xcworkspace", "xcshareddata", "swiftpm", "Package.resolved");
       if (exists(p)) out.push(p);
     }
   }
@@ -14222,7 +15524,7 @@ function isDir2(p) {
 function frameworkEvidenceFor(root, framework) {
   if (framework === "flutter") return { file: "pubspec.yaml", detail: "Flutter project (pubspec.yaml)" };
   if (framework === "react-native") return { file: "package.json", detail: "react-native dependency" };
-  if (framework === "expo") return { file: exists(join5(root, "app.json")) ? "app.json" : "package.json", detail: "Expo project" };
+  if (framework === "expo") return { file: exists(join8(root, "app.json")) ? "app.json" : "package.json", detail: "Expo project" };
   return void 0;
 }
 function minLoadAlignment(b) {
@@ -14276,8 +15578,8 @@ function manifestFromTree(root) {
   const facts = { permissions: [], features: [], services: [], metaData: {}, launcherCategories: [] };
   if (!manifest) return facts;
   const a = (n, k) => n.attrs[k] ?? n.attrs[`android:${k}`];
-  facts.packageName = str2(manifest.attrs.package);
-  facts.versionName = str2(a(manifest, "versionName"));
+  facts.packageName = str3(manifest.attrs.package);
+  facts.versionName = str3(a(manifest, "versionName"));
   const visit = (n, inApp) => {
     switch (n.tag) {
       case "uses-sdk": {
@@ -14286,30 +15588,30 @@ function manifestFromTree(root) {
       }
       case "uses-permission":
       case "uses-permission-sdk-23": {
-        const name = str2(a(n, "name"));
+        const name = str3(a(n, "name"));
         if (name && !facts.permissions.includes(name)) facts.permissions.push(name);
         break;
       }
       case "uses-feature": {
-        const name = str2(a(n, "name"));
+        const name = str3(a(n, "name"));
         const req = a(n, "required");
         if (name) facts.features.push({ name, required: !(req === false || req === "false") });
         break;
       }
       case "service": {
-        const name = str2(a(n, "name")) ?? "";
+        const name = str3(a(n, "name")) ?? "";
         const raw = a(n, "foregroundServiceType");
         facts.services.push({ name, foregroundServiceTypes: decodeFgsTypes(raw), rawTypeMissing: raw === void 0 });
         break;
       }
       case "meta-data": {
-        const name = str2(a(n, "name"));
+        const name = str3(a(n, "name"));
         const value = a(n, "value");
         if (name && inApp && value !== void 0) facts.metaData[name] = String(value);
         break;
       }
       case "category": {
-        const name = str2(a(n, "name"));
+        const name = str3(a(n, "name"));
         if (name && /LAUNCHER/.test(name)) facts.launcherCategories.push(name);
         break;
       }
@@ -14356,7 +15658,7 @@ function locateManifestLines(facts, text, file) {
     if (s.manifestFile === file && s.line === void 0) s.line = lineOfName(s.name);
   }
 }
-function str2(v) {
+function str3(v) {
   return v === void 0 || v === null ? void 0 : String(v);
 }
 function num(v) {
@@ -14483,7 +15785,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   const notAudited = [];
   const moduleDir = moduleDirArg ?? findAppModules(androidDir)[0];
   if (!moduleDir) throw new Error(`No Android application module (com.android.application) found in ${androidDir}`);
-  const gradleFile = ["build.gradle.kts", "build.gradle"].map((f) => join6(moduleDir, f)).find(exists);
+  const gradleFile = ["build.gradle.kts", "build.gradle"].map((f) => join9(moduleDir, f)).find(exists);
   const segments = withAppliedScripts(gradleFile, moduleDir);
   const gradle = segments.map((x) => x.text).join("\n");
   const where = (index) => {
@@ -14494,8 +15796,8 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   };
   const catalog = readCatalog(androidDir);
   const props = readGradleProps(androidDir);
-  const rootGradle = ["build.gradle.kts", "build.gradle"].map((f) => readText(join6(androidDir, f))).find(Boolean) ?? "";
-  const manifestPath = join6(moduleDir, "src", "main", "AndroidManifest.xml");
+  const rootGradle = ["build.gradle.kts", "build.gradle"].map((f) => readText(join9(androidDir, f))).find(Boolean) ?? "";
+  const manifestPath = join9(moduleDir, "src", "main", "AndroidManifest.xml");
   const manifestText = readText(manifestPath);
   const manifest = manifestText ? manifestFromTree(parseManifestXml(manifestText)) : { permissions: [], features: [], services: [], metaData: {}, launcherCategories: [] };
   if (!manifestText) notAudited.push("No src/main/AndroidManifest.xml found in the app module.");
@@ -14504,7 +15806,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   const localModules = collectLocalModules(gradle, androidDir);
   const moduleSegments = [];
   for (const mod of localModules) {
-    const libManifestPath = join6(mod, "src", "main", "AndroidManifest.xml");
+    const libManifestPath = join9(mod, "src", "main", "AndroidManifest.xml");
     const libText = readText(libManifestPath);
     if (libText) {
       const lib = manifestFromTree(parseManifestXml(libText));
@@ -14517,7 +15819,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
       manifest.features.push(...lib.features);
       manifest.metaData = { ...lib.metaData, ...manifest.metaData };
     }
-    const g = ["build.gradle.kts", "build.gradle"].map((f) => join6(mod, f)).find(exists);
+    const g = ["build.gradle.kts", "build.gradle"].map((f) => join9(mod, f)).find(exists);
     if (g) moduleSegments.push({ file: g, text: readText(g) ?? "", offset: 0 });
   }
   notAudited.push(
@@ -14548,25 +15850,25 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   }));
   linkedSdks.push(...crossPlatformSdks(root, root));
   const billing = deps.find((d) => d.coord === "com.android.billingclient:billing" || d.coord === "com.android.billingclient:billing-ktx");
-  const sources = [moduleDir, ...localModules].flatMap((m) => walk(join6(m, "src"), { exts: [".kt", ".java"] }));
+  const sources = [moduleDir, ...localModules].flatMap((m) => walk(join9(m, "src"), { exts: [".kt", ".java"] }));
   const startForegroundClasses = [];
   for (const f of sources) {
     const t = readText(f);
-    if (t && /\bstartForeground\s*\(/.test(t)) startForegroundClasses.push(basename3(f).replace(/\.(kt|java)$/, ""));
+    if (t && /\bstartForeground\s*\(/.test(t)) startForegroundClasses.push(basename4(f).replace(/\.(kt|java)$/, ""));
   }
-  const code = collectAppCode(root, framework, { androidSrcDirs: [moduleDir, ...localModules].map((m) => join6(m, "src")) });
+  const code = collectAppCode(root, framework, { androidSrcDirs: [moduleDir, ...localModules].map((m) => join9(m, "src")) });
   const texts = readSources(root, code.files);
   const crossDeps = framework === "native" ? [] : crossPlatformDeps(root, root);
   const allDeps = [...linkedSdks, ...crossDeps.filter((d) => !linkedSdks.some((l) => l.name === d.name))];
   const signals = scanSignals(texts, allDeps, { searched: code.searched });
   const permissionUsage = texts.length ? findPermissionUsage(manifest.permissions, texts, allDeps) : void 0;
   const nativeLibs = [];
-  const jni = join6(moduleDir, "src", "main", "jniLibs");
+  const jni = join9(moduleDir, "src", "main", "jniLibs");
   for (const so of exists(jni) ? walk(jni, { exts: [".so"], maxSize: 512 * 1024 * 1024 }) : []) {
-    const abi = basename3(dirname2(so));
+    const abi = basename4(dirname2(so));
     let minAlign;
     try {
-      minAlign = minLoadAlignment(readFileSync2(so));
+      minAlign = minLoadAlignment(readFileSync6(so));
     } catch {
     }
     nativeLibs.push({ path: rel(root, so), abi, minLoadAlign: minAlign });
@@ -14605,7 +15907,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
 var APP_PLUGIN = /(com\.android\.application|plugins\.android\.application|android\.application)/;
 function isAppModule(dir) {
   for (const f of ["build.gradle.kts", "build.gradle"]) {
-    const t = readText(join6(dir, f));
+    const t = readText(join9(dir, f));
     if (!t) continue;
     for (const line of t.split("\n")) {
       if (APP_PLUGIN.test(line) && !/apply\s*\(?\s*false/.test(line) && !/^\s*\/\//.test(line)) return true;
@@ -14616,13 +15918,13 @@ function isAppModule(dir) {
 function findAppModules(androidDir) {
   if (isAppModule(androidDir)) return [androidDir];
   const dirs = /* @__PURE__ */ new Set();
-  const settings = ["settings.gradle.kts", "settings.gradle"].map((f) => readText(join6(androidDir, f))).find(Boolean) ?? "";
-  for (const m of settings.matchAll(/["']:([\w\-:.]+)["']/g)) dirs.add(join6(androidDir, ...m[1].split(":")));
+  const settings = ["settings.gradle.kts", "settings.gradle"].map((f) => readText(join9(androidDir, f))).find(Boolean) ?? "";
+  for (const m of settings.matchAll(/["']:([\w\-:.]+)["']/g)) dirs.add(join9(androidDir, ...m[1].split(":")));
   for (const name of safeList3(androidDir)) {
-    if (!name.startsWith(".") && name !== "build" && name !== "gradle") dirs.add(join6(androidDir, name));
+    if (!name.startsWith(".") && name !== "build" && name !== "gradle") dirs.add(join9(androidDir, name));
   }
   const apps = [...dirs].filter((d) => isDir3(d) && isAppModule(d));
-  apps.sort((a, b) => basename3(a) === "app" ? -1 : basename3(b) === "app" ? 1 : a.localeCompare(b));
+  apps.sort((a, b) => basename4(a) === "app" ? -1 : basename4(b) === "app" ? 1 : a.localeCompare(b));
   return apps;
 }
 function collectLocalModules(appGradle, androidDir) {
@@ -14631,10 +15933,10 @@ function collectLocalModules(appGradle, androidDir) {
   while (queue.length && found.size < 300) {
     const text = queue.shift();
     for (const m of text.matchAll(/project\s*\(\s*(?:path\s*[:=]\s*)?["']:([\w\-:.]+)["']\s*\)/g)) {
-      const dir = join6(androidDir, ...m[1].split(":"));
+      const dir = join9(androidDir, ...m[1].split(":"));
       if (found.has(dir) || !isDir3(dir)) continue;
       found.add(dir);
-      const g = ["build.gradle.kts", "build.gradle"].map((f) => readText(join6(dir, f))).find(Boolean);
+      const g = ["build.gradle.kts", "build.gradle"].map((f) => readText(join9(dir, f))).find(Boolean);
       if (g) queue.push(g);
     }
   }
@@ -14645,7 +15947,7 @@ function withAppliedScripts(gradleFile, moduleDir) {
   const segs = [{ file: gradleFile, text: main2, offset: 0 }];
   let offset = main2.length + 1;
   for (const m of main2.matchAll(/apply\s*\(?\s*from\s*[:=]\s*["']([^"']+\.gradle(?:\.kts)?)["']/g)) {
-    const file = join6(moduleDir, m[1]);
+    const file = join9(moduleDir, m[1]);
     const text = readText(file);
     if (!text) continue;
     segs.push({ file, text, offset });
@@ -14655,7 +15957,7 @@ function withAppliedScripts(gradleFile, moduleDir) {
 }
 function readCatalog(androidDir) {
   const out = { versions: {}, libraries: {} };
-  const text = readText(join6(androidDir, "gradle", "libs.versions.toml"));
+  const text = readText(join9(androidDir, "gradle", "libs.versions.toml"));
   if (!text) return out;
   let section = "";
   for (const rawLine of text.split("\n")) {
@@ -14693,7 +15995,7 @@ function readCatalog(androidDir) {
 var normAlias = (k) => k.replace(/[-_]/g, ".").toLowerCase();
 function readGradleProps(androidDir) {
   const out = {};
-  const text = readText(join6(androidDir, "gradle.properties")) ?? "";
+  const text = readText(join9(androidDir, "gradle.properties")) ?? "";
   for (const line of text.split("\n")) {
     const m = line.match(/^\s*([\w.]+)\s*=\s*(.+?)\s*$/);
     if (m) out[m[1]] = m[2];
@@ -14751,31 +16053,31 @@ function gradleDependencies(gradle, catalog) {
 }
 function crossPlatformSdks(root, projectDir) {
   const out = [];
-  const pkgText = readText(join6(projectDir, "package.json"));
+  const pkgText = readText(join9(projectDir, "package.json"));
   if (pkgText) {
     try {
       const pkg = JSON.parse(pkgText);
-      for (const [name, version] of Object.entries(pkg.dependencies ?? {})) {
+      for (const [name, version2] of Object.entries(pkg.dependencies ?? {})) {
         const sig = findSignatureByNpm(name);
-        if (sig) out.push({ id: sig.id, name, via: "npm", version, evidence: { file: rel(root, join6(projectDir, "package.json")), detail: `${name}@${version}` }, filesAvailable: false });
+        if (sig) out.push({ id: sig.id, name, via: "npm", version: version2, evidence: { file: rel(root, join9(projectDir, "package.json")), detail: `${name}@${version2}` }, filesAvailable: false });
       }
     } catch {
     }
   }
-  const pub = readText(join6(projectDir, "pubspec.lock"));
+  const pub = readText(join9(projectDir, "pubspec.lock"));
   if (pub) {
     const re = /^ {2}([a-z0-9_]+):\n(?:\s{4}.*\n)*?\s{4}version: "([^"]+)"/gm;
     let m;
     while (m = re.exec(pub)) {
       const sig = findSignatureByPub(m[1]);
-      if (sig) out.push({ id: sig.id, name: m[1], via: "pub", version: m[2], evidence: { file: rel(root, join6(projectDir, "pubspec.lock")), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
+      if (sig) out.push({ id: sig.id, name: m[1], via: "pub", version: m[2], evidence: { file: rel(root, join9(projectDir, "pubspec.lock")), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
     }
   }
   return out;
 }
 function safeList3(d) {
   try {
-    return readdirSync4(d);
+    return readdirSync5(d);
   } catch {
     return [];
   }
@@ -14822,92 +16124,6 @@ function findPermissionUsage(permissions, texts, deps) {
   }
   return out;
 }
-var ZipArchive = class _ZipArchive {
-  constructor(buf) {
-    this.buf = buf;
-    this.readCentralDirectory();
-  }
-  entries = [];
-  byName = /* @__PURE__ */ new Map();
-  static fromFile(path) {
-    return new _ZipArchive(readFileSync3(path));
-  }
-  readCentralDirectory() {
-    const b = this.buf;
-    let eocd = -1;
-    for (let i = b.length - 22; i >= Math.max(0, b.length - 22 - 65535); i--) {
-      if (b.readUInt32LE(i) === 101010256) {
-        eocd = i;
-        break;
-      }
-    }
-    if (eocd < 0) throw new Error("Not a valid ZIP file (no end of central directory record)");
-    let count = b.readUInt16LE(eocd + 10);
-    let cdOffset = b.readUInt32LE(eocd + 16);
-    if (cdOffset === 4294967295 || count === 65535) {
-      const loc = eocd - 20;
-      if (loc >= 0 && b.readUInt32LE(loc) === 117853008) {
-        const z64 = Number(b.readBigUInt64LE(loc + 8));
-        count = Number(b.readBigUInt64LE(z64 + 32));
-        cdOffset = Number(b.readBigUInt64LE(z64 + 48));
-      }
-    }
-    let p = cdOffset;
-    for (let n = 0; n < count; n++) {
-      if (b.readUInt32LE(p) !== 33639248) throw new Error("Corrupt ZIP central directory");
-      const method = b.readUInt16LE(p + 10);
-      let compressedSize = b.readUInt32LE(p + 20);
-      let uncompressedSize = b.readUInt32LE(p + 24);
-      const nameLen = b.readUInt16LE(p + 28);
-      const extraLen = b.readUInt16LE(p + 30);
-      const commentLen = b.readUInt16LE(p + 32);
-      let localHeaderOffset = b.readUInt32LE(p + 42);
-      const name = b.toString("utf8", p + 46, p + 46 + nameLen);
-      let e = p + 46 + nameLen;
-      const eEnd = e + extraLen;
-      while (e + 4 <= eEnd) {
-        const id = b.readUInt16LE(e);
-        const size = b.readUInt16LE(e + 2);
-        if (id === 1) {
-          let q = e + 4;
-          if (uncompressedSize === 4294967295) {
-            uncompressedSize = Number(b.readBigUInt64LE(q));
-            q += 8;
-          }
-          if (compressedSize === 4294967295) {
-            compressedSize = Number(b.readBigUInt64LE(q));
-            q += 8;
-          }
-          if (localHeaderOffset === 4294967295) {
-            localHeaderOffset = Number(b.readBigUInt64LE(q));
-          }
-        }
-        e += 4 + size;
-      }
-      const lhNameLen = b.readUInt16LE(localHeaderOffset + 26);
-      const lhExtraLen = b.readUInt16LE(localHeaderOffset + 28);
-      const dataOffset = localHeaderOffset + 30 + lhNameLen + lhExtraLen;
-      const entry = { name, method, compressedSize, uncompressedSize, localHeaderOffset, dataOffset };
-      this.entries.push(entry);
-      this.byName.set(name, entry);
-      p += 46 + nameLen + extraLen + commentLen;
-    }
-  }
-  has(name) {
-    return this.byName.has(name);
-  }
-  get(name) {
-    return this.byName.get(name);
-  }
-  read(entryOrName) {
-    const entry = typeof entryOrName === "string" ? this.byName.get(entryOrName) : entryOrName;
-    if (!entry) throw new Error(`ZIP entry not found: ${String(entryOrName)}`);
-    const raw = this.buf.subarray(entry.dataOffset, entry.dataOffset + entry.compressedSize);
-    if (entry.method === 0) return Buffer.from(raw);
-    if (entry.method === 8) return inflateRawSync(raw);
-    throw new Error(`Unsupported ZIP compression method ${entry.method} for ${entry.name}`);
-  }
-};
 function parseIpa(path, zip = ZipArchive.fromFile(path)) {
   const notAudited = [
     "Statically linked SDKs that ship no resource bundle can't be identified from a compiled binary; scan the project folder too.",
@@ -15178,12 +16394,12 @@ function androidBinaryFacts(path, zip, manifest, layout, notAudited) {
     const m = e.name.match(metaRe);
     if (!m) continue;
     const coord = `${m[1]}:${m[2]}`;
-    const version = zip.read(e).toString("utf8").trim();
+    const version2 = zip.read(e).toString("utf8").trim();
     const sig = findSignatureByGradle(coord);
-    if (coord.startsWith("com.android.billingclient:billing")) playBillingVersion ??= version;
+    if (coord.startsWith("com.android.billingclient:billing")) playBillingVersion ??= version2;
     if (!sig || seen.has(sig.id)) continue;
     seen.add(sig.id);
-    linkedSdks.push({ id: sig.id, name: coord, via: "gradle", version, evidence: { file: e.name, detail: `${coord}:${version}` }, filesAvailable: true });
+    linkedSdks.push({ id: sig.id, name: coord, via: "gradle", version: version2, evidence: { file: e.name, detail: `${coord}:${version2}` }, filesAvailable: true });
   }
   const billingMeta = manifest.metaData["com.google.android.play.billingclient.version"];
   if (billingMeta) playBillingVersion = billingMeta;
@@ -15357,9 +16573,9 @@ function readFields(b) {
   }
   return out;
 }
-var str3 = (f) => f?.bytes ? f.bytes.toString("utf8") : void 0;
+var str4 = (f) => f?.bytes ? f.bytes.toString("utf8") : void 0;
 function attrValue(fields) {
-  const raw = str3(fields.find((f) => f.no === 3)) ?? "";
+  const raw = str4(fields.find((f) => f.no === 3)) ?? "";
   const item = fields.find((f) => f.no === 6)?.bytes;
   if (item) {
     const itemFields = readFields(item);
@@ -15372,18 +16588,18 @@ function attrValue(fields) {
       }
     }
     const s = itemFields.find((f) => f.no === 2 || f.no === 3)?.bytes;
-    if (s && !raw) return str3(readFields(s).find((f) => f.no === 1)) ?? "";
+    if (s && !raw) return str4(readFields(s).find((f) => f.no === 1)) ?? "";
   }
   return raw;
 }
 function element(b, depth) {
   if (depth > 64) throw new Error("Manifest nesting too deep");
   const fields = readFields(b);
-  const node = { tag: str3(fields.find((f) => f.no === 3)) ?? "", attrs: {}, children: [] };
+  const node = { tag: str4(fields.find((f) => f.no === 3)) ?? "", attrs: {}, children: [] };
   for (const f of fields) {
     if (f.no === 4 && f.bytes) {
       const af = readFields(f.bytes);
-      const name = str3(af.find((x) => x.no === 2));
+      const name = str4(af.find((x) => x.no === 2));
       if (name) node.attrs[name] = attrValue(af);
     } else if (f.no === 5 && f.bytes) {
       const child = xmlNode(f.bytes, depth + 1);
@@ -15457,7 +16673,7 @@ var EXPO_PLUGINS = {
 };
 function readExpoConfig(root) {
   for (const name of [".shipcheck/expo-config.json", "app.json"]) {
-    const file = join7(root, name);
+    const file = join10(root, name);
     const text = readText(file);
     if (!text) continue;
     try {
@@ -15473,7 +16689,7 @@ function parseExpoProject(root, platforms) {
   const cfg = read?.config ?? {};
   const cfgFile = read?.file ?? "package.json";
   const where = (needle) => ({ file: cfgFile, line: read && read.text.includes(needle) ? lineOf(read.text, read.text.indexOf(needle)) : void 0 });
-  const hasDynamicConfig = ["app.config.js", "app.config.ts", "app.config.mjs", "app.config.cjs"].find((f) => exists(join7(root, f)));
+  const hasDynamicConfig = ["app.config.js", "app.config.ts", "app.config.mjs", "app.config.cjs"].find((f) => exists(join10(root, f)));
   const baseNotes = [
     "Expo managed project: native files are generated at prebuild. Results come from app.json, its config plugins, package.json and your JS/TS code; scan the built .ipa / .aab for the final word."
   ];
@@ -15605,19 +16821,36 @@ function parseInput(input, opts = {}) {
   const path = resolve(input);
   if (!exists(path)) throw new Error(`Path not found: ${input}`);
   const st = statSync5(path);
+  const lower = path.toLowerCase();
+  const distribution = opts.distribution ?? readDistributionConfig(st.isFile() ? dirname3(path) : path);
   if (st.isFile()) {
-    const lower = path.toLowerCase();
     if (lower.endsWith(".ipa")) return [parseIpa(path)];
     if (lower.endsWith(".apk")) return [parseApk(path)];
     if (lower.endsWith(".aab")) return [parseAab(path)];
-    throw new Error(`Unsupported file type: ${input}. Pass a project folder, .ipa, .apk or .aab.`);
+    if (lower.endsWith(".pkg")) return parsePkg(path, { distribution });
+    if (lower.endsWith(".zip")) return [parseZip(path, distribution)];
+    throw new Error(`Unsupported file type: ${input}. Pass a project folder, .ipa, .apk, .aab, a macOS .app (or .zip of one) or .pkg.`);
+  }
+  if (/\.app\/?$/.test(lower) && exists(join11(path, "Contents", "Info.plist"))) {
+    const fs = new DirBundleFS(dirname3(path), path);
+    return [parseMacApp(fs, findAppBundles(fs)[0] ?? path.split("/").pop(), { root: path, inputKind: "mac-app", distribution })];
   }
   const framework = detectFramework(path);
   const results = [];
   const wantIos = !opts.platform || opts.platform === "ios";
+  const wantMac = !opts.platform || opts.platform === "macos";
   const wantAndroid = !opts.platform || opts.platform === "android";
   const iosDir = findIosDir(path);
-  if (wantIos && iosDir) results.push(parseIosProject(path, iosDir, framework));
+  if (iosDir && (wantIos || wantMac)) {
+    const pbx = findPbx(iosDir);
+    const platforms = pbx ? xcodePlatforms(pbx, iosDir) : ["ios"];
+    for (const p of platforms) {
+      if (p === "ios" && wantIos || p === "macos" && wantMac) results.push(parseIosProject(path, iosDir, framework, { as: p, distribution }));
+    }
+    if (!results.length && opts.platform === "macos") throw new Error(`The Xcode project in ${input} has no macOS app target.`);
+  }
+  const macDir = framework !== "native" ? [join11(path, "macos"), join11(path, "macOS")].find(hasXcodeproj) : void 0;
+  if (wantMac && macDir && macDir !== iosDir) results.push(parseIosProject(path, macDir, framework, { as: "macos", distribution }));
   const androidDir = findAndroidDir(path);
   if (wantAndroid && androidDir) {
     for (const mod of findAppModules(androidDir)) results.push(parseAndroidProject(path, androidDir, framework, mod));
@@ -15630,14 +16863,14 @@ function parseInput(input, opts = {}) {
     if (framework === "expo") {
       throw new Error("This looks like an Expo project, but no app.json was found. Add app.json, run `npx expo prebuild`, or scan the built .ipa/.aab.");
     }
-    throw new Error(`No iOS (.xcodeproj) or Android (com.android.application) project found in ${input}.`);
+    throw new Error(`No iOS/macOS (.xcodeproj) or Android (com.android.application) project found in ${input}.`);
   }
   return results;
 }
 function detectFramework(dir) {
-  const pubspec = readText(join8(dir, "pubspec.yaml"));
+  const pubspec = readText(join11(dir, "pubspec.yaml"));
   if (pubspec && /^\s+sdk:\s*flutter\b/m.test(pubspec)) return "flutter";
-  const pkgText = readText(join8(dir, "package.json"));
+  const pkgText = readText(join11(dir, "package.json"));
   let deps = {};
   if (pkgText) {
     try {
@@ -15649,28 +16882,43 @@ function detectFramework(dir) {
     }
   }
   if (deps.expo) return "expo";
-  const appJson = readText(join8(dir, "app.json"));
+  const appJson = readText(join11(dir, "app.json"));
   if (appJson && /^\s*\{\s*"expo"\s*:/.test(appJson) && (deps["react-native"] || readExpoConfig(dir))) return "expo";
   if (deps["react-native"]) return "react-native";
   if (pubspec) return "flutter";
   return "native";
 }
 function findIosDir(root) {
-  for (const dir of [root, join8(root, "ios"), join8(root, "iOS")]) {
+  for (const dir of [root, join11(root, "ios"), join11(root, "iOS")]) {
     if (hasXcodeproj(dir)) return dir;
   }
   for (const name of list(root)) {
-    const d = join8(root, name);
+    const d = join11(root, name);
     if (!name.startsWith(".") && name !== "node_modules" && name !== "Pods" && isDir4(d) && hasXcodeproj(d)) return d;
   }
   return void 0;
+}
+function findPbx(dir) {
+  for (const n of list(dir)) if (n.endsWith(".xcodeproj") && n !== "Pods.xcodeproj") {
+    const t = readText(join11(dir, n, "project.pbxproj"));
+    if (t) return t;
+  }
+  return void 0;
+}
+function parseZip(path, distribution) {
+  const zip = ZipArchive.fromFile(path);
+  const fs = new ZipBundleFS(zip);
+  const app = findAppBundles(fs)[0];
+  if (app) return parseMacApp(fs, app, { root: path, inputKind: "mac-app", distribution });
+  if (zip.entries.some((e) => /^Payload\/[^/]+\.app\/Info\.plist$/.test(e.name))) return parseIpa(path, zip);
+  throw new Error("No macOS app was found in this .zip. Zip the .app itself (right-click > Compress).");
 }
 function hasXcodeproj(dir) {
   return list(dir).some((n) => n.endsWith(".xcodeproj") && n !== "Pods.xcodeproj");
 }
 function findAndroidDir(root) {
-  for (const dir of [root, join8(root, "android")]) {
-    if ((exists(join8(dir, "settings.gradle")) || exists(join8(dir, "settings.gradle.kts")) || exists(join8(dir, "build.gradle")) || exists(join8(dir, "build.gradle.kts"))) && findAppModules(dir).length) {
+  for (const dir of [root, join11(root, "android")]) {
+    if ((exists(join11(dir, "settings.gradle")) || exists(join11(dir, "settings.gradle.kts")) || exists(join11(dir, "build.gradle")) || exists(join11(dir, "build.gradle.kts"))) && findAppModules(dir).length) {
       return dir;
     }
   }
@@ -15678,7 +16926,7 @@ function findAndroidDir(root) {
 }
 function list(d) {
   try {
-    return readdirSync5(d);
+    return readdirSync6(d);
   } catch {
     return [];
   }
@@ -15692,6 +16940,12 @@ function isDir4(p) {
 }
 var VERIFIED = "2026-11-22";
 var VERIFIED_P8 = "2026-11-23";
+var VERIFIED_P9 = "2026-11-23";
+var GUIDELINES_URL = "https://developer.apple.com/app-store/review/guidelines/";
+function shortPath(p) {
+  const i = p.indexOf(".app/Contents/");
+  return i >= 0 ? p.slice(i + 5).replace(/\/Contents\/MacOS\/[^/]+$/, "") : p;
+}
 function names(list2, max = 3) {
   const u = [...new Set(list2)];
   if (u.length <= max) return u.length > 1 ? `${u.slice(0, -1).join(", ")} and ${u[u.length - 1]}` : u[0] ?? "";
@@ -15703,14 +16957,16 @@ function limit(arr, n = 5) {
 function ev(e) {
   return e ? [e] : [];
 }
-function majorOf(version) {
-  if (!version) return NaN;
-  const m = version.match(/^\D*(\d+)/);
+function majorOf(version2) {
+  if (!version2) return NaN;
+  const m = version2.match(/^\D*(\d+)/);
   return m ? parseInt(m[1], 10) : NaN;
 }
 var IOS_PERM_001 = {
   id: "IOS-PERM-001",
   platform: "apple",
+  // A missing purpose string crashes the app (or blocks the request) wherever it is distributed.
+  distribution: "any",
   title: "Protected resource used without a purpose string",
   guideline: "Apple 5.1.1",
   storeCodes: ["ITMS-90683"],
@@ -15725,24 +16981,24 @@ var IOS_PERM_001 = {
     if (facts.inputKind === "xcode-project" && !ios.infoPlistPath && !ios.pbxprojText) return [];
     if (facts.inputKind === "expo-config" && !ios.infoPlistPath) return [];
     const out = [];
-    for (const res of IOS_PROTECTED_RESOURCES) {
+    for (const res of protectedResourcesFor(facts.platform)) {
       const uses = ios.usesProtectedResources.filter((u) => u.key === res.id);
       if (!uses.length) continue;
       const missingKeys = [];
       if (!res.keys.some((k) => hasValue(ios.infoPlist[k]))) missingKeys.push(res.keys[0]);
-      if (res.id === "location-always" && !hasValue(ios.infoPlist.NSLocationWhenInUseUsageDescription)) missingKeys.push("NSLocationWhenInUseUsageDescription");
+      if (res.id === "location-always" && facts.platform === "ios" && !hasValue(ios.infoPlist.NSLocationWhenInUseUsageDescription)) missingKeys.push("NSLocationWhenInUseUsageDescription");
       if (!missingKeys.length) continue;
       if (facts.inputKind === "expo-config" && uses.every((u) => u.origin === "sdk")) continue;
       const fromCode = uses.some((u) => u.origin === "code");
       const fromBinary = uses.some((u) => u.origin === "binary");
       const fromPlugin = uses.some((u) => u.origin === "plugin");
-      const severity = fromCode || fromBinary || fromPlugin ? "blocker" : "warning";
+      const severity = (fromCode || fromBinary || fromPlugin) && !res.missingIsWarning ? "blocker" : "warning";
       const confidence = fromCode ? "certain" : "likely";
       const how = fromCode ? "App code requests" : fromPlugin ? `Your ${facts.framework === "flutter" ? "Dart" : "JavaScript"} code calls a plugin that requests` : fromBinary ? "The app binary references" : "A linked SDK requests";
       out.push({
         severity,
         confidence,
-        message: `${how} ${res.label} access, but Info.plist has no ${missingKeys.join(" / ")}. Apple's upload validation rejects this and the app crashes when it asks for access.${res.note ? " " + res.note : ""}`,
+        message: `${how} ${res.label} access, but Info.plist has no ${missingKeys.join(" / ")}. ${res.missingIsWarning ? "The system refuses the request without it." : "Apple's upload validation rejects this and the app crashes when it asks for access."}${res.note ? " " + res.note : ""}`,
         evidence: limit(uses.map((u) => u.evidence), 3)
       });
     }
@@ -15819,6 +17075,14 @@ var IOS_PRIV_001 = {
     const appManifests = ios.privacyManifests.filter((m) => m.owner === "app");
     const usesRequired = ios.usesRequiredReasonApis.filter((u) => u.origin !== "sdk");
     const out = [];
+    if (!appManifests.length && facts.platform === "macos") {
+      return [{
+        severity: "info",
+        confidence: "likely",
+        message: `No app-level PrivacyInfo.xcprivacy found${facts.inputKind === "xcode-project" ? "" : " (Contents/Resources/PrivacyInfo.xcprivacy)"}. Apple asks apps on all platforms to describe the data they collect there; required-reason API declarations aren't required on macOS.`,
+        evidence: []
+      }];
+    }
     if (!appManifests.length) {
       const strong = usesRequired.length > 0;
       out.push({
@@ -15854,6 +17118,7 @@ var IOS_PRIV_002 = {
   sourceUrl: "https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api",
   lastVerified: VERIFIED,
   check(facts) {
+    if (facts.platform === "macos") return [];
     const ios = facts.ios;
     if (!ios || facts.inputKind === "expo-config") return [];
     const declared = /* @__PURE__ */ new Map();
@@ -16032,9 +17297,10 @@ var IOS_PRIV_003 = {
       const listed = appleListedNamesFor(sdk.name);
       if (!listed.length) continue;
       if (sdk.filesAvailable && sdk.hasPrivacyManifest === false) {
+        const mac = facts.platform === "macos";
         out.push({
-          severity: "blocker",
-          confidence: sdk.via === "bundle" ? "likely" : "certain",
+          severity: mac ? "warning" : "blocker",
+          confidence: mac || sdk.via === "bundle" ? "likely" : "certain",
           message: `${sdk.name}${sdk.version ? ` ${sdk.version}` : ""} is on Apple's list of SDKs that must include a privacy manifest, and none was found in its files.`,
           evidence: [sdk.evidence]
         });
@@ -16714,6 +17980,527 @@ var AND_AI_001 = {
     }];
   }
 };
+var MAC_SBX_001 = {
+  id: "MAC-SBX-001",
+  platform: "macos",
+  title: "App Sandbox is not enabled",
+  guideline: "Apple 2.4.5(i)",
+  storeCodes: ["ITMS-90296"],
+  severity: "blocker",
+  confidence: "certain",
+  fix: "In Xcode, select each macOS target (the app and every helper, login item and XPC service) > Signing & Capabilities > + Capability > App Sandbox, then tick only the access it needs. Command-line helper tools need com.apple.security.app-sandbox and com.apple.security.inherit.",
+  sourceUrl: "https://developer.apple.com/documentation/security/app-sandbox",
+  lastVerified: VERIFIED_P9,
+  check(facts) {
+    const mac = facts.macos;
+    if (!mac) return [];
+    const out = [];
+    const main2 = mac.code.find((c2) => c2.role === "main");
+    if (main2 && main2.signed !== false && main2.entitlements?.[SANDBOX] !== true) {
+      out.push({
+        severity: "blocker",
+        confidence: "certain",
+        message: mac.builtBinary ? "The app's code signature has no com.apple.security.app-sandbox entitlement. Mac App Store apps must be sandboxed, and App Store Connect rejects the upload." : `The ${main2.path} target doesn't enable App Sandbox (no com.apple.security.app-sandbox in its entitlements file, and ENABLE_APP_SANDBOX isn't YES). Mac App Store apps must be sandboxed.`,
+        evidence: [main2.evidence]
+      });
+    }
+    const helpers = mac.code.filter((c2) => c2.role !== "main" && c2.executable && c2.signed !== false && c2.entitlements?.[SANDBOX] !== true);
+    if (helpers.length) {
+      out.push({
+        severity: "blocker",
+        // An XPC service nested inside another helper, with no entitlements at all, may be covered by its parent; say "likely".
+        confidence: mac.builtBinary && helpers.every((h) => Object.keys(h.entitlements ?? {}).length || (h.path.match(/\.(?:app|xpc|appex)\//g) ?? []).length < 3) ? "certain" : "likely",
+        message: `${helpers.length === 1 ? "A helper isn't" : `${helpers.length} helpers aren't`} sandboxed: ${names(helpers.map((h) => `${shortPath(h.path)} (${h.role.replace(/-/g, " ")})`))}. Every executable in a Mac App Store app, including login items, XPC services and tools, needs its own App Sandbox entitlement.`,
+        evidence: limit(helpers.map((h) => h.evidence), 5)
+      });
+    }
+    return out;
+  }
+};
+var MAC_SBX_002 = {
+  id: "MAC-SBX-002",
+  platform: "macos",
+  title: "Uses App Sandbox temporary-exception entitlements",
+  guideline: "Apple 2.4.5(i) / App Sandbox information",
+  severity: "warning",
+  confidence: "certain",
+  fix: "Remove each temporary exception you can replace with a standard entitlement (user-selected files, security-scoped bookmarks, scripting-targets\u2026). For the ones you keep, give App Store Connect the usage information Apple asks for: why the app needs it and what it enables. If it works around a missing sandbox feature, file a Feedback Assistant report and include the ID.",
+  sourceUrl: "https://developer.apple.com/help/app-store-connect/reference/app-uploads/app-sandbox-information",
+  lastVerified: VERIFIED_P9,
+  check(facts) {
+    const list2 = facts.macos?.temporaryExceptionEntitlements ?? [];
+    if (!list2.length) return [];
+    const keys = [...new Set(list2.map((t) => t.key.replace("com.apple.security.temporary-exception.", "")))];
+    const out = {
+      severity: "warning",
+      confidence: "certain",
+      message: `The app uses ${keys.length} temporary-exception ${keys.length === 1 ? "entitlement" : "entitlements"} (${names(keys, 4)}). Apple needs usage information for each one, and App Review questions exceptions that a standard entitlement could replace.`,
+      evidence: limit(list2.map((t) => t.evidence), 5)
+    };
+    return [out];
+  }
+};
+function macResourceUse(facts) {
+  const out = /* @__PURE__ */ new Map();
+  const add = (id, u) => out.set(id, [...out.get(id) ?? [], u]);
+  for (const u of facts.ios?.usesProtectedResources ?? []) {
+    const id = SHARED_TO_MAC[u.key] ?? (u.key === "apple-events" ? "apple-events" : void 0);
+    if (id && u.origin !== "sdk") add(id, u);
+  }
+  for (const u of facts.macos?.resourceUse ?? []) add(u.key, u);
+  return out;
+}
+var MAC_SBX_003 = {
+  id: "MAC-SBX-003",
+  platform: "macos",
+  title: "Sandbox entitlements don't match what the app uses",
+  guideline: "Apple 2.4.5(i)",
+  severity: "warning",
+  confidence: "likely",
+  fix: "In Xcode > Signing & Capabilities > App Sandbox, tick the access the app really uses (Camera, Audio Input, Outgoing Connections, User Selected File\u2026) and untick the rest. Without the entitlement the sandbox silently blocks the feature; an entitlement nothing uses gets questioned in review.",
+  sourceUrl: "https://developer.apple.com/documentation/xcode/configuring-the-macos-app-sandbox",
+  lastVerified: VERIFIED_P9,
+  check(facts) {
+    const mac = facts.macos;
+    if (!mac || mac.sandboxEnabled !== true) return [];
+    const ents = mac.code.find((c2) => c2.role === "main")?.entitlements ?? {};
+    const on = (k) => ents[k] === true || Array.isArray(ents[k]) && ents[k].length > 0;
+    const use = macResourceUse(facts);
+    const out = [];
+    for (const r of MAC_RESOURCES) {
+      const hits = use.get(r.id);
+      if (hits?.length && !r.sandbox.some(on)) {
+        out.push({
+          severity: "warning",
+          confidence: "likely",
+          message: `The ${hits.some((h) => h.origin === "code") ? "code" : "app binary"} uses ${r.label}, but the app has no ${r.sandbox[0]} entitlement, so the sandbox blocks it.`,
+          evidence: [...limit(hits.map((h) => h.evidence), 2), ...mac.entitlementsEvidence ? [mac.entitlementsEvidence] : []]
+        });
+      }
+    }
+    if (!mac.builtBinary && facts.signals?.codeScanned) {
+      const deps = facts.ios?.allDependencies ?? [];
+      for (const r of MAC_RESOURCES) {
+        if (!r.checkUnused) continue;
+        const key = r.sandbox.find(on);
+        if (!key || use.get(r.id)?.length) continue;
+        const shared = Object.entries(SHARED_TO_MAC).filter(([, v]) => v === r.id).map(([k]) => k);
+        if (deps.some((d) => shared.some((id) => IOS_RESOURCE_HINTS[id]?.depHint.test(d)))) continue;
+        out.push({
+          severity: "warning",
+          confidence: "likely",
+          message: `The app is entitled to ${r.label} (${key}), but no code using it was found. Reviewers ask apps to request only the access they need; remove it if nothing uses it.`,
+          evidence: mac.entitlementsEvidence ? [{ ...mac.entitlementsEvidence, detail: key }] : []
+        });
+      }
+    }
+    return out;
+  }
+};
+var LABEL = { kext: "a kernel extension", installer: "an installer package", "privileged-helper": "a privileged helper tool (SMJobBless)", "launch-daemon": "a launch daemon (runs as root)" };
+var MAC_SELF_001 = {
+  id: "MAC-SELF-001",
+  platform: "macos",
+  title: "Bundles an installer or kext, or installs outside its container",
+  guideline: "Apple 2.4.5(ii), (iv), (v)",
+  severity: "blocker",
+  confidence: "certain",
+  fix: "Ship one self-contained app bundle: remove bundled .pkg installers, kernel extensions, privileged helpers and launch daemons, drop code that asks for root, and keep files inside the app's container (or folders the user picks). Extra features belong in the app itself or in app/system extensions Apple allows.",
+  sourceUrl: GUIDELINES_URL,
+  lastVerified: VERIFIED_P9,
+  check(facts) {
+    const mac = facts.macos;
+    if (!mac) return [];
+    const out = [];
+    for (const kind of Object.keys(LABEL)) {
+      const items = mac.bundledInstallers.filter((b) => b.kind === kind);
+      if (!items.length) continue;
+      out.push({
+        severity: "blocker",
+        confidence: "certain",
+        message: `The app contains ${LABEL[kind]}. Mac App Store apps must be self-contained, may not install code in shared locations, and may not ask for root.`,
+        evidence: limit(items.map((i) => i.evidence), 3)
+      });
+    }
+    const root = mac.installOutsideContainer.filter((u) => u.key !== "shared-location");
+    if (root.length) {
+      out.push({
+        severity: "blocker",
+        confidence: "likely",
+        message: `The ${root.some((u) => u.origin === "code") ? "code" : "app binary"} uses ${[...new Set(root.map((u) => u.symbol))].join(", ")}. Mac App Store apps may not escalate to root, use setuid, or install kexts and packages.`,
+        evidence: limit(root.map((u) => u.evidence), 3)
+      });
+    }
+    const shared = mac.installOutsideContainer.filter((u) => u.key === "shared-location");
+    if (shared.length) {
+      out.push({
+        severity: "warning",
+        confidence: "likely",
+        message: "The app refers to shared system folders (/Library/\u2026, /usr/local/\u2026, /Applications). A sandboxed app can't write there, and installing files outside the container isn't allowed. Check it only reads these paths.",
+        evidence: limit(shared.map((u) => u.evidence), 3)
+      });
+    }
+    return out;
+  }
+};
+var MAC_CODE_001 = {
+  id: "MAC-CODE-001",
+  platform: "macos",
+  title: "Runs or loads code that isn't part of the app",
+  guideline: "Apple 2.5.2 / 2.4.5(iv)",
+  severity: "warning",
+  confidence: "likely",
+  fix: "Make sure the app only runs code that ships inside its own signed bundle. Don't download scripts, plug-ins or binaries and run them, don't make downloaded files executable, and don't use a shell to do what an API can. If you run your own bundled helper, embed it signed and sandboxed (with com.apple.security.inherit).",
+  sourceUrl: GUIDELINES_URL,
+  lastVerified: VERIFIED_P9,
+  check(facts) {
+    const hits = facts.macos?.codeExecution ?? [];
+    if (!hits.length) return [];
+    const what = [...new Set(hits.map((h) => h.symbol))];
+    return [{
+      severity: "warning",
+      confidence: "likely",
+      message: `The ${hits.some((h) => h.origin === "code") ? "code" : "app binary"} ${what.join("; ")}. Apps may not download, install or run code that adds or changes features. Fine if it only runs code shipped in the bundle; be ready to explain it in review notes.`,
+      evidence: limit(hits.map((h) => h.evidence), 4)
+    }];
+  }
+};
+var MAC_UPD_001 = {
+  id: "MAC-UPD-001",
+  platform: "macos",
+  title: "Includes its own auto-updater",
+  guideline: "Apple 2.4.5(vii)",
+  severity: "blocker",
+  confidence: "certain",
+  fix: "Remove Sparkle (or the other updater) from the Mac App Store build: the store delivers updates. If you also sell outside the store, use a separate build configuration or target that links the updater only for the direct-download version, and drop SUFeedURL from the store build's Info.plist.",
+  sourceUrl: GUIDELINES_URL,
+  lastVerified: VERIFIED_P9,
+  check(facts) {
+    const ups = facts.macos?.autoUpdaters ?? [];
+    if (!ups.length) return [];
+    const strong = ups.some((u) => u.via !== "code" && u.via !== "binary") || ups.some((u) => u.evidence.detail?.includes(".framework is bundled"));
+    return [{
+      severity: "blocker",
+      confidence: strong ? "certain" : "likely",
+      message: `The app includes ${names(ups.map((u) => u.name))}. Mac App Store apps must get updates only through the Mac App Store; other update mechanisms are not allowed.`,
+      evidence: limit(ups.map((u) => u.evidence), 4)
+    }];
+  }
+};
+var MAC_SIGN_001 = {
+  id: "MAC-SIGN-001",
+  platform: "macos",
+  distribution: "any",
+  title: "Code isn't signed, or is signed by different teams",
+  guideline: "Apple code signing requirements",
+  severity: "blocker",
+  confidence: "certain",
+  fix: "Archive in Xcode and export with Distribute App, which signs the app and everything inside it with your team's certificate. If you copy in prebuilt frameworks or helpers, enable Code Sign On Copy so they are re-signed with your team.",
+  sourceUrl: "https://developer.apple.com/documentation/security/resolving-common-notarization-issues",
+  lastVerified: VERIFIED_P9,
+  check(facts) {
+    const mac = facts.macos;
+    if (!mac) return [];
+    const out = [];
+    const store = mac.distribution === "app-store";
+    if (mac.builtBinary) {
+      const unsigned = mac.code.filter((c2) => c2.signed === false);
+      if (unsigned.length) {
+        out.push({
+          severity: "blocker",
+          confidence: "certain",
+          message: `${unsigned.length === 1 ? "1 piece of code isn't" : `${unsigned.length} pieces of code aren't`} code-signed (no signature, or only the linker's ad-hoc one): ${names(unsigned.map((c2) => shortPath(c2.path)))}. ${store ? "App Store Connect" : "The notary service"} rejects builds with unsigned code.`,
+          evidence: limit(unsigned.map((c2) => c2.evidence), 5)
+        });
+      }
+      const main2 = mac.code.find((c2) => c2.role === "main");
+      const team = main2?.teamId;
+      if (team) {
+        const others = mac.code.filter((c2) => c2.signed && c2.teamId && c2.teamId !== team && c2.certKind !== "apple");
+        if (others.length) {
+          const relaxed = main2?.entitlements?.["com.apple.security.cs.disable-library-validation"] === true;
+          out.push({
+            severity: relaxed ? "warning" : "blocker",
+            confidence: "likely",
+            message: `The app is signed by team ${team}, but ${names(others.map((c2) => `${shortPath(c2.path)} (${c2.teamId})`))} ${others.length === 1 ? "is" : "are"} signed by another team. macOS refuses to load code from another team into a hardened or sandboxed app${relaxed ? " unless library validation is off, as it is here" : ""}.`,
+            evidence: limit(others.map((c2) => c2.evidence), 5)
+          });
+        }
+      }
+      if (store && main2?.signed && (main2.adhoc || main2.certKind === "development")) {
+        out.push({
+          severity: "warning",
+          confidence: "likely",
+          message: `This build is signed for development (${main2.adhoc ? "ad hoc" : main2.authority ?? "development certificate"}). App Store uploads need an Apple Distribution signature; if you scanned a debug build, scan the one you export instead.`,
+          evidence: [main2.evidence]
+        });
+      }
+      const pkg = mac.installer;
+      if (store && pkg && (!pkg.signed || pkg.certKind !== "mac-app-distribution")) {
+        out.push({
+          severity: "blocker",
+          confidence: "likely",
+          message: pkg.signed ? `The installer package is signed with "${pkg.authority ?? "an unknown certificate"}". Mac App Store packages must be signed with your Mac Installer Distribution (3rd Party Mac Developer Installer) certificate.` : "The installer package isn't signed. Mac App Store packages must be signed with your Mac Installer Distribution (3rd Party Mac Developer Installer) certificate.",
+          evidence: [{ detail: "installer package signature (xar)" }]
+        });
+      }
+    } else {
+      const teams = /* @__PURE__ */ new Map();
+      for (const c2 of mac.code) if (c2.teamId) teams.set(c2.teamId, [...teams.get(c2.teamId) ?? [], c2.path]);
+      if (teams.size > 1) {
+        out.push({
+          severity: "warning",
+          confidence: "likely",
+          message: `Targets use different DEVELOPMENT_TEAM values (${[...teams].map(([t, p]) => `${t}: ${names(p, 2)}`).join("; ")}). Everything embedded in the app should be signed by the app's team.`,
+          evidence: limit(mac.code.filter((c2) => c2.teamId).map((c2) => c2.evidence), 4)
+        });
+      }
+    }
+    return out;
+  }
+};
+var MAC_LOGIN_001 = {
+  id: "MAC-LOGIN-001",
+  platform: "macos",
+  title: "Starts at login without the approved API or the user's consent",
+  guideline: "Apple 2.4.5(iii)",
+  severity: "warning",
+  confidence: "likely",
+  fix: `Register the login item with SMAppService.mainApp (macOS 13+) or SMAppService.loginItem(identifier:), and only after the user turns on a "Launch at login" setting in your app. Don't write LaunchAgents plists or use the old LSSharedFileList / System Events tricks.`,
+  sourceUrl: "https://developer.apple.com/documentation/servicemanagement/smappservice",
+  lastVerified: VERIFIED_P9,
+  check(facts) {
+    const mac = facts.macos;
+    if (!mac?.loginItems.length) return [];
+    const out = [];
+    const api = (id) => LOGIN_APIS.find((l) => l.id === id);
+    const unapproved = mac.loginItems.filter((l) => api(l.id) && !api(l.id).approved);
+    if (unapproved.length) {
+      out.push({
+        severity: "warning",
+        confidence: "likely",
+        message: `The app starts itself at login with ${[...new Set(unapproved.map((l) => l.name))].join(", ")} instead of SMAppService. That bypasses the Login Items list the user controls.`,
+        evidence: limit(unapproved.map((l) => l.evidence), 3)
+      });
+    }
+    const legacy = mac.loginItems.filter((l) => l.id === "SMLoginItemSetEnabled");
+    if (legacy.length && !mac.loginItems.some((l) => l.id === "SMAppService" || l.id === "LaunchAtLogin")) {
+      out.push({
+        severity: "info",
+        confidence: "likely",
+        message: "The app uses SMLoginItemSetEnabled, which Apple replaced with SMAppService in macOS 13. It still works, but move to SMAppService when you can drop older macOS versions.",
+        evidence: limit(legacy.map((l) => l.evidence), 2)
+      });
+    }
+    if (!mac.loginConsent.length) {
+      out.push({
+        severity: "warning",
+        confidence: "likely",
+        message: `The app can launch at login, but no "Launch at login" / "Open at login" setting was found in its text. Apps may not run at login without the user's consent; turn it on only from a user choice, and mention it in review notes.`,
+        evidence: limit(mac.loginItems.map((l) => l.evidence), 3)
+      });
+    }
+    return out;
+  }
+};
+var TEXT_FIELDS2 = /* @__PURE__ */ new Set(["name", "subtitle", "description", "keywords", "promotional_text", "release_notes"]);
+var OTHER_DESKTOP = /\b(windows(?! (?:key|menu|title))(?: ?(?:10|11|pc|version|users?))?|microsoft store|linux|ubuntu|chrome ?os|chromebook)\b/i;
+var OTHER_DEVICE = /iphone|ipad|watch|apple ?tv|vision|APP_I(?:PHONE|PAD)/i;
+var MAC_META_001 = {
+  id: "MAC-META-001",
+  platform: "macos",
+  title: "Mac listing mentions other platforms, or screenshots aren't a Mac size",
+  guideline: "Apple 2.3.10 / 2.3.3",
+  severity: "warning",
+  confidence: "certain",
+  fix: "Remove references to Windows, Linux or other non-Apple platforms from the Mac listing. Upload Mac screenshots in a 16:10 size App Store Connect accepts (1280\xD7800, 1440\xD7900, 2560\xD71600 or 2880\xD71800) that show the app in use.",
+  sourceUrl: "https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications",
+  lastVerified: VERIFIED_P9,
+  check(facts, ctx) {
+    const out = [];
+    for (const f of facts.listing) {
+      if (!TEXT_FIELDS2.has(f.field)) continue;
+      const m = f.text.match(OTHER_DESKTOP);
+      if (m) {
+        out.push({
+          severity: "warning",
+          confidence: "likely",
+          message: `${f.locale} ${f.field} mentions "${m[0]}". Apple asks Mac listings to focus on the Mac and leave out other platforms.`,
+          evidence: [{ file: f.file, line: 1, detail: `${f.locale}/${f.field}` }]
+        });
+      }
+    }
+    const sizes = ctx.policy.macos?.screenshotSizes ?? [];
+    const bad = (facts.macos?.screenshots ?? []).filter((s) => !OTHER_DEVICE.test(s.file) && s.width && s.height && !sizes.some(([w, h]) => w === s.width && h === s.height));
+    if (bad.length && sizes.length) {
+      out.push({
+        severity: "warning",
+        confidence: "certain",
+        message: `${bad.length === 1 ? "1 screenshot isn't" : `${bad.length} screenshots aren't`} a Mac App Store size (${limit(bad, 3).map((b) => `${b.width}\xD7${b.height}`).join(", ")}). App Store Connect accepts ${sizes.map(([w, h]) => `${w}\xD7${h}`).join(", ")}.`,
+        evidence: limit(bad.map((b) => ({ file: b.file, detail: `${b.width}\xD7${b.height}` })), 5)
+      });
+    }
+    return out;
+  }
+};
+var MAC_DIST_001 = {
+  id: "MAC-DIST-001",
+  platform: "macos",
+  distribution: "direct",
+  title: "Hardened Runtime is off (outside the store)",
+  guideline: "Notarization requirements",
+  severity: "blocker",
+  confidence: "certain",
+  fix: "In Xcode, add the Hardened Runtime capability to the app and every helper/tool target (ENABLE_HARDENED_RUNTIME = YES), or sign with `codesign --options runtime`. Then tick the Resource Access items the app uses (Camera, Audio Input, Location, Apple Events\u2026), or those features stop working.",
+  sourceUrl: "https://developer.apple.com/documentation/security/hardened-runtime",
+  lastVerified: VERIFIED_P9,
+  check(facts) {
+    const mac = facts.macos;
+    if (!mac) return [];
+    const out = [];
+    const off = mac.code.filter((c2) => c2.executable && c2.signed !== false && c2.hardenedRuntime === false);
+    if (off.length) {
+      out.push({
+        severity: "blocker",
+        confidence: "certain",
+        message: `Hardened Runtime is off for ${names(off.map((c2) => shortPath(c2.path)))}. The notary service rejects executables without it ("The executable does not have the hardened runtime enabled"), and Gatekeeper then blocks the app.`,
+        evidence: limit(off.map((c2) => c2.evidence), 5)
+      });
+    }
+    const main2 = mac.code.find((c2) => c2.role === "main");
+    if (main2?.hardenedRuntime && main2.entitlements?.[SANDBOX] !== true) {
+      const ents = main2.entitlements ?? {};
+      const use = macResourceUse(facts);
+      for (const r of MAC_RESOURCES) {
+        if (!r.hardened || ents[r.hardened] === true) continue;
+        const hits = use.get(r.id);
+        if (!hits?.length) continue;
+        out.push({
+          severity: "warning",
+          confidence: "likely",
+          message: `The app uses ${r.label}, but its Hardened Runtime entitlements don't include ${r.hardened}, so macOS blocks that access.`,
+          evidence: [...limit(hits.map((h) => h.evidence), 2), main2.evidence]
+        });
+      }
+    }
+    return out;
+  }
+};
+var KIND_LABEL = {
+  "apple-distribution": "Apple Distribution (App Store) certificate",
+  "mac-app-distribution": "Mac App Distribution certificate",
+  development: "development certificate",
+  "app-store-resigned": "Mac App Store signature",
+  other: "non-Developer ID certificate"
+};
+var MAC_DIST_002 = {
+  id: "MAC-DIST-002",
+  platform: "macos",
+  distribution: "direct",
+  title: "Not signed with Developer ID and a secure timestamp (outside the store)",
+  guideline: "Notarization requirements",
+  severity: "blocker",
+  confidence: "certain",
+  fix: "Export with Xcode Organizer > Distribute App > Direct Distribution (Developer ID), which signs everything with your Developer ID Application certificate and a secure timestamp. When signing by hand, use `codesign --timestamp --options runtime`; sign .pkg files with your Developer ID Installer certificate (`productsign`).",
+  sourceUrl: "https://developer.apple.com/documentation/security/resolving-common-notarization-issues",
+  lastVerified: VERIFIED_P9,
+  check(facts) {
+    const mac = facts.macos;
+    if (!mac?.builtBinary) return [];
+    const out = [];
+    const signed = mac.code.filter((c2) => c2.signed);
+    const wrongCert = signed.filter((c2) => c2.adhoc || c2.certKind && c2.certKind !== "developer-id" && c2.certKind !== "apple");
+    if (wrongCert.length) {
+      const main2 = wrongCert.find((c2) => c2.role === "main") ?? wrongCert[0];
+      out.push({
+        severity: "blocker",
+        confidence: "certain",
+        message: `${names(wrongCert.map((c2) => shortPath(c2.path)))} ${wrongCert.length === 1 ? "is" : "are"} signed with ${main2.adhoc ? "an ad hoc signature" : `a ${KIND_LABEL[main2.certKind ?? "other"] ?? "non-Developer ID certificate"}`}${main2.authority ? ` (${main2.authority})` : ""}. Apps distributed outside the Mac App Store must be signed with a Developer ID Application certificate, or notarization fails.`,
+        evidence: limit(wrongCert.map((c2) => c2.evidence), 4)
+      });
+    }
+    const noTs = signed.filter((c2) => !c2.adhoc && c2.certKind === "developer-id" && !c2.secureTimestamp);
+    if (noTs.length) {
+      out.push({
+        severity: "blocker",
+        confidence: "certain",
+        message: `${names(noTs.map((c2) => shortPath(c2.path)))} ${noTs.length === 1 ? "has" : "have"} no secure timestamp. The notary service rejects it ("The signature does not include a secure timestamp").`,
+        evidence: limit(noTs.map((c2) => c2.evidence), 4)
+      });
+    }
+    const pkg = mac.installer;
+    if (pkg && (!pkg.signed || pkg.certKind !== "developer-id")) {
+      out.push({
+        severity: "blocker",
+        confidence: "certain",
+        message: pkg.signed ? `The installer package is signed with "${pkg.authority ?? "an unknown certificate"}". Packages distributed outside the store must be signed with a Developer ID Installer certificate.` : "The installer package isn't signed. Sign it with your Developer ID Installer certificate (productsign) before notarizing.",
+        evidence: [{ detail: "installer package signature (xar)" }]
+      });
+    } else if (pkg && pkg.secureTimestamp === false) {
+      out.push({
+        severity: "warning",
+        confidence: "likely",
+        message: "The installer package's signature has no trusted timestamp. productbuild and productsign add one by default when they can reach timestamp.apple.com.",
+        evidence: [{ detail: "installer package signature (xar)" }]
+      });
+    }
+    return out;
+  }
+};
+var MAC_DIST_003 = {
+  id: "MAC-DIST-003",
+  platform: "macos",
+  distribution: "direct",
+  title: "Other notarization problems (debug entitlement, old SDK, no stapled ticket)",
+  guideline: "Notarization requirements",
+  severity: "blocker",
+  confidence: "certain",
+  fix: "Archive and export from Xcode (it strips com.apple.security.get-task-allow), build against the macOS 10.9 SDK or later, keep entitlements as XML, then notarize with `xcrun notarytool submit --wait` and staple with `xcrun stapler staple`.",
+  sourceUrl: "https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution",
+  lastVerified: VERIFIED_P9,
+  check(facts, ctx) {
+    const mac = facts.macos;
+    if (!mac?.builtBinary) return [];
+    const out = [];
+    const debug = mac.code.filter((c2) => c2.entitlements?.[GET_TASK_ALLOW] === true && c2.entitlements?.["com.apple.security.cs.disable-library-validation"] !== true);
+    if (debug.length) {
+      out.push({
+        severity: "blocker",
+        confidence: "certain",
+        message: `${names(debug.map((c2) => shortPath(c2.path)))} ${debug.length === 1 ? "has" : "have"} the com.apple.security.get-task-allow entitlement (a debug build). The notary service rejects it.`,
+        evidence: limit(debug.map((c2) => ({ ...c2.evidence, detail: GET_TASK_ALLOW })), 4)
+      });
+    }
+    const minSdk = ctx.policy.macos?.notarizationMinSdk ?? "10.9";
+    const old = mac.code.filter((c2) => c2.sdk && c2.sdk !== "0.0" && compareVersions(c2.sdk, minSdk) < 0);
+    if (old.length) {
+      out.push({
+        severity: "blocker",
+        confidence: "certain",
+        message: `${names(old.map((c2) => `${shortPath(c2.path)} (SDK ${c2.sdk})`))} ${old.length === 1 ? "was" : "were"} built with an SDK older than macOS ${minSdk}. Notarization only works for binaries linked against ${minSdk} or later.`,
+        evidence: limit(old.map((c2) => c2.evidence), 4)
+      });
+    }
+    const bplist2 = mac.code.filter((c2) => c2.entitlementsBinaryPlist);
+    if (bplist2.length) {
+      out.push({
+        severity: "blocker",
+        confidence: "certain",
+        message: `${names(bplist2.map((c2) => shortPath(c2.path)))} embed entitlements as a binary plist. The notary service rejects these ("Embedded entitlements are invalid").`,
+        evidence: limit(bplist2.map((c2) => c2.evidence), 4)
+      });
+    }
+    if (facts.inputKind === "mac-app" && mac.stapled === false) {
+      out.push({
+        severity: "info",
+        confidence: "likely",
+        message: "No notarization ticket is stapled to the app. Gatekeeper can still look it up online if it was notarized, but staple it (xcrun stapler staple) so it opens for users who are offline.",
+        evidence: [{ detail: "no ticket at Contents/CodeResources" }]
+      });
+    }
+    return out;
+  }
+};
 var BUILTIN_RULES = [
   IOS_PERM_001,
   IOS_PERM_002,
@@ -16736,10 +18523,22 @@ var BUILTIN_RULES = [
   AND_BILL_001,
   AND_16KB_001,
   AND_DS_001,
-  AND_AI_001
+  AND_AI_001,
+  MAC_SBX_001,
+  MAC_SBX_002,
+  MAC_SBX_003,
+  MAC_SELF_001,
+  MAC_CODE_001,
+  MAC_UPD_001,
+  MAC_SIGN_001,
+  MAC_LOGIN_001,
+  MAC_META_001,
+  MAC_DIST_001,
+  MAC_DIST_002,
+  MAC_DIST_003
 ];
 var policy_default = {
-  version: "2026-11-22",
+  version: "2026-11-23",
   android: {
     targetSdk: {
       effectiveDate: "2026-08-31",
@@ -16760,6 +18559,28 @@ var policy_default = {
       enforcementDate: "2027-02-01",
       sourceUrl: "https://developer.android.com/guide/practices/page-sizes"
     }
+  },
+  macos: {
+    screenshotSizes: [
+      [
+        1280,
+        800
+      ],
+      [
+        1440,
+        900
+      ],
+      [
+        2560,
+        1600
+      ],
+      [
+        2880,
+        1800
+      ]
+    ],
+    screenshotSourceUrl: "https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications",
+    notarizationMinSdk: "10.9"
   }
 };
 var VERSION = "0.1.0";
@@ -16770,6 +18591,10 @@ var NO_DECLARATION = {
 };
 var SEV_ORDER = { blocker: 0, warning: 1, info: 2 };
 function ruleApplies(rule, facts) {
+  if (facts.platform === "macos") {
+    const want = rule.distribution ?? "app-store";
+    if (want !== "any" && want !== (facts.macos?.distribution ?? "app-store")) return false;
+  } else if (rule.distribution === "direct") return false;
   if (rule.platform === "all") return true;
   if (rule.platform === "apple") return facts.platform === "ios" || facts.platform === "macos";
   return rule.platform === facts.platform;
@@ -16779,7 +18604,7 @@ function runRules(facts, opts = {}) {
   const ctx = { policy: opts.policy ?? DEFAULT_POLICY, now: opts.now ?? /* @__PURE__ */ new Date() };
   const findings = [];
   const dataUse = buildDataUse(facts);
-  if (dataUse?.sources.length) {
+  if (dataUse?.sources.length && facts.macos?.distribution !== "direct") {
     const declared = dataUse.store === "app_store" ? facts.storeDeclarations?.appStore : facts.storeDeclarations?.googlePlay;
     if (!declared) facts.notAudited.push(NO_DECLARATION[dataUse.store]);
   }
@@ -16804,6 +18629,7 @@ function runRules(facts, opts = {}) {
       framework: facts.framework,
       module: facts.module,
       formFactor: facts.android?.formFactor,
+      distribution: facts.macos?.distribution,
       bundleId: facts.bundleId,
       version: facts.version,
       notAudited: facts.notAudited,
@@ -16846,7 +18672,8 @@ function toMarkdown(reports) {
     const f = r.facts;
     const name = f.platform === "ios" ? "iOS" : f.platform === "android" ? "Android" : "macOS";
     out.push("");
-    out.push(`### ${VERDICT[r.summary.verdict]} ${name}${f.module ? ` (${f.module})` : ""} \u2014 Ship Score **${r.summary.score}/100**`);
+    const dist = f.platform === "macos" ? f.distribution === "direct" ? " \xB7 outside the Mac App Store" : " \xB7 Mac App Store" : "";
+    out.push(`### ${VERDICT[r.summary.verdict]} ${name}${f.module ? ` (${f.module})` : ""}${dist} \u2014 Ship Score **${r.summary.score}/100**`);
     out.push(`\`${f.bundleId ?? "unknown"}\`${f.version ? ` \xB7 v${f.version}` : ""} \xB7 ${r.summary.blocker} blocker \xB7 ${r.summary.warning} warning \xB7 ${r.summary.info} info`);
     out.push("");
     if (!r.findings.length) {
@@ -16889,7 +18716,7 @@ function toSarif(reports) {
   const results = reports.flatMap(
     (r) => r.findings.map((f) => {
       const e = f.evidence.find((x) => x.file) ?? f.evidence[0];
-      const isArchive = r.facts.inputKind === "ipa" || r.facts.inputKind === "apk";
+      const isArchive = isBuiltInput(r.facts.inputKind);
       return {
         ruleId: f.ruleId,
         level: LEVEL[f.severity],
@@ -16929,7 +18756,7 @@ function toSarif(reports) {
 function toUploadPayload(reports, meta) {
   const clean = Object.fromEntries(Object.entries(meta).filter(([, v]) => v !== void 0 && v !== ""));
   return {
-    reports: reports.map((r) => ({ ...r, facts: { ...r.facts, root: basename4(r.facts.root) } })),
+    reports: reports.map((r) => ({ ...r, facts: { ...r.facts, root: basename5(r.facts.root) } })),
     meta: clean
   };
 }
@@ -16943,7 +18770,7 @@ function escProp(s) {
 }
 var LEVEL2 = { blocker: "error", warning: "warning", info: "notice" };
 function isBuiltFile(r) {
-  return r.facts.inputKind === "ipa" || r.facts.inputKind === "apk" || r.facts.inputKind === "aab";
+  return isBuiltInput(r.facts.inputKind);
 }
 function annotations(reports, max = 50) {
   const out = [];
@@ -17036,10 +18863,12 @@ async function main() {
   const target = resolve2(workspace, inputPath);
   const platform = env("SC_PLATFORM") || void 0;
   const failOn = env("SC_FAIL_ON", "blocker");
+  const dist = env("SC_DISTRIBUTION");
+  const distribution = dist === "direct" || dist === "app-store" ? dist : void 0;
   const disabled = env("SC_DISABLE").split(",").map((s) => s.trim()).filter(Boolean);
   let reports;
   try {
-    reports = parseInput(target, { platform }).map((facts) => runRules(facts, { disabled }));
+    reports = parseInput(target, { platform, distribution }).map((facts) => runRules(facts, { disabled }));
   } catch (e) {
     process.stdout.write(`::error title=ShipCheck::${e.message}
 `);
@@ -17050,7 +18879,7 @@ async function main() {
   const key = `${inputPath}${platform ? `:${platform}` : ""}`;
   const marker = `<!-- shipcheck-report:${key} -->`;
   let markdown = toMarkdown(reports).replace("<!-- shipcheck-report -->", marker);
-  const sarifFile = join9(env("RUNNER_TEMP", workspace), `shipcheck-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
+  const sarifFile = join12(env("RUNNER_TEMP", workspace), `shipcheck-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
   writeFileSync(sarifFile, JSON.stringify(toSarif(reports), null, 2));
   const summaryFile = env("GITHUB_STEP_SUMMARY");
   if (summaryFile) appendFileSync(summaryFile, markdown.replace(marker, "") + "\n");
@@ -17135,7 +18964,7 @@ function headSha() {
   const path = env("GITHUB_EVENT_PATH");
   if (!path) return void 0;
   try {
-    return JSON.parse(readFileSync4(path, "utf8")).pull_request?.head?.sha;
+    return JSON.parse(readFileSync7(path, "utf8")).pull_request?.head?.sha;
   } catch {
     return void 0;
   }
@@ -17144,7 +18973,7 @@ function pullRequestNumber() {
   const path = env("GITHUB_EVENT_PATH");
   if (!path) return void 0;
   try {
-    const ev2 = JSON.parse(readFileSync4(path, "utf8"));
+    const ev2 = JSON.parse(readFileSync7(path, "utf8"));
     return ev2.pull_request?.number ?? (ev2.issue?.pull_request ? ev2.issue.number : void 0);
   } catch {
     return void 0;

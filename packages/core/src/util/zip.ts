@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { inflateRawSync } from "node:zlib";
+import { constants, inflateRawSync } from "node:zlib";
 
 export type ZipEntry = {
   name: string;
@@ -9,6 +9,8 @@ export type ZipEntry = {
   localHeaderOffset: number;
   /** Offset of the first byte of file data inside the archive. */
   dataOffset: number;
+  /** Unix symlink (zipped macOS bundles keep framework symlinks this way). */
+  symlink?: boolean;
 };
 
 /**
@@ -56,12 +58,14 @@ export class ZipArchive {
     let p = cdOffset;
     for (let n = 0; n < count; n++) {
       if (b.readUInt32LE(p) !== 0x02014b50) throw new Error("Corrupt ZIP central directory");
+      const madeBy = b.readUInt16LE(p + 4) >> 8;
       const method = b.readUInt16LE(p + 10);
       let compressedSize = b.readUInt32LE(p + 20);
       let uncompressedSize = b.readUInt32LE(p + 24);
       const nameLen = b.readUInt16LE(p + 28);
       const extraLen = b.readUInt16LE(p + 30);
       const commentLen = b.readUInt16LE(p + 32);
+      const externalAttrs = b.readUInt32LE(p + 38);
       let localHeaderOffset = b.readUInt32LE(p + 42);
       const name = b.toString("utf8", p + 46, p + 46 + nameLen);
 
@@ -85,6 +89,7 @@ export class ZipArchive {
       const dataOffset = localHeaderOffset + 30 + lhNameLen + lhExtraLen;
 
       const entry: ZipEntry = { name, method, compressedSize, uncompressedSize, localHeaderOffset, dataOffset };
+      if (madeBy === 3 && ((externalAttrs >>> 16) & 0o170000) === 0o120000) entry.symlink = true;
       this.entries.push(entry);
       this.byName.set(name, entry);
       p += 46 + nameLen + extraLen + commentLen;
@@ -106,5 +111,19 @@ export class ZipArchive {
     if (entry.method === 0) return Buffer.from(raw);
     if (entry.method === 8) return inflateRawSync(raw);
     throw new Error(`Unsupported ZIP compression method ${entry.method} for ${entry.name}`);
+  }
+
+  /** First `n` bytes of an entry without inflating all of it. */
+  readHead(entry: ZipEntry, n: number): Buffer {
+    const raw = this.buf.subarray(entry.dataOffset, entry.dataOffset + entry.compressedSize);
+    if (entry.method === 0) return Buffer.from(raw.subarray(0, n));
+    if (entry.method === 8) {
+      try {
+        return inflateRawSync(raw.subarray(0, Math.min(raw.length, n + 1024)), { finishFlush: constants.Z_SYNC_FLUSH }).subarray(0, n);
+      } catch {
+        return this.read(entry).subarray(0, n);
+      }
+    }
+    return Buffer.alloc(0);
   }
 }
