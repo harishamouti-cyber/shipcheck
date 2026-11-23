@@ -6,6 +6,8 @@ export const VERIFIED = "2026-11-22";
 export const VERIFIED_P8 = "2026-11-23";
 /** Mac rules (Phase 9), checked against App Review Guidelines (Last Updated October 16, 2026) and Apple's docs on this date. */
 export const VERIFIED_P9 = "2026-11-23";
+/** Phase 10 rules (top rejection reasons), checked on this date. */
+export const VERIFIED_P10 = "2026-11-23";
 export const GUIDELINES_URL = "https://developer.apple.com/app-store/review/guidelines/";
 
 /** Path inside a Mac bundle shown to people: "Contents/XPCServices/Foo.xpc" rather than the full scan path. */

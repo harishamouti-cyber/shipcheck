@@ -42,5 +42,16 @@
     ],
     "screenshotSourceUrl": "https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications",
     "notarizationMinSdk": "10.9"
+  },
+  "apple": {
+    "minSdk": {
+      "iphoneos": 26,
+      "appletvos": 26,
+      "xros": 26,
+      "watchos": 26
+    },
+    "minXcode": "26.0",
+    "minSdkEffectiveDate": "2026-04-28",
+    "minSdkSourceUrl": "https://developer.apple.com/news/upcoming-requirements/?id=04282026a"
   }
 }

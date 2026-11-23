@@ -161,6 +161,20 @@ export type AppSignals = {
   aiConsent: Signal[];
   /** UI for reporting / flagging AI output. */
   aiReporting: Signal[];
+  /** Sign-in: password fields or sign-in calls. */
+  signIn?: Signal[];
+  /** In-app purchases and subscriptions, and a way to restore them. */
+  purchases?: Signal[];
+  subscriptions?: Signal[];
+  restorePurchases?: Signal[];
+  /** User-generated content and its moderation tools. */
+  ugc?: Signal[];
+  ugcReport?: Signal[];
+  ugcBlock?: Signal[];
+  /** A privacy policy link or text inside the app. */
+  privacyLink?: Signal[];
+  /** Code that uses a background mode; id = the UIBackgroundModes value. */
+  backgroundUses?: Signal[];
 };
 
 /** One piece of code in a Mac app: the app itself, a helper, or a framework (built bundle), or an Xcode target. */
@@ -248,6 +262,8 @@ export type AppFacts = {
   /** Things the parser could not determine. Shown in the report so silence is never mistaken for a pass. */
   notAudited: string[];
   listing: ListingField[];
+  /** fastlane/metadata/review_information (demo account and notes for App Review), when the folder exists. */
+  reviewInfo?: { demoUser?: string; demoPassword?: string; notes?: string; file: string };
   /** From .shipcheck/app-privacy.json / .shipcheck/data-safety.csv, or supplied by the dashboard. */
   storeDeclarations?: StoreDeclarations;
   ios?: {
@@ -348,6 +364,13 @@ export type Policy = {
     };
     billing: { minMajor: number; effectiveDate: string; sourceUrl: string };
     pageSize16k: { enforcementDate: string; sourceUrl: string };
+  };
+  apple?: {
+    /** Lowest SDK major version App Store Connect accepts, by SDK name prefix (iphoneos, appletvos, xros, watchos). */
+    minSdk: Record<string, number>;
+    minXcode: string;
+    minSdkEffectiveDate: string;
+    minSdkSourceUrl: string;
   };
   macos: {
     /** Accepted Mac App Store screenshot sizes (pixels, landscape). */

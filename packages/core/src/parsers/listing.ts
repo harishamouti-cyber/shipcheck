@@ -32,6 +32,20 @@ export function readAppleListing(root: string, searchDirs: string[]): ListingFie
   return out;
 }
 
+/**
+ * fastlane deliver's App Review details (fastlane/metadata/review_information/*.txt).
+ * Only returned when the folder exists; values are trimmed. Passwords are read only to check they're set.
+ */
+export function readAppleReviewInfo(root: string, searchDirs: string[]): { demoUser?: string; demoPassword?: string; notes?: string; file: string } | undefined {
+  for (const dir of searchDirs) {
+    const ri = join(dir, "fastlane", "metadata", "review_information");
+    if (!exists(ri) || !isDir(ri)) continue;
+    const read = (f: string) => readText(join(ri, f))?.trim() || undefined;
+    return { demoUser: read("demo_user.txt"), demoPassword: read("demo_password.txt") ? "set" : undefined, notes: read("notes.txt"), file: rel(root, ri) };
+  }
+  return undefined;
+}
+
 function safeList(d: string): string[] {
   try {
     return readdirSync(d);

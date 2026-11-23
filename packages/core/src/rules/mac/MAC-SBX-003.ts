@@ -36,9 +36,10 @@ export const MAC_SBX_003: Rule = {
       const hits = use.get(r.id);
       if (hits?.length && !r.sandbox.some(on)) {
         out.push({
-          severity: "warning",
+          // Mac Catalyst: iPad code is often left out of the Mac build or unavailable there (e.g. the camera picker).
+          severity: mac.catalyst ? "info" : "warning",
           confidence: "likely",
-          message: `The ${hits.some((h) => h.origin === "code") ? "code" : "app binary"} uses ${r.label}, but the app has no ${r.sandbox[0]} entitlement, so the sandbox blocks it.`,
+          message: `The ${hits.some((h) => h.origin === "code") ? "code" : "app binary"} uses ${r.label}, but the app has no ${r.sandbox[0]} entitlement, so the sandbox blocks it.${mac.catalyst ? " Ignore this if that code is iPad-only and not in the Mac Catalyst build." : ""}`,
           evidence: [...limit(hits.map((h) => h.evidence), 2), ...(mac.entitlementsEvidence ? [mac.entitlementsEvidence] : [])],
         });
       }
