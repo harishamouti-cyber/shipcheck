@@ -7,9 +7,10 @@ import { VerdictTag, scoreColor } from "@/components/proof/marks";
 import { Counts, Score } from "@/components/dashboard/score";
 import { CopyCommand } from "@/components/copy-command";
 import { DeclarationPanel } from "@/components/dashboard/declaration-panel";
-import { getFindingLevels, getLatestDeclaration, getScanDataUse, getStoreConnections } from "@/lib/store/data";
+import { getLatestDeclaration, getScanDataUse, getStoreConnections } from "@/lib/store/data";
 import { rowToDeclaration } from "@/lib/store/declarations";
-import { compareDeclaration, summarize } from "@shipcheck/core";
+import { liveScores } from "@/lib/store/live-scores";
+import { compareDeclaration } from "@shipcheck/core";
 
 export const metadata: Metadata = { title: "Scan history" };
 
@@ -24,13 +25,9 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
   const latestUse = scans[0] && declaration ? await getScanDataUse(scans[0].id) : null;
   const latestMismatches = latestUse && declaration ? compareDeclaration(latestUse, rowToDeclaration(declaration)) : null;
   const latest = scans[0];
-  // The latest scan re-scored with its declaration mismatches, exactly like the scan page does.
-  const shown =
-    latest && latestMismatches?.length
-      ? summarize(
-          [...(await getFindingLevels(latest.id)), ...latestMismatches].map((f) => ({ ruleId: "", severity: f.severity, confidence: f.confidence, message: "", evidence: [] })),
-        )
-      : latest && { score: latest.score, verdict: latest.verdict, blocker: latest.blocker_count, warning: latest.warning_count, info: latest.info_count };
+  // Every score on this page includes mismatches with the current store declaration, like the scan page.
+  const live = await liveScores(scans, declaration ? new Map([[app.id, declaration]]) : new Map());
+  const shown = latest && live.get(latest.id);
   const history = scans.slice(0, 30).reverse();
 
   return (
@@ -68,14 +65,14 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
             <span>SHIP SCORE · LAST {history.length} SCANS</span>
             <span>0–100</span>
           </figcaption>
-          <div className="mt-4 flex h-24 items-end gap-1.5" role="img" aria-label={`Ship Score history: ${history.map((s) => s.score).join(", ")}`}>
+          <div className="mt-4 flex h-24 items-end gap-1.5" role="img" aria-label={`Ship Score history: ${history.map((s) => live.get(s.id)!.score).join(", ")}`}>
             {history.map((s) => (
               <Link
                 key={s.id}
                 href={`/dashboard/${slug}/scans/${s.id}`}
-                title={`${s.score} · ${fullDate(s.created_at)}`}
+                title={`${live.get(s.id)!.score} · ${fullDate(s.created_at)}`}
                 className="flex-1 rounded-t-[2px] opacity-85 transition-opacity hover:opacity-100"
-                style={{ height: `${Math.max(4, s.score)}%`, background: scoreColor(s.score), maxWidth: 36 }}
+                style={{ height: `${Math.max(4, live.get(s.id)!.score)}%`, background: scoreColor(live.get(s.id)!.score), maxWidth: 36 }}
               />
             ))}
           </div>
@@ -114,7 +111,9 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
               </tr>
             </thead>
             <tbody>
-              {scans.map((s) => (
+              {scans.map((s) => {
+                const v = live.get(s.id)!;
+                return (
                 <tr key={s.id} className="border-b border-rule last:border-0 hover:bg-paper">
                   <td className="px-5 py-3">
                     <Link href={`/dashboard/${slug}/scans/${s.id}`} className="font-medium text-ink hover:underline" title={fullDate(s.created_at)}>
@@ -132,11 +131,12 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
                     {s.branch && <span className="ml-2 inline-flex items-center gap-1 text-ink-3"><GitBranch className="size-3.5" />{s.branch}</span>}
                   </td>
                   <td className="py-3 pr-4 font-mono text-[12.5px] text-ink-2">{s.app_version ?? "—"}</td>
-                  <td className="py-3 pr-4"><VerdictTag verdict={s.verdict} /></td>
-                  <td className="py-3 pr-4 text-right"><Score value={s.score} className="text-[19px]" /></td>
-                  <td className="py-3 pr-5"><Counts blocker={s.blocker_count} warning={s.warning_count} info={s.info_count} /></td>
+                  <td className="py-3 pr-4"><VerdictTag verdict={v.verdict} /></td>
+                  <td className="py-3 pr-4 text-right"><Score value={v.score} className="text-[19px]" /></td>
+                  <td className="py-3 pr-5"><Counts blocker={v.blocker} warning={v.warning} info={v.info} /></td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

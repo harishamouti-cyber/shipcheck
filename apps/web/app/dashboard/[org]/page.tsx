@@ -8,6 +8,7 @@ import { Counts, Score } from "@/components/dashboard/score";
 import { CreateAppForm } from "@/components/dashboard/forms";
 import { Button } from "@/components/ui/button";
 import { CopyCommand } from "@/components/copy-command";
+import { getLatestDeclarations, liveScores } from "@/lib/store/live-scores";
 
 export const metadata: Metadata = { title: "Apps" };
 
@@ -16,8 +17,11 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
   const org = await getOrg(slug);
   const apps = await listApps(org.id);
   const scanned = apps.filter((a) => a.latest);
-  const red = scanned.filter((a) => a.latest!.verdict === "RED").length;
-  const yellow = scanned.filter((a) => a.latest!.verdict === "YELLOW").length;
+  // Same score as the scan page: stored findings plus mismatches with each app's store declaration.
+  const live = await liveScores(scanned.map((a) => a.latest!), await getLatestDeclarations(scanned));
+  const shown = (a: (typeof apps)[number]) => (a.latest ? live.get(a.latest.id)! : null);
+  const red = scanned.filter((a) => shown(a)!.verdict === "RED").length;
+  const yellow = scanned.filter((a) => shown(a)!.verdict === "YELLOW").length;
 
   return (
     <main className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6">
@@ -94,9 +98,9 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
                     <span className="block font-mono text-[12.5px] text-ink-3">{a.bundle_id}</span>
                   </td>
                   <td className="py-3.5 pr-4 text-ink-2">{PLATFORM_LABEL[a.platform]}</td>
-                  <td className="py-3.5 pr-4">{a.latest ? <VerdictTag verdict={a.latest.verdict} /> : <span className="text-ink-3">Not scanned</span>}</td>
-                  <td className="py-3.5 pr-4 text-right">{a.latest ? <Score value={a.latest.score} className="text-[22px]" /> : <span className="text-ink-3">—</span>}</td>
-                  <td className="py-3.5 pr-4">{a.latest ? <Counts blocker={a.latest.blocker_count} warning={a.latest.warning_count} info={a.latest.info_count} /> : null}</td>
+                  <td className="py-3.5 pr-4">{a.latest ? <VerdictTag verdict={shown(a)!.verdict} /> : <span className="text-ink-3">Not scanned</span>}</td>
+                  <td className="py-3.5 pr-4 text-right">{a.latest ? <Score value={shown(a)!.score} className="text-[22px]" /> : <span className="text-ink-3">—</span>}</td>
+                  <td className="py-3.5 pr-4">{a.latest ? <Counts blocker={shown(a)!.blocker} warning={shown(a)!.warning} info={shown(a)!.info} /> : null}</td>
                   <td className="py-3.5 pr-5 text-ink-2">
                     {a.latest ? (
                       <>
