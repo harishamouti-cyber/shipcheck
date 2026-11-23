@@ -31,7 +31,7 @@ export function temporaryExceptions(ents: Record<string, unknown> | undefined): 
 }
 
 /**
- * Distribution mode: an explicit option (CLI flag, dashboard choice, .shipcheck/config.json) wins,
+ * Distribution mode: an explicit option (CLI flag, dashboard choice, .okayed/config.json) wins,
  * then the signing certificate of a built app (Developer ID = direct download), then the Mac App Store.
  */
 export function chooseDistribution(option: MacDistribution | undefined, certKind?: string): { distribution: MacDistribution; distributionSource: MacFacts["distributionSource"] } {
@@ -41,9 +41,9 @@ export function chooseDistribution(option: MacDistribution | undefined, certKind
   return { distribution: "app-store", distributionSource: "default" };
 }
 
-/** `.shipcheck/config.json` → `{ "distribution": "direct" }` for apps shipped outside the Mac App Store. */
+/** `.okayed/config.json` → `{ "distribution": "direct" }` for apps shipped outside the Mac App Store. */
 export function readDistributionConfig(dir: string): MacDistribution | undefined {
-  const text = readText(join(dir, ".shipcheck", "config.json"));
+  const text = readText(join(dir, ".okayed", "config.json"));
   if (!text) return undefined;
   try {
     const d = (JSON.parse(text) as { distribution?: string; macos?: { distribution?: string } });

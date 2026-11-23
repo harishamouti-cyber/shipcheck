@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight, Globe } from "lucide-react";
-import { BUILTIN_RULES } from "@shipcheck/core";
+import { BUILTIN_RULES } from "@okayed/core";
 import { matchRules } from "@/lib/ai/rejection";
 import { safeHttpsUrl } from "@/lib/data";
 import { getQueueItem, listRuleSpecs, ruleSeenCounts } from "@/lib/learning/data";

@@ -76,7 +76,7 @@ export async function checkAsc(connectionId: string, orgId: string, deps: StoreD
   }
 }
 
-/** Find one ShipCheck app in App Store Connect by bundle ID (read-only). */
+/** Find one Okayed app in App Store Connect by bundle ID (read-only). */
 export async function lookupAscApp(connectionId: string, orgId: string, bundleId: string, deps: StoreDeps): Promise<Result<(AscApp & { url: string }) | null>> {
   const creds = await loadCreds(connectionId, orgId, deps);
   if (!creds.ok) return creds;

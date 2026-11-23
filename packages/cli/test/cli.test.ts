@@ -9,7 +9,7 @@ const CLI = join(__dirname, "..", "dist", "index.js");
 const FIX = join(__dirname, "..", "..", "..", "fixtures");
 const run = (...args: string[]) => spawnSync("node", [CLI, ...args], { encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
 
-describe("shipcheck CLI", () => {
+describe("okayed CLI", () => {
   it("exits 1 when blockers exist and 0 when clean", () => {
     expect(run(join(FIX, "ios-fail")).status).toBe(1);
     expect(run(join(FIX, "ios-pass")).status).toBe(0);
@@ -32,7 +32,7 @@ describe("shipcheck CLI", () => {
   });
 
   it("markdown carries the PR-comment marker", () => {
-    expect(run(join(FIX, "ios-fail"), "-f", "markdown").stdout).toContain("<!-- shipcheck-report -->");
+    expect(run(join(FIX, "ios-fail"), "-f", "markdown").stdout).toContain("<!-- okayed-report -->");
   });
 
   it("exits 2 with a clear message on bad input", () => {
@@ -43,7 +43,7 @@ describe("shipcheck CLI", () => {
   });
 
   it("scans an .aab and lists the new rules", () => {
-    const aab = join(mkdtempSync(join(tmpdir(), "shipcheck-cli-")), "app-release.aab");
+    const aab = join(mkdtempSync(join(tmpdir(), "okayed-cli-")), "app-release.aab");
     writeFileSync(aab, buildZip([
       {
         name: "base/manifest/AndroidManifest.xml",
@@ -92,14 +92,14 @@ describe("shipcheck CLI", () => {
     const dir = mkdtempSync(join(tmpdir(), "sc-init-"));
     cpSync(join(FIX, "flutter-app"), dir, { recursive: true });
     expect(run("init", dir).status).toBe(0);
-    const yml = readFileSync(join(dir, ".github", "workflows", "shipcheck.yml"), "utf8");
+    const yml = readFileSync(join(dir, ".github", "workflows", "okayed.yml"), "utf8");
     expect(yml).toMatch(/platform: \[ios, android\]/);
-    expect(yml).toContain("uses: shipcheck/action@v1");
+    expect(yml).toContain("uses: useokayed/action@v1");
     expect(run("init", dir).stderr).toMatch(/already exists/);
     expect(run("init", dir, "--force").status).toBe(0);
     const mac = mkdtempSync(join(tmpdir(), "sc-init-"));
     cpSync(join(FIX, "macos-pass"), mac, { recursive: true });
     run("init", mac, "--outside-store");
-    expect(readFileSync(join(mac, ".github", "workflows", "shipcheck.yml"), "utf8")).toMatch(/distribution: direct/);
+    expect(readFileSync(join(mac, ".github", "workflows", "okayed.yml"), "utf8")).toMatch(/distribution: direct/);
   });
 });

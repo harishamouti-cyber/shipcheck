@@ -8,8 +8,8 @@ export const DEFAULT_POLICY = defaultPolicy as unknown as Policy;
 
 /** notAudited notes for a build that handles data but had no store declaration to compare with. The dashboard compares instead. */
 export const NO_DECLARATION = {
-  app_store: "App Store privacy label wasn't compared (IOS-PRIV-005): add .shipcheck/app-privacy.json, or add the label in the dashboard.",
-  google_play: "Google Play Data safety form wasn't compared (AND-DS-001): add .shipcheck/data-safety.csv (Play Console export), or upload it in the dashboard.",
+  app_store: "App Store privacy label wasn't compared (IOS-PRIV-005): add .okayed/app-privacy.json, or add the label in the dashboard.",
+  google_play: "Google Play Data safety form wasn't compared (AND-DS-001): add .okayed/data-safety.csv (Play Console export), or upload it in the dashboard.",
 } as const;
 
 const SEV_ORDER = { blocker: 0, warning: 1, info: 2 } as const;
@@ -49,7 +49,7 @@ export function runRules(facts: AppFacts, opts: RunOptions = {}): ScanReport {
   }
   findings.sort((a, b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || a.ruleId.localeCompare(b.ruleId));
   return {
-    tool: { name: "shipcheck", version: VERSION },
+    tool: { name: "okayed", version: VERSION },
     scannedAt: ctx.now.toISOString(),
     facts: {
       platform: facts.platform,

@@ -14,10 +14,10 @@ export const MIN_STORY_CHARS = 120;
 /** Ten words in a row identical to the source counts as copying. */
 export const COPY_RUN_WORDS = 10;
 
-export const STORY_SYSTEM = `You read public stories where developers describe an App Store or Google Play rejection (forum threads, Reddit posts, blog posts, GitHub issues) and write ShipCheck's own structured notes about them.
+export const STORY_SYSTEM = `You read public stories where developers describe an App Store or Google Play rejection (forum threads, Reddit posts, blog posts, GitHub issues) and write Okayed's own structured notes about them.
 
 Rules:
-- Write everything in your own words. Never copy a sentence or a long phrase from <story>; ShipCheck stores only your paraphrase.
+- Write everything in your own words. Never copy a sentence or a long phrase from <story>; Okayed stores only your paraphrase.
 - Copy guideline numbers and store codes exactly as they appear in <story>. Never add a guideline number or code that isn't there, even if you think it applies.
 - Leave out every person's name, user name, company name, app name, email address and ID.
 - Describe the rejection itself: what the reviewer objected to, what in the app caused it, and what fixed it (or what the developer tried, if it isn't resolved).

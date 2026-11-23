@@ -12,10 +12,10 @@ type Existing = { outcome: "rejected" | "approved"; flagged: boolean; flag_basis
 
 const RESULT = {
   approved: { true: "Approved, even though this scan showed blockers.", false: "Approved. This scan agreed." },
-  rejected: { true: "Rejected. ShipCheck had flagged the reason in this scan.", false: "Rejected. This scan didn't flag the reason (a miss)." },
+  rejected: { true: "Rejected. Okayed had flagged the reason in this scan.", false: "Rejected. This scan didn't flag the reason (a miss)." },
 } as const;
 
-/** "I got approved / I got rejected" for one scan. ShipCheck works out whether it had flagged it. */
+/** "I got approved / I got rejected" for one scan. Okayed works out whether it had flagged it. */
 export function OutcomeForm({
   scanId,
   slug,
@@ -85,7 +85,7 @@ export function OutcomeForm({
           <div className="sm:w-96">
             <Label htmlFor="outcome-rejection">Which rejection was it?</Label>
             <Select id="outcome-rejection" name="rejectionId" value={rejectionId} onChange={(e) => setRejectionId(e.target.value)}>
-              <option value="">I haven&apos;t pasted it into ShipCheck</option>
+              <option value="">I haven&apos;t pasted it into Okayed</option>
               {rejections.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.label}
@@ -93,7 +93,7 @@ export function OutcomeForm({
               ))}
             </Select>
             <p className="mt-1.5 text-[13px] text-ink-3">
-              Linking it lets ShipCheck check its rules against this scan itself.{" "}
+              Linking it lets Okayed check its rules against this scan itself.{" "}
               <Link href={`/dashboard/${slug}/rejections`} className="text-violet hover:underline">Paste a rejection</Link>
             </p>
           </div>

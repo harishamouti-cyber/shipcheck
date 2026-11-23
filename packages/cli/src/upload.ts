@@ -1,16 +1,16 @@
 import { spawnSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { dirname } from "node:path";
-import { toUploadPayload, type ScanReport, type UploadMeta, type UploadResult } from "@shipcheck/core";
+import { toUploadPayload, type ScanReport, type UploadMeta, type UploadResult } from "@okayed/core";
 
 export type UploadOptions = { apiUrl: string; token: string; meta: UploadMeta };
 
-/** Opt-in: send scan results (never source code) to a ShipCheck dashboard. */
+/** Opt-in: send scan results (never source code) to an Okayed dashboard. */
 export async function uploadReports(reports: ScanReport[], opts: UploadOptions): Promise<UploadResult> {
   const url = `${opts.apiUrl.replace(/\/$/, "")}/api/v1/scans`;
   const res = await fetch(url, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${opts.token}`, "user-agent": "shipcheck-cli" },
+    headers: { "content-type": "application/json", authorization: `Bearer ${opts.token}`, "user-agent": "okayed-cli" },
     body: JSON.stringify(toUploadPayload(reports, opts.meta)),
     signal: AbortSignal.timeout(30_000),
   });

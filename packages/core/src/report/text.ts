@@ -13,7 +13,7 @@ export function toText(reports: ScanReport[]): string {
     const f = r.facts;
     const verdictColor = r.summary.verdict === "RED" ? red : r.summary.verdict === "YELLOW" ? yellow : green;
     lines.push("");
-    lines.push(bold(`ShipCheck · ${f.platform === "ios" ? "iOS" : f.platform === "android" ? "Android" : "macOS"} · ${f.inputKind}${f.framework !== "native" ? ` (${f.framework})` : ""}${f.module ? ` · module ${f.module}` : ""}${f.formFactor && f.formFactor !== "phone" ? ` · ${f.formFactor}` : ""}${f.platform === "macos" ? (f.distribution === "direct" ? " · outside the Mac App Store (Developer ID)" : " · Mac App Store") : ""}`));
+    lines.push(bold(`Okayed · ${f.platform === "ios" ? "iOS" : f.platform === "android" ? "Android" : "macOS"} · ${f.inputKind}${f.framework !== "native" ? ` (${f.framework})` : ""}${f.module ? ` · module ${f.module}` : ""}${f.formFactor && f.formFactor !== "phone" ? ` · ${f.formFactor}` : ""}${f.platform === "macos" ? (f.distribution === "direct" ? " · outside the Mac App Store (Developer ID)" : " · Mac App Store") : ""}`));
     lines.push(dim(`${f.bundleId ?? "unknown bundle id"}${f.version ? ` · v${f.version}` : ""}`));
     lines.push("");
     if (!r.findings.length) lines.push(green("  ✔ No issues found by the built-in rules."));
@@ -40,7 +40,7 @@ export function toText(reports: ScanReport[]): string {
     lines.push(`  ${verdictColor(bold(`${r.summary.verdict}  Ship Score ${r.summary.score}/100`))}   ${red(`${r.summary.blocker} blocker`)} · ${yellow(`${r.summary.warning} warning`)} · ${blue(`${r.summary.info} info`)}`);
   }
   lines.push("");
-  lines.push(dim("  ShipCheck reduces rejection risk; it can't guarantee approval."));
+  lines.push(dim("  Okayed reduces rejection risk; it can't guarantee approval."));
   lines.push("");
   return lines.join("\n");
 }

@@ -1,4 +1,4 @@
-import type { DataUse, DataUseSource, StoreDeclaration } from "@shipcheck/core";
+import type { DataUse, DataUseSource, StoreDeclaration } from "@okayed/core";
 
 export type DeclarationRow = {
   id: string;

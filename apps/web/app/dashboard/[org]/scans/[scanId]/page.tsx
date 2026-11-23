@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { ExplainFinding } from "@/components/dashboard/explain";
 import { DeclarationCheck } from "@/components/dashboard/declaration-check";
 import { getLatestDeclaration, getScanDataUse } from "@/lib/store/data";
-import { NO_DECLARATION, compareDeclaration, summarize } from "@shipcheck/core";
+import { NO_DECLARATION, compareDeclaration, summarize } from "@okayed/core";
 import { rowToDeclaration } from "@/lib/store/declarations";
 
 export const metadata: Metadata = { title: "Scan" };
@@ -58,7 +58,7 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
     ...(app.platform === "macos" ? [["Rules for", DISTRIBUTION_LABEL[scan.distribution ?? "app-store"] ?? "Mac App Store"] as [string, React.ReactNode]] : []),
     ["App version", scan.app_version ?? "—"],
     ["Scanned", fullDate(scan.scanned_at)],
-    ["ShipCheck", scan.tool_version ? `v${scan.tool_version}` : "—"],
+    ["Okayed", scan.tool_version ? `v${scan.tool_version}` : "—"],
   ];
 
   return (
@@ -159,7 +159,7 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
           ) : (
             <>
               <p className="font-display text-[28px] font-extrabold tracking-[-0.02em] text-green-text">No findings. Passed for press.</p>
-              <p className="mt-2 text-[15px] text-ink-2">Every rule that applies to this build passed. Review the list above for anything ShipCheck couldn&apos;t check.</p>
+              <p className="mt-2 text-[15px] text-ink-2">Every rule that applies to this build passed. Review the list above for anything Okayed couldn&apos;t check.</p>
             </>
           )}
         </section>
@@ -199,7 +199,7 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
       </section>
 
       <p className="mt-10 flex items-center gap-2 border-t border-rule pt-5 text-[13.5px] text-ink-2">
-        <RegMark className="size-4" /> ShipCheck reduces rejection risk. It can&apos;t guarantee approval.
+        <RegMark className="size-4" /> Okayed reduces rejection risk. It can&apos;t guarantee approval.
       </p>
     </main>
   );

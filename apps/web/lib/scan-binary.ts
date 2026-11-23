@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { parseInput, runRules, type MacDistribution, type ScanReport } from "@shipcheck/core";
+import { parseInput, runRules, type MacDistribution, type ScanReport } from "@okayed/core";
 
 export const MAX_BINARY_BYTES = 500 * 1024 * 1024;
 
@@ -50,7 +50,7 @@ export async function scanUploadedBinary(
   if (!body) throw new BinaryScanError("The upload was empty.", 400);
   const max = opts.maxBytes ?? MAX_BINARY_BYTES;
 
-  const dir = await mkdtemp(join(tmpdir(), "shipcheck-upload-"));
+  const dir = await mkdtemp(join(tmpdir(), "okayed-upload-"));
   // Fixed name: the user's file name never touches the filesystem path.
   const path = join(dir, `upload.${kind}`);
   try {

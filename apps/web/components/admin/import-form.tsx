@@ -36,7 +36,7 @@ export function ImportForm() {
       }
       router.push(`/admin/rejections/${body.id}`);
     } catch {
-      setError({ message: "Couldn't reach ShipCheck. Check your connection and try again.", soft: false });
+      setError({ message: "Couldn't reach Okayed. Check your connection and try again.", soft: false });
       setBusy(false);
     }
   }

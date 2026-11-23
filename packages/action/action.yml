@@ -1,6 +1,6 @@
-name: "ShipCheck"
+name: "Okayed"
 description: "Catch App Store and Google Play rejections on every pull request. iOS, macOS and Android."
-author: "ShipCheck"
+author: "Okayed"
 branding:
   icon: "check-circle"
   color: "green"
@@ -13,13 +13,13 @@ inputs:
     description: "Only scan one platform of a multi-platform repo: ios, macos or android."
     default: ""
   distribution:
-    description: "macOS only: app-store (Mac App Store rules) or direct (Developer ID signing, hardened runtime, notarization). Default: .shipcheck/config.json, else the signing certificate, else app-store."
+    description: "macOS only: app-store (Mac App Store rules) or direct (Developer ID signing, hardened runtime, notarization). Default: .okayed/config.json, else the signing certificate, else app-store."
     default: ""
   fail-on:
     description: "Fail the job when findings at this level exist: blocker, warning or never."
     default: "blocker"
   comment:
-    description: "Post or update one ShipCheck comment on the pull request."
+    description: "Post or update one Okayed comment on the pull request."
     default: "true"
   annotations:
     description: "Add inline annotations for findings that point at a file."
@@ -31,13 +31,13 @@ inputs:
     description: "Comma-separated rule IDs to skip."
     default: ""
   upload:
-    description: "Upload scan results (never source code) to your ShipCheck dashboard. Off by default."
+    description: "Upload scan results (never source code) to your Okayed dashboard. Off by default."
     default: "false"
   api-token:
-    description: "ShipCheck organization API token for uploads. Store it as a repository secret, e.g. secrets.SHIPCHECK_TOKEN."
+    description: "Okayed organization API token for uploads. Store it as a repository secret, e.g. secrets.OKAYED_TOKEN."
     default: ""
   api-url:
-    description: "URL of your ShipCheck dashboard (https://...)."
+    description: "URL of your Okayed dashboard (https://...)."
     default: ""
   token:
     description: "Token used to comment on the pull request."
@@ -84,11 +84,11 @@ runs:
       uses: github/codeql-action/upload-sarif@v4
       with:
         sarif_file: ${{ steps.scan.outputs.sarif-file }}
-        category: shipcheck-${{ steps.scan.outputs.category }}
+        category: okayed-${{ steps.scan.outputs.category }}
 
     - name: Fail on findings
       if: ${{ steps.scan.outputs.failed == 'true' }}
       shell: bash
       run: |
-        echo "::error title=ShipCheck::${{ steps.scan.outputs.blockers }} blocker(s), ${{ steps.scan.outputs.warnings }} warning(s) at or above fail-on=${{ inputs.fail-on }}. See the job summary or PR comment."
+        echo "::error title=Okayed::${{ steps.scan.outputs.blockers }} blocker(s), ${{ steps.scan.outputs.warnings }} warning(s) at or above fail-on=${{ inputs.fail-on }}. See the job summary or PR comment."
         exit 1

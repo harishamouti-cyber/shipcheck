@@ -26,7 +26,7 @@ importers:
       '@anthropic-ai/sdk':
         specifier: 1.12.0
         version: 1.12.0
-      '@shipcheck/core':
+      '@okayed/core':
         specifier: workspace:*
         version: link:../../packages/core
       '@supabase/ssr':
@@ -93,7 +93,7 @@ importers:
 
   packages/action:
     dependencies:
-      '@shipcheck/core':
+      '@okayed/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -103,10 +103,19 @@ importers:
 
   packages/cli:
     dependencies:
-      '@shipcheck/core':
+      bplist-parser:
+        specifier: 0.3.2
+        version: 0.3.2
+      fast-xml-parser:
+        specifier: 5.2.5
+        version: 5.2.5
+      plist:
+        specifier: 3.1.0
+        version: 3.1.0
+    devDependencies:
+      '@okayed/core':
         specifier: workspace:*
         version: link:../core
-    devDependencies:
       tsup:
         specifier: 8.5.0
         version: 8.5.0(jiti@2.7.0)(postcss@8.5.33)(typescript@5.9.3)

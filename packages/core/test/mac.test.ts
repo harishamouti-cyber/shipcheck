@@ -73,7 +73,7 @@ function appFiles(a: AppSpec): (ZipFile & { link?: string })[] {
 }
 
 function tmp(): string {
-  return mkdtempSync(join(tmpdir(), "shipcheck-mac-"));
+  return mkdtempSync(join(tmpdir(), "okayed-mac-"));
 }
 
 /** Write the bundle as a real folder (with symlinks) and return the .app path. */
@@ -242,11 +242,11 @@ describe("macOS Xcode project fixtures", () => {
     expect(r!.facts.notAudited.join(" ")).toMatch(/exported \.app/);
   });
 
-  it(".shipcheck/config.json selects outside-the-store mode", () => {
+  it(".okayed/config.json selects outside-the-store mode", () => {
     const dir = tmp();
     cpSync(join(FIX, "macos-fail"), dir, { recursive: true });
-    mkdirSync(join(dir, ".shipcheck"));
-    writeFileSync(join(dir, ".shipcheck", "config.json"), JSON.stringify({ macos: { distribution: "direct" } }));
+    mkdirSync(join(dir, ".okayed"));
+    writeFileSync(join(dir, ".okayed", "config.json"), JSON.stringify({ macos: { distribution: "direct" } }));
     const [r] = scan(dir);
     expect(r!.facts.distribution).toBe("direct");
     rmSync(dir, { recursive: true, force: true });

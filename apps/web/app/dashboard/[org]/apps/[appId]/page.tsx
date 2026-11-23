@@ -10,7 +10,7 @@ import { DeclarationPanel } from "@/components/dashboard/declaration-panel";
 import { getLatestDeclaration, getScanDataUse, getStoreConnections } from "@/lib/store/data";
 import { rowToDeclaration } from "@/lib/store/declarations";
 import { liveScores } from "@/lib/store/live-scores";
-import { compareDeclaration } from "@shipcheck/core";
+import { compareDeclaration } from "@okayed/core";
 
 export const metadata: Metadata = { title: "Scan history" };
 
@@ -94,7 +94,7 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
           <p className="mt-1 text-[14.5px] text-ink-2">
             Run the CLI with an API token, or upload a build. Uploads are matched to this app by its ID, <code className="font-mono">{app.bundle_id}</code>.
           </p>
-          <CopyCommand command="npx shipcheck . --upload" tone="sheet" className="mt-5 max-w-md" />
+          <CopyCommand command="npx okayed . --upload" tone="sheet" className="mt-5 max-w-md" />
         </div>
       ) : (
         <div className="relative mt-4 overflow-x-auto rounded-[6px] border border-rule bg-sheet">

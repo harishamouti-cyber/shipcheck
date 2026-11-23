@@ -13,8 +13,8 @@ import { request as httpsRequest } from "node:https";
  * Only text comes back; the importer stores our own paraphrase plus the link, never this text.
  */
 
-export const USER_AGENT = "ShipCheckStoryImporter/1.0";
-const ROBOTS_TOKEN = "shipcheckstoryimporter";
+export const USER_AGENT = "OkayedStoryImporter/1.0";
+const ROBOTS_TOKEN = "okayedstoryimporter";
 export const MAX_URL_LENGTH = 2000;
 export const MAX_BYTES = 2_000_000;
 export const MAX_TEXT_CHARS = 20_000;

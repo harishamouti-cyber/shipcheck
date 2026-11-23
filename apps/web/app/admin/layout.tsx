@@ -5,9 +5,9 @@ import { Wordmark } from "@/components/proof/marks";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { requireAdmin } from "@/lib/learning/data";
 
-export const metadata: Metadata = { title: { template: "%s · ShipCheck admin", default: "ShipCheck admin" }, robots: { index: false } };
+export const metadata: Metadata = { title: { template: "%s · Okayed admin", default: "Okayed admin" }, robots: { index: false } };
 
-/** ShipCheck staff only. Everyone else gets a 404 (the page doesn't confirm it exists). */
+/** Okayed staff only. Everyone else gets a 404 (the page doesn't confirm it exists). */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user } = await requireAdmin();
   return (

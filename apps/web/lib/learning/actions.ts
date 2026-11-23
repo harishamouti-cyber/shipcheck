@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { BUILTIN_RULES } from "@shipcheck/core";
+import { BUILTIN_RULES } from "@okayed/core";
 import { redact } from "../ai/rejection";
 import { createClient } from "../supabase/server";
 import { parseGuidelines, parseSpec, type SpecInput } from "./review";
@@ -50,7 +50,7 @@ export async function reviewRejection(_: ActionState, form: FormData): Promise<A
     p_spec: spec,
   });
   if (error) {
-    if (error.code === "42501") return { error: "Only ShipCheck staff can review rejections." };
+    if (error.code === "42501") return { error: "Only Okayed staff can review rejections." };
     if (error.code === "23505") return { error: "Another spec already uses that rule ID. Pick a new one." };
     if (error.code === "23514" || error.code === "22023") return { error: `Check the fields: ${error.message}` };
     return { error: "Couldn't save the review. Try again." };
@@ -60,7 +60,7 @@ export async function reviewRejection(_: ActionState, form: FormData): Promise<A
   redirect(`/admin?done=${status}`);
 }
 
-/** Member: tell ShipCheck what the store decided for a scan. */
+/** Member: tell Okayed what the store decided for a scan. */
 export async function reportOutcome(_: ActionState, form: FormData): Promise<ActionState> {
   const scanId = str(form, "scanId");
   const outcome = str(form, "outcome");

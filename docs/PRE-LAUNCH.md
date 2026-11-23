@@ -23,7 +23,7 @@ Phase 5 also added two rows outside the org: one approved public rejection story
 microsoftconnect/ms-intune-app-sdk-ios#713) and a rule spec `IOS-ENT-001`. Keep them if you want the
 rules desk to start with an example. Otherwise remove them too.
 
-Run in the Supabase SQL editor of the production project (`shipcheck-app`):
+Run in the Supabase SQL editor of the production project (`shipcheck-app`; Supabase project names can stay as they are):
 
 ```sql
 begin;
@@ -58,8 +58,8 @@ delete the user in Supabase → Authentication, if no one should keep using it.
 
 ## 4. Publish the CLI and the Action
 
-- npm: publish `packages/cli` as `shipcheck` (and `@shipcheck/core`) so `npx shipcheck` works for everyone.
-- GitHub Action: publish `packages/action` (with its committed `dist/`) to a public `shipcheck/action`
-  repository and tag `v1`. The docs already use `shipcheck/action@v1`.
+- npm: publish `packages/cli` as `okayed` (the scanner is bundled into it), so `npx okayed` works for everyone.
+- GitHub Action: publish `packages/action` (with its committed `dist/`) to a public `useokayed/action`
+  repository (GitHub organization `useokayed`) and tag `v1`. The docs already use `useokayed/action@v1`.
 
-> ShipCheck reduces rejection risk. It can't guarantee approval.
+> Okayed reduces rejection risk. It can't guarantee approval.

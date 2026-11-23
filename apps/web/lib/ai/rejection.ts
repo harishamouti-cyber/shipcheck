@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { BUILTIN_RULES } from "@shipcheck/core";
+import { BUILTIN_RULES } from "@okayed/core";
 import { allText, inventedCitations, numbersIn } from "./guard";
 import { isObj, isStr, isStrArray, type Validation } from "./run";
 
@@ -48,7 +48,7 @@ export const REJECTION_SCHEMA = {
   },
 } as const;
 
-export const REJECTION_SYSTEM = `You read App Store Review and Google Play rejection messages for ShipCheck and turn them into structured notes.
+export const REJECTION_SYSTEM = `You read App Store Review and Google Play rejection messages for Okayed and turn them into structured notes.
 
 Rules:
 - Copy guideline numbers and store codes exactly as they appear in <email>. Never add a guideline number or code that isn't in the email, even if you think it applies.
@@ -86,7 +86,7 @@ export function validateRejection(redacted: string) {
 }
 
 /**
- * Link a parsed rejection to ShipCheck rules, in code: a matching store code is a strong link;
+ * Link a parsed rejection to Okayed rules, in code: a matching store code is a strong link;
  * otherwise rules on the same platform that cite the same guideline.
  */
 export function matchRules(p: Pick<ParsedRejection, "platform" | "guidelines" | "storeCodes">): string[] {
@@ -120,7 +120,7 @@ export const REPLY_SCHEMA = {
   },
 } as const;
 
-export const REPLY_SYSTEM = `You draft replies to App Review (App Store Connect Resolution Center) or Google Play policy appeals for ShipCheck users.
+export const REPLY_SYSTEM = `You draft replies to App Review (App Store Connect Resolution Center) or Google Play policy appeals for Okayed users.
 
 Rules:
 - Cite only the guidelines and codes given in <rejection>. Never add another guideline number or code.

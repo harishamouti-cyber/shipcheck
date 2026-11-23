@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { toUploadPayload } from "@shipcheck/core";
+import { toUploadPayload } from "@okayed/core";
 import { as, createUser, fixtureReports, freshDb, pgliteRpc, user } from "./db";
 import { handleScanUpload, MAX_UPLOAD_BYTES, type Rpc } from "../lib/upload-api";
 import { generateToken } from "../lib/tokens";
@@ -85,7 +85,7 @@ describe("POST /api/v1/scans", () => {
     expect((await post({ report: fixtureReports()[0] }, { authorization: `Bearer ${t.token}` })).status).toBe(401);
   });
 
-  it("400 for bodies that are not ShipCheck reports", async () => {
+  it("400 for bodies that are not Okayed reports", async () => {
     expect((await post("{not json")).status).toBe(400);
     expect((await post({})).status).toBe(400);
     expect((await post({ reports: [] })).status).toBe(400);

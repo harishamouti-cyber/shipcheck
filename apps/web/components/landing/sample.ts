@@ -1,5 +1,5 @@
 /**
- * Real output of `npx shipcheck fixtures/ios-fail` (ShipCheck 0.1.0), shown as sample data on the landing page.
+ * Real output of `npx okayed fixtures/ios-fail` (Okayed 0.1.0), shown as sample data on the landing page.
  * Source lines are the fixture's Demo/Scanner.swift.
  */
 export const SAMPLE_FILE = "Demo/Scanner.swift";

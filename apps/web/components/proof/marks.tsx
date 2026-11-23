@@ -27,7 +27,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2 font-display text-[21px] font-extrabold tracking-[-0.02em]", className)}>
       <RegMark className="size-[18px]" />
-      ShipCheck
+      Okayed
     </span>
   );
 }

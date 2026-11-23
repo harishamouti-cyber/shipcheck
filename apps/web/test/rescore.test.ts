@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DataUse } from "@shipcheck/core";
+import type { DataUse } from "@okayed/core";
 import { rescore, storedScore } from "../lib/store/rescore";
 import type { DeclarationRow } from "../lib/store/declarations";
 

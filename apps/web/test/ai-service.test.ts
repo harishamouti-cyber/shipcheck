@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { BUILTIN_RULES } from "@shipcheck/core";
+import { BUILTIN_RULES } from "@okayed/core";
 import { as, createUser, fixtureReports, freshDb, user } from "./db";
 import type { FindingRow } from "../lib/data";
 import { DemoProvider } from "../lib/ai/providers/demo";

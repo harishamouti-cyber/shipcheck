@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { appleDataType, parseAppPrivacy, parseDataSafetyCsv, type StoreDeclaration } from "@shipcheck/core";
+import { appleDataType, parseAppPrivacy, parseDataSafetyCsv, type StoreDeclaration } from "@okayed/core";
 import { createClient } from "../supabase/server";
 import { credentialsKey, CredentialsKeyError } from "./crypto";
 import { checkAsc, connectAsc, lookupAscApp, type StoreDeps, type StoreRpc } from "./service";
@@ -18,7 +18,7 @@ async function deps(): Promise<{ deps: StoreDeps } | { error: string }> {
     key = credentialsKey();
   } catch (e) {
     if (e instanceof CredentialsKeyError)
-      return { error: "This ShipCheck server isn't set up to store store keys yet (STORE_CREDENTIALS_KEY is missing). Ask whoever runs it to add one." };
+      return { error: "This Okayed server isn't set up to store store keys yet (STORE_CREDENTIALS_KEY is missing). Ask whoever runs it to add one." };
     throw e;
   }
   const supabase = await createClient();

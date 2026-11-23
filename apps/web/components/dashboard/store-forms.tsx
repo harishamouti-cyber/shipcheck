@@ -214,7 +214,7 @@ export function PrivacyLabelForm({ orgId, appId, types, initial }: { orgId: stri
       <input type="hidden" name="orgId" value={orgId} />
       <input type="hidden" name="appId" value={appId} />
       {upload ? (
-        <FilePick key={state?.ok ?? "label"} name="labelFile" accept=".json,application/json" label="app-privacy.json" hint="ShipCheck's JSON, or the file fastlane's download_app_privacy_details_from_app_store writes." />
+        <FilePick key={state?.ok ?? "label"} name="labelFile" accept=".json,application/json" label="app-privacy.json" hint="Okayed's JSON, or the file fastlane's download_app_privacy_details_from_app_store writes." />
       ) : (
         <>
           <div role="radiogroup" aria-label="Does the label say the app collects data?" className="flex flex-wrap gap-2">

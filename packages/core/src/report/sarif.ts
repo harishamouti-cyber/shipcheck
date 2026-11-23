@@ -27,9 +27,9 @@ export function toSarif(reports: ScanReport[]): object {
     runs: [{
       tool: {
         driver: {
-          name: "ShipCheck",
+          name: "Okayed",
           version: reports[0]?.tool.version ?? "0.0.0",
-          informationUri: "https://github.com/shipcheck/shipcheck",
+          informationUri: "https://github.com/okayed/okayed",
           rules: [...rules.values()].map((r) => ({
             id: r.id,
             name: r.id.replace(/-/g, ""),

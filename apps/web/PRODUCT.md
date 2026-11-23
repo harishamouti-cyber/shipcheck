@@ -12,7 +12,7 @@ Two audiences with equal weight:
 - **Solo iOS/Android developers** who want to get one app approved without surprises. They start with the free, open-source CLI and GitHub Action.
 
 ## Product Purpose
-ShipCheck checks iOS, macOS and Android apps against App Store and Google Play rules before submission, so teams don't lose days to a rejection. It runs in CI on every pull request, from the CLI, or on an uploaded .ipa/.apk. Success: a developer sees exactly what would get them rejected, why, where, and how to fix it, before Apple or Google does.
+Okayed checks iOS, macOS and Android apps against App Store and Google Play rules before submission, so teams don't lose days to a rejection. It runs in CI on every pull request, from the CLI, or on an uploaded .ipa/.apk. Success: a developer sees exactly what would get them rejected, why, where, and how to fix it, before Apple or Google does.
 
 ## Positioning
 - Deterministic code rules decide pass/fail, never AI. Every finding carries evidence (file and line, or the exact plist key / manifest entry / SDK), a confidence level (certain / likely), the guideline, Apple ITMS / Play error codes, and the official source link.
@@ -20,7 +20,7 @@ ShipCheck checks iOS, macOS and Android apps against App Store and Google Play r
 - Open core: scanner, CLI and GitHub Action are free and MIT. Paid: team dashboard, store-declaration comparison, AI explanations, alerts, white-label PDF reports.
 
 ## Operating Context
-Developers run `npx shipcheck` locally, or the GitHub Action posts one self-updating PR comment per app. Results can be uploaded (opt-in, results only, never source code) to the dashboard with an organization API token. Browser uploads of .ipa/.apk are scanned on the server and the binary is deleted immediately after.
+Developers run `npx okayed` locally, or the GitHub Action posts one self-updating PR comment per app. Results can be uploaded (opt-in, results only, never source code) to the dashboard with an organization API token. Browser uploads of .ipa/.apk are scanned on the server and the binary is deleted immediately after.
 
 ## Capabilities and Constraints
 - Ship Score 0–100 and a GREEN / YELLOW / RED verdict per scan; severities blocker / warning / info.
@@ -30,8 +30,8 @@ Developers run `npx shipcheck` locally, or the GitHub Action posts one self-upda
 - Not yet built: AI explanations (Phase 4), store comparison (Phase 6), alerts and billing (Phase 7).
 
 ## Brand Commitments
-- Name: ShipCheck. Plain-English voice, no hype, no false certainty.
-- Required disclaimer: "ShipCheck reduces rejection risk. It can't guarantee approval."
+- Name: Okayed. Plain-English voice, no hype, no false certainty.
+- Required disclaimer: "Okayed reduces rejection risk. It can't guarantee approval."
 
 ## Evidence on Hand
 - Real rules (README table, `packages/core/src/rules/`), real findings from `fixtures/` sample apps, real ITMS codes (ITMS-90683, ITMS-91053, ITMS-91061).

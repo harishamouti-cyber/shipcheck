@@ -5,7 +5,7 @@ import { listQueue, queueCounts, type QueueStatus } from "@/lib/learning/data";
 import { PLATFORM_LABEL, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: { absolute: "Review queue · ShipCheck admin" } };
+export const metadata: Metadata = { title: { absolute: "Review queue · Okayed admin" } };
 
 const TABS: { status: QueueStatus; label: string }[] = [
   { status: "draft", label: "To review" },

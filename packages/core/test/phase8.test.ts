@@ -7,7 +7,7 @@ import { buildAxml, buildElf, buildProtoXml, buildZip, plistXml, writeTmp, type 
 
 const FIX = join(__dirname, "..", "..", "..", "fixtures");
 const NOW = new Date("2026-11-23T00:00:00Z");
-const tmp = mkdtempSync(join(tmpdir(), "shipcheck-p8-"));
+const tmp = mkdtempSync(join(tmpdir(), "okayed-p8-"));
 
 function scan(name: string, platform?: "ios" | "android"): ScanReport[] {
   return parseInput(join(FIX, name), { platform }).map((f) => runRules(f, { now: NOW }));

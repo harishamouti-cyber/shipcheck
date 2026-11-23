@@ -1,10 +1,10 @@
-import { toUploadPayload, type ScanReport, type UploadMeta, type UploadResult } from "@shipcheck/core";
+import { toUploadPayload, type ScanReport, type UploadMeta, type UploadResult } from "@okayed/core";
 
-/** Opt-in: send scan results (never source code) to a ShipCheck dashboard. */
+/** Opt-in: send scan results (never source code) to an Okayed dashboard. */
 export async function uploadReports(reports: ScanReport[], apiUrl: string, token: string, meta: UploadMeta): Promise<UploadResult> {
   const res = await fetch(`${apiUrl.replace(/\/$/, "")}/api/v1/scans`, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${token}`, "user-agent": "shipcheck-action" },
+    headers: { "content-type": "application/json", authorization: `Bearer ${token}`, "user-agent": "okayed-action" },
     body: JSON.stringify(toUploadPayload(reports, meta)),
     signal: AbortSignal.timeout(30_000),
   });

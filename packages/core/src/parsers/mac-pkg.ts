@@ -39,7 +39,7 @@ export function parsePkg(path: string, opts: { distribution?: MacDistribution } 
     else if (raw.subarray(0, 6).toString("latin1").startsWith("0707")) cpio = raw;
     else {
       const kind = raw.subarray(0, 4).toString("latin1") === "pbzx" ? "pbzx (LZMA)" : raw.subarray(0, 3).toString("latin1") === "BZh" ? "bzip2" : "an unknown format";
-      notAudited.push(`${p} is compressed with ${kind}, which ShipCheck can't unpack yet. Scan the .app instead.`);
+      notAudited.push(`${p} is compressed with ${kind}, which Okayed can't unpack yet. Scan the .app instead.`);
       continue;
     }
     entries.push(...parseCpio(cpio));

@@ -4,8 +4,8 @@ import { exists, readText } from "../util/fs.js";
 import { parseAppPrivacy, parseDataSafetyCsv } from "./parse.js";
 
 /** Where a repo keeps its store declarations so the CLI and Action can compare them offline. */
-export const APP_PRIVACY_FILE = ".shipcheck/app-privacy.json";
-export const DATA_SAFETY_FILE = ".shipcheck/data-safety.csv";
+export const APP_PRIVACY_FILE = ".okayed/app-privacy.json";
+export const DATA_SAFETY_FILE = ".okayed/data-safety.csv";
 
 /** Attach declarations found next to the scanned project. Problems become notAudited notes, never crashes. */
 export function attachDeclarationFiles(facts: AppFacts, root: string): AppFacts {

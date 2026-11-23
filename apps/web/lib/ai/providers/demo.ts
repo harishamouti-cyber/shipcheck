@@ -67,7 +67,7 @@ const EXPLAIN: Record<string, Template> = {
       "Open PrivacyInfo.xcprivacy for the app target.",
       "Add an NSPrivacyAccessedAPITypes entry for the category named in the finding.",
       "Choose the reason code from Apple's list that matches what your code does at that line.",
-      "Rebuild and re-run ShipCheck to confirm the finding is gone.",
+      "Rebuild and re-run Okayed to confirm the finding is gone.",
     ],
     code: {
       language: "xml",
@@ -196,7 +196,7 @@ const EXPLAIN: Record<string, Template> = {
       "If an SDK or plugin does use it, keep the key and make its text describe that feature.",
     ],
     code: { language: "json", fileHint: "app.json", snippet: "[\"expo-camera\", { \"microphonePermission\": false }]" },
-    caveats: "This is a hint, not a rejection on its own: SDKs can ask for resources in ways ShipCheck can't see.",
+    caveats: "This is a hint, not a rejection on its own: SDKs can ask for resources in ways Okayed can't see.",
   },
   "IOS-PRIV-004": {
     summary: "An ads or attribution SDK that can track people is linked, but App Tracking Transparency isn't set up.",
@@ -220,7 +220,7 @@ const EXPLAIN: Record<string, Template> = {
       "Tell subscribers that billing continues through Apple until they cancel.",
     ],
     code: { language: "swift", fileHint: "SettingsView.swift", snippet: "Button(\"Delete account\", role: .destructive) {\n    Task { try await api.deleteAccount() }\n}" },
-    caveats: "ShipCheck looks for deletion code and text; if yours is behind a web view, make sure reviewers can find it.",
+    caveats: "Okayed looks for deletion code and text; if yours is behind a web view, make sure reviewers can find it.",
   },
   "IOS-LOGIN-001": {
     summary: "The app offers Google, Facebook or another social login, but no privacy-focused alternative like Sign in with Apple.",
@@ -353,7 +353,7 @@ const EXPLAIN: Record<string, Template> = {
       "Remove LaunchAgents plists, LSSharedFileList and AppleScript login-item code.",
     ],
     code: { language: "swift", fileHint: "SettingsView.swift", snippet: "Toggle(\"Launch at login\", isOn: $launchAtLogin)\n    .onChange(of: launchAtLogin) { _, on in\n        try? on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()\n    }" },
-    caveats: "If the toggle lives only in a web page or onboarding screen ShipCheck can't read, mention it in review notes.",
+    caveats: "If the toggle lives only in a web page or onboarding screen Okayed can't read, mention it in review notes.",
   },
   "MAC-META-001": {
     summary: "The Mac listing mentions other platforms, or a screenshot isn't a size the Mac App Store accepts.",
@@ -429,7 +429,7 @@ const EXPLAIN: Record<string, Template> = {
       "Link to it from Settings or the sign-up screen.",
     ],
     code: { language: "swift", fileHint: "SettingsView.swift", snippet: "Link(\"Privacy Policy\", destination: URL(string: \"https://yourapp.com/privacy\")!)" },
-    caveats: "If the link only loads from your server at runtime, ShipCheck can't see it; this finding is then safe to ignore.",
+    caveats: "If the link only loads from your server at runtime, Okayed can't see it; this finding is then safe to ignore.",
   },
   "IOS-IAP-001": {
     summary: "People can buy subscriptions or unlocks, but there's no way to restore them on a new device.",
@@ -462,7 +462,7 @@ const EXPLAIN: Record<string, Template> = {
       "Review reports quickly and publish a contact address.",
     ],
     code: { language: "swift", fileHint: "PostMenu.swift", snippet: "Menu {\n    Button(\"Report post\", role: .destructive) { report(post) }\n    Button(\"Block user\") { block(post.author) }\n} label: { Image(systemName: \"ellipsis\") }" },
-    caveats: "If your report and block actions use other wording, ShipCheck may miss them; check the app yourself.",
+    caveats: "If your report and block actions use other wording, Okayed may miss them; check the app yourself.",
   },
   "AND-UGC-001": {
     summary: "People can post or chat, but the app is missing reporting or blocking tools.",
@@ -489,9 +489,9 @@ const EXPLAIN: Record<string, Template> = {
 };
 
 const GENERIC: Template = {
-  summary: "ShipCheck found an issue that reviewers commonly reject.",
+  summary: "Okayed found an issue that reviewers commonly reject.",
   why: "See the rule's guideline and official link below for the store's exact requirement.",
-  steps: ["Open the file named in the evidence.", "Apply the standard fix shown for this rule.", "Re-run ShipCheck to confirm the finding is gone."],
+  steps: ["Open the file named in the evidence.", "Apply the standard fix shown for this rule.", "Re-run Okayed to confirm the finding is gone."],
   code: { language: "", snippet: "" },
   caveats: "",
 };
@@ -517,7 +517,7 @@ function demoRejection(prompt: string): ParsedRejection {
     summary: `Demo mode found ${guidelines.length ? `guideline ${guidelines.join(", ")}` : "no guideline number"}${storeCodes.length ? ` and ${storeCodes.join(", ")}` : ""}. Add an AI key for a full plain-English breakdown.`,
     rootCause: "Demo mode only extracts the codes. With an AI provider configured, this explains what the reviewer objected to.",
     trigger: "Not analysed in demo mode.",
-    fix: "Open the linked ShipCheck rules below for the standard fix.",
+    fix: "Open the linked Okayed rules below for the standard fix.",
   };
 }
 
@@ -550,7 +550,7 @@ function demoReply(prompt: string): ReplyDraft {
 
 export class DemoProvider implements AiProvider {
   readonly name = "demo";
-  readonly model = "shipcheck-demo-v3";
+  readonly model = "okayed-demo-v3";
 
   async generate(req: AiRequest): Promise<AiResponse> {
     let value: unknown;

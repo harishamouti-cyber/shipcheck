@@ -1,4 +1,4 @@
-# ShipCheck — Competitor Research & Strategy Changes
+# Okayed — Competitor Research & Strategy Changes
 
 _Researched 2026-11-22. Re-check prices and rules each quarter._
 

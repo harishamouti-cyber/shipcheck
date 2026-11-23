@@ -61,7 +61,7 @@ export function AuthForm({ mode, next, notice }: { mode: "login" | "signup"; nex
       <p className="text-center text-[14px] text-ink-2">
         {mode === "login" ? (
           <>
-            New to ShipCheck? <Link href="/signup" className="font-medium text-ink underline">Create an account</Link>
+            New to Okayed? <Link href="/signup" className="font-medium text-ink underline">Create an account</Link>
           </>
         ) : (
           <>

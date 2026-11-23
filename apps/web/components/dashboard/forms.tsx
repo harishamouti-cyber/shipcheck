@@ -85,13 +85,13 @@ export function CreateTokenForm({ orgId, apiUrl }: { orgId: string; apiUrl: stri
       {state?.token && (
         <div className="space-y-3 rounded-[6px] border border-violet bg-[#f1eefc] p-4" role="status">
           <p className="text-[14px] font-medium text-ink">
-            Copy this token now. It won&apos;t be shown again; ShipCheck only keeps a hash of it.
+            Copy this token now. It won&apos;t be shown again; Okayed only keeps a hash of it.
           </p>
           <CopyCommand command={state.token} tone="sheet" />
           <p className="text-[14px] text-ink-2">Upload a scan from your project folder:</p>
           <CopyCommand
             tone="sheet"
-            command={`SHIPCHECK_TOKEN=${state.token} SHIPCHECK_API_URL=${apiUrl} npx shipcheck . --upload`}
+            command={`OKAYED_TOKEN=${state.token} OKAYED_API_URL=${apiUrl} npx okayed . --upload`}
           />
         </div>
       )}
@@ -121,7 +121,7 @@ export function AddMemberForm({ orgId, canAddOwner }: { orgId: string; canAddOwn
           {pending && <Loader2 className="animate-spin" />}Add member
         </Button>
       </div>
-      <p className="text-[13px] text-ink-3">They need a ShipCheck account first.</p>
+      <p className="text-[13px] text-ink-3">They need an Okayed account first.</p>
       <ErrorNote state={state} />
       {state?.ok && <p className="text-[14px] text-green-text">{state.ok}</p>}
     </form>

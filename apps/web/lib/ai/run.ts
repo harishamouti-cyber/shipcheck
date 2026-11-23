@@ -33,7 +33,7 @@ export async function runStructured<T>(
     }
     prompt = `${req.prompt}\n\n<previous_attempt_rejected>\nYour previous answer was rejected for these reasons:\n- ${lastErrors.join("\n- ")}\nAnswer again, following the schema and the citation rules exactly.\n</previous_attempt_rejected>`;
   }
-  throw new AiError(`The AI answer didn't pass ShipCheck's checks (${lastErrors.slice(0, 2).join("; ")}).`, "invalid_output");
+  throw new AiError(`The AI answer didn't pass Okayed's checks (${lastErrors.slice(0, 2).join("; ")}).`, "invalid_output");
 }
 
 /** Small helpers for hand-written validators. */

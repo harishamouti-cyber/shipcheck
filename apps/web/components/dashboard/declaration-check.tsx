@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, CircleCheck } from "lucide-react";
-import { BUILTIN_RULES, compareDeclaration, mismatchFinding, type DataUse } from "@shipcheck/core";
+import { BUILTIN_RULES, compareDeclaration, mismatchFinding, type DataUse } from "@okayed/core";
 import type { AppRow } from "@/lib/data";
 import { rowToDeclaration, type DeclarationRow } from "@/lib/store/declarations";
 import { timeAgo } from "@/lib/format";
@@ -38,7 +38,7 @@ export function DeclarationCheck({ slug, app, dataUse, declaration }: { slug: st
   if (!dataUse)
     return shell(
       <p className="text-[14.5px] text-ink-2">
-        This scan was made with an older ShipCheck that didn&apos;t record which SDKs and data types the build uses. Scan again to compare it with your {where}.
+        This scan was made with an older Okayed that didn&apos;t record which SDKs and data types the build uses. Scan again to compare it with your {where}.
       </p>,
     );
 

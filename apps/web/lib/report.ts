@@ -1,7 +1,7 @@
-import type { ScanReport, UploadMeta } from "@shipcheck/core";
+import type { ScanReport, UploadMeta } from "@okayed/core";
 import { sanitizeDataUse } from "./store/declarations";
 
-/** Check that untrusted JSON is shaped like a ShipCheck ScanReport before it reaches the database. */
+/** Check that untrusted JSON is shaped like an Okayed ScanReport before it reaches the database. */
 
 const PLATFORMS = ["ios", "macos", "android"];
 const SEVERITIES = ["blocker", "warning", "info"];

@@ -1,21 +1,45 @@
 {
-  "name": "shipcheck",
+  "name": "okayed",
   "version": "0.1.0",
-  "description": "Catch App Store and Google Play rejections before you submit. iOS + Android, runs in CI.",
+  "description": "Catch App Store, Mac App Store and Google Play rejections before you submit. Reads your project or built app (iOS, macOS, Android), runs in CI, fixes what's safe.",
   "license": "MIT",
   "type": "module",
-  "bin": { "shipcheck": "./dist/index.js" },
-  "files": ["dist"],
-  "keywords": ["app-store", "google-play", "ios", "android", "privacy-manifest", "ci", "review", "rejection"],
+  "bin": {
+    "okayed": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "app-store",
+    "google-play",
+    "mac-app-store",
+    "ios",
+    "macos",
+    "android",
+    "privacy-manifest",
+    "app-review",
+    "rejection",
+    "ci",
+    "github-action",
+    "notarization"
+  ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --clean --no-splitting",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@shipcheck/core": "workspace:*"
+    "bplist-parser": "0.3.2",
+    "fast-xml-parser": "5.2.5",
+    "plist": "3.1.0"
   },
   "devDependencies": {
+    "@okayed/core": "workspace:*",
     "tsup": "8.5.0"
-  }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "homepage": "https://okayed.dev"
 }

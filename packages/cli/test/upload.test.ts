@@ -14,7 +14,7 @@ let status = 201;
 
 const run = (args: string[], env: Record<string, string> = {}) =>
   new Promise<{ code: number | null; stderr: string; stdout: string }>((resolve) => {
-    const p = spawn("node", [CLI, ...args], { env: { ...process.env, SHIPCHECK_TOKEN: "", SHIPCHECK_API_URL: "", ...env } });
+    const p = spawn("node", [CLI, ...args], { env: { ...process.env, OKAYED_TOKEN: "", OKAYED_API_URL: "", ...env } });
     let stderr = "", stdout = "";
     p.stderr.on("data", (d) => (stderr += d));
     p.stdout.on("data", (d) => (stdout += d));
@@ -36,17 +36,17 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-describe("shipcheck --upload", () => {
+describe("okayed --upload", () => {
   it("uploads nothing without --upload", async () => {
     received = [];
-    await run([join(FIX, "ios-fail")], { SHIPCHECK_TOKEN: TOKEN, SHIPCHECK_API_URL: base });
+    await run([join(FIX, "ios-fail")], { OKAYED_TOKEN: TOKEN, OKAYED_API_URL: base });
     expect(received).toHaveLength(0);
   });
 
   it("posts results with the token and keeps the scan's exit code", async () => {
     received = [];
     status = 201;
-    const r = await run([join(FIX, "ios-fail"), "--upload"], { SHIPCHECK_TOKEN: TOKEN, SHIPCHECK_API_URL: base });
+    const r = await run([join(FIX, "ios-fail"), "--upload"], { OKAYED_TOKEN: TOKEN, OKAYED_API_URL: base });
     expect(r.code).toBe(1); // blockers still fail the run
     expect(r.stderr).toContain(`uploaded → ${base}/scans/s1`);
     expect(received).toHaveLength(1);
@@ -60,16 +60,16 @@ describe("shipcheck --upload", () => {
   });
 
   it("explains what is missing", async () => {
-    expect((await run([join(FIX, "ios-pass"), "--upload"], { SHIPCHECK_API_URL: base })).stderr).toContain("SHIPCHECK_TOKEN");
-    expect((await run([join(FIX, "ios-pass"), "--upload"], { SHIPCHECK_TOKEN: TOKEN })).stderr).toContain("SHIPCHECK_API_URL");
-    const insecure = await run([join(FIX, "ios-pass"), "--upload", "--api-url", "http://example.com"], { SHIPCHECK_TOKEN: TOKEN });
+    expect((await run([join(FIX, "ios-pass"), "--upload"], { OKAYED_API_URL: base })).stderr).toContain("OKAYED_TOKEN");
+    expect((await run([join(FIX, "ios-pass"), "--upload"], { OKAYED_TOKEN: TOKEN })).stderr).toContain("OKAYED_API_URL");
+    const insecure = await run([join(FIX, "ios-pass"), "--upload", "--api-url", "http://example.com"], { OKAYED_TOKEN: TOKEN });
     expect(insecure.code).toBe(2);
     expect(insecure.stderr).toContain("https://");
   });
 
   it("reports a rejected token and exits 2", async () => {
     status = 401;
-    const r = await run([join(FIX, "ios-pass"), "--upload"], { SHIPCHECK_TOKEN: TOKEN, SHIPCHECK_API_URL: base });
+    const r = await run([join(FIX, "ios-pass"), "--upload"], { OKAYED_TOKEN: TOKEN, OKAYED_API_URL: base });
     expect(r.code).toBe(2);
     expect(r.stderr).toContain("Invalid or revoked API token");
     status = 201;

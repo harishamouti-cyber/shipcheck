@@ -1,6 +1,6 @@
-# Runs the ShipCheck Action from this repo on the sample apps, so every PR shows
+# Runs the Okayed Action from this repo on the sample apps, so every PR shows
 # what customers see: one PR comment per app, inline annotations, and code-scanning alerts.
-name: ShipCheck demo
+name: Okayed demo
 on:
   pull_request:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   # security-events: write # add this (and remove upload-sarif: false) on a public repo or one with code scanning
 
 jobs:
-  shipcheck:
+  okayed:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -19,10 +19,10 @@ jobs:
         app: [fixtures/ios-fail, fixtures/android-fail, fixtures/flutter-app]
     steps:
       - uses: actions/checkout@v6
-      - id: shipcheck
+      - id: okayed
         uses: ./packages/action
         with:
           path: ${{ matrix.app }}
           fail-on: never        # demo: show findings without failing the build
           upload-sarif: false   # private repo without paid code scanning
-      - run: echo "Verdict ${{ steps.shipcheck.outputs.verdict }}, score ${{ steps.shipcheck.outputs.score }}"
+      - run: echo "Verdict ${{ steps.okayed.outputs.verdict }}, score ${{ steps.okayed.outputs.score }}"

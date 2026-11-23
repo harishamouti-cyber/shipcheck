@@ -1,4 +1,4 @@
-import { isBuiltInput, type ScanReport } from "@shipcheck/core";
+import { isBuiltInput, type ScanReport } from "@okayed/core";
 
 /** Escape data for a GitHub workflow command (::error file=...::message). */
 function escData(s: string): string {
@@ -55,7 +55,7 @@ export type CommentTarget = {
 };
 
 /**
- * Create the ShipCheck comment, or update it if one with the same marker exists.
+ * Create the Okayed comment, or update it if one with the same marker exists.
  * Returns "created" | "updated"; throws on API errors (caller decides whether that's fatal).
  */
 export async function upsertComment(target: CommentTarget, body: string, f: Fetch = fetch): Promise<"created" | "updated"> {
@@ -64,7 +64,7 @@ export async function upsertComment(target: CommentTarget, body: string, f: Fetc
     accept: "application/vnd.github+json",
     "x-github-api-version": "2022-11-28",
     "content-type": "application/json",
-    "user-agent": "shipcheck-action",
+    "user-agent": "okayed-action",
   };
   const base = `${target.apiUrl.replace(/\/$/, "")}/repos/${target.repo}/issues`;
   let existing: number | undefined;

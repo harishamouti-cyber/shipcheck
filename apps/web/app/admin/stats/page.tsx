@@ -19,7 +19,7 @@ export default async function StatsPage() {
   return (
     <main className="mx-auto max-w-[1080px] px-4 py-10 sm:px-6">
       <h1 className="font-display text-[34px] font-extrabold leading-none tracking-[-0.03em]">Rule stats</h1>
-      <p className="mt-3 max-w-[62ch] text-[15.5px] text-ink-2">How often real rejections hit each rule, and how many of them ShipCheck caught first.</p>
+      <p className="mt-3 max-w-[62ch] text-[15.5px] text-ink-2">How often real rejections hit each rule, and how many of them Okayed caught first.</p>
 
       <section className="mt-8 grid gap-px overflow-hidden rounded-[6px] border border-ink bg-ink lg:grid-cols-[1.1fr_1fr]" aria-label="Accuracy">
         <div className="bg-sheet p-6">

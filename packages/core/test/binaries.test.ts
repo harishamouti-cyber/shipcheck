@@ -7,7 +7,7 @@ import { minLoadAlignment } from "../src/util/elf.js";
 import { buildAxml, buildElf, buildZip, plistXml, writeTmp, type El } from "./builders.js";
 
 const NOW = new Date("2026-11-22T00:00:00Z");
-const tmp = mkdtempSync(join(tmpdir(), "shipcheck-"));
+const tmp = mkdtempSync(join(tmpdir(), "okayed-"));
 
 const manifest = (targetSdk: number, extra: El[] = [], services: El[] = []): El => ({
   tag: "manifest",
