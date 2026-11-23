@@ -4,8 +4,9 @@
 iOS, macOS and Android, all in one tool, running in your CI on every pull request.
 
 ```bash
-npx shipcheck ./MyApp            # Xcode, Android, Flutter or React Native project
+npx shipcheck ./MyApp            # Xcode (iOS or macOS), Android, Flutter, React Native or Expo project
 npx shipcheck build/MyApp.ipa    # or a built .ipa / .apk / .aab
+npx shipcheck MyMacApp.app       # a built Mac app, a .zip of one, or a .pkg installer
 ```
 
 - **Code rules decide, not AI.** Every pass/fail comes from a plain, readable rule. No guessing.
@@ -32,22 +33,67 @@ See [packages/action](packages/action/README.md).
 
 ## What it checks today
 
+### iPhone, iPad and Mac (shared Apple rules)
+
 | Rule | What | Severity |
 |---|---|---|
-| IOS-PERM-001 | Code asks for camera/location/contacts/… but the Info.plist purpose string is missing (ITMS-90683) | blocker |
-| IOS-PERM-002 | Purpose string empty, placeholder, or vague | warning |
-| IOS-PRIV-001 | No app privacy manifest (PrivacyInfo.xcprivacy), or it isn't in the build | blocker |
-| IOS-PRIV-002 | Required-reason API used (UserDefaults, file timestamps, boot time, disk space, keyboards) but not declared (ITMS-91053) | blocker |
-| IOS-PRIV-003 | SDK on Apple's list ships no privacy manifest (ITMS-91061) | blocker |
-| IOS-PRIV-005 | Data the build collects (privacy manifests, known SDKs) is missing from the App Store privacy label | blocker |
-| IOS-EXP-001 | `ITSAppUsesNonExemptEncryption` missing | info |
-| IOS-META-001 | Listing mentions Android, placeholder text, over-length fields, bad URLs | warning |
-| AND-SDK-001 | targetSdk below Play's requirement for the form factor | blocker |
-| AND-FGS-001 | Foreground service missing its type or FOREGROUND_SERVICE_* permission | blocker |
+| IOS-PERM-001 | Protected resource used without a purpose string (ITMS-90683) | blocker |
+| IOS-PERM-002 | Purpose string is empty, a placeholder, or too vague | warning |
+| IOS-PERM-003 | Purpose string for a resource the app doesn't seem to use | info |
+| IOS-PRIV-001 | App has no privacy manifest (PrivacyInfo.xcprivacy) (ITMS-91053) | blocker |
+| IOS-PRIV-002 | Required-reason API used but not declared in the privacy manifest (ITMS-91053) | blocker |
+| IOS-PRIV-003 | Commonly used SDK ships without a privacy manifest (ITMS-91061) | blocker |
+| IOS-PRIV-004 | Tracking SDK without App Tracking Transparency set up | warning |
+| IOS-PRIV-005 | Data the build collects is missing from the App Store privacy label | blocker |
+| IOS-ACCT-001 | Account creation without in-app account deletion | warning |
+| IOS-LOGIN-001 | Social login without an equivalent privacy-focused login | warning |
+| IOS-AI-001 | Data sent to a third-party AI without a consent screen | warning |
+| IOS-EXP-001 | Export compliance key missing (ITSAppUsesNonExemptEncryption) | info |
+| IOS-META-001 | App Store listing text problems | warning |
+
+On macOS these use the Mac purpose-string keys (e.g. `NSLocationUsageDescription`), and the required-reason API
+rules stand down: Apple asks for those declarations on iOS, iPadOS, tvOS, visionOS and watchOS only.
+
+### Mac App Store
+
+| Rule | What | Severity |
+|---|---|---|
+| MAC-SBX-001 | App Sandbox is not enabled (ITMS-90296) | blocker |
+| MAC-SBX-002 | Uses App Sandbox temporary-exception entitlements | warning |
+| MAC-SBX-003 | Sandbox entitlements don't match what the app uses | warning |
+| MAC-SELF-001 | Bundles an installer or kext, or installs outside its container | blocker |
+| MAC-CODE-001 | Runs or loads code that isn't part of the app | warning |
+| MAC-UPD-001 | Includes its own auto-updater | blocker |
+| MAC-SIGN-001 | Code isn't signed, or is signed by different teams | blocker |
+| MAC-LOGIN-001 | Starts at login without the approved API or the user's consent | warning |
+| MAC-META-001 | Mac listing mentions other platforms, or screenshots aren't a Mac size | warning |
+
+### Mac apps sold outside the store (Developer ID)
+
+| Rule | What | Severity |
+|---|---|---|
+| MAC-DIST-001 | Hardened Runtime is off (outside the store) | blocker |
+| MAC-DIST-002 | Not signed with Developer ID and a secure timestamp (outside the store) | blocker |
+| MAC-DIST-003 | Other notarization problems (debug entitlement, old SDK, no stapled ticket) | blocker |
+
+ShipCheck picks the Mac rule set from, in order: `--distribution app-store|direct` (or `--outside-store`),
+`.shipcheck/config.json` (`{ "distribution": "direct" }`), the app's signing certificate (Developer ID means direct), else the Mac App Store.
+Code signatures, entitlements, Hardened Runtime and timestamps are read straight from the binaries, so no Mac is needed:
+it runs the same on Linux CI. Electron apps' own JavaScript (`app.asar`) is searched too, and iPad apps with Mac Catalyst get a macOS report as well.
+
+### Android
+
+| Rule | What | Severity |
+|---|---|---|
+| AND-SDK-001 | targetSdkVersion below Google Play's requirement (Play Console: target API level) | blocker |
+| AND-SDK-002 | Next target API deadline is within 90 days | info |
+| AND-FGS-001 | Foreground service type or permission missing | blocker |
 | AND-PERM-001 | Sensitive permission needs a Play Console declaration | warning |
-| AND-BILL-001 | Play Billing Library older than the required version | blocker |
-| AND-16KB-001 | 64-bit native libraries not 16 KB page aligned | warning → blocker on 2027-02-01 |
-| AND-DS-001 | Data the build collects (known SDKs, permissions) is missing from the Play Data safety form | blocker |
+| AND-PERM-002 | Permission declared but not used | info |
+| AND-BILL-001 | Google Play Billing Library is too old (Play Console: Billing Library version) | blocker |
+| AND-16KB-001 | Native libraries not aligned for 16 KB memory pages (Play Console: 16 KB page size) | blocker |
+| AND-DS-001 | Data the build collects is missing from the Google Play Data safety form | blocker |
+| AND-AI-001 | Generative AI without an in-app way to report content | warning |
 
 IOS-PRIV-005 and AND-DS-001 compare the build with what you declared to the store. Neither store has an
 API that can read these declarations, so keep a copy next to your project (or add it in the dashboard):
@@ -68,7 +114,8 @@ Run `npx shipcheck --rules` for the full list. Deadlines and API levels live in
 -f, --format    text | json | markdown | sarif
 -o, --output    write report to a file
     --sarif     also write SARIF (GitHub code scanning)
--p, --platform  ios | android
+-p, --platform  ios | macos | android
+    --distribution  app-store | direct   (macOS; --outside-store is the same as direct)
     --fail-on   blocker | warning | never
     --disable   IOS-EXP-001,AND-PERM-001
     --upload    send results (never code) to your dashboard; needs SHIPCHECK_TOKEN and SHIPCHECK_API_URL
@@ -87,6 +134,6 @@ Dashboard (`apps/web`, Next.js + Supabase): copy `apps/web/.env.example` to `app
 `pnpm --filter @shipcheck/web dev` and open http://localhost:3010. Database tests (RLS, upload API) run in-process with PGlite; no Docker needed.
 
 Structure: `apps/web` (dashboard + upload API), `packages/core` (parsers + rules, no network), `packages/cli`, `packages/action` (GitHub Action; commit `dist/` after building), `fixtures/` (pass/fail sample apps),
-`rules-db/` (rule seed for the database), `docs/STRATEGY.md` (competitors and product decisions).
+`rules-db/` (rule seed for the database), `docs/STRATEGY.md` (competitors and product decisions), `docs/PRE-LAUNCH.md` (what to do before going live).
 
 > ShipCheck reduces rejection risk. It can't guarantee approval.

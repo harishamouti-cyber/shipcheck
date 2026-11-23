@@ -44,6 +44,15 @@ One job scans both `ios/` and `android/`. To get a comment per platform, use a m
           platform: ${{ matrix.platform }}
 ```
 
+### A Mac app sold outside the Mac App Store
+
+```yaml
+      - uses: shipcheck/action@v1
+        with:
+          platform: macos
+          distribution: direct   # checks Hardened Runtime, Developer ID signing and notarization readiness
+```
+
 ### Scan a built binary
 
 ```yaml
@@ -57,8 +66,9 @@ One job scans both `ios/` and `android/`. To get a comment per platform, use a m
 
 | Input | Default | Description |
 |---|---|---|
-| `path` | `.` | Project folder, `.ipa`, `.apk` or `.aab`, relative to the repo root |
-| `platform` | | `ios` or `android` to scan one side only |
+| `path` | `.` | Project folder, `.ipa`, `.apk`, `.aab`, a macOS `.app` (or `.zip` of one) or `.pkg`, relative to the repo root |
+| `platform` | | `ios`, `macos` or `android` to scan one platform only |
+| `distribution` | | macOS: `app-store` (Mac App Store rules) or `direct` (Developer ID, Hardened Runtime, notarization). Default: `.shipcheck/config.json`, else the signing certificate, else `app-store` |
 | `fail-on` | `blocker` | `blocker`, `warning` or `never` |
 | `comment` | `true` | Post/update a PR comment |
 | `annotations` | `true` | Inline annotations on changed files |
