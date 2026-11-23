@@ -14,6 +14,19 @@ npx shipcheck MyMacApp.app       # a built Mac app, a .zip of one, or a .pkg ins
 - **Stays on your machine.** The CLI scans locally and uploads nothing unless you pass `--upload` (results only, never code).
 - **Exit code 1 on blockers**, so CI fails before the store does.
 
+## Fix it for me
+
+```bash
+npx shipcheck fix ./MyApp            # see what can be fixed
+npx shipcheck fix ./MyApp --write    # apply it
+```
+
+ShipCheck makes the mechanical fixes itself:
+- It creates or updates the app's privacy manifest with the required-reason APIs your code uses, and adds the file to the Xcode target.
+- It adds missing Android foreground-service permissions.
+
+Anything that's a statement to Apple or Google stays with you, listed with the exact file, line and fix: purpose-string wording, export compliance, and the data you collect.
+
 ## GitHub Action
 
 ```yaml

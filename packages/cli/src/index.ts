@@ -4,6 +4,8 @@ import { writeFileSync } from "node:fs";
 import { uploadReports, gitMeta } from "./upload.js";
 import {
   BUILTIN_RULES,
+  applyFixes,
+  planFixes,
   VERSION,
   parseInput,
   runRules,
@@ -20,6 +22,7 @@ ShipCheck ${VERSION} — catch App Store & Google Play rejections before you sub
 
 Usage
   npx shipcheck [path] [options]
+  npx shipcheck fix [path] [--write]   Fix what can be fixed safely; list the rest
 
   path            Project folder (Xcode, Android, Flutter, React Native, Expo), .ipa, .apk, .aab,
                   a macOS .app (or a .zip of one) or .pkg. Default: .
@@ -69,6 +72,7 @@ async function main(): Promise<number> {
         "api-url": { type: "string" },
         "app-name": { type: "string" },
         version: { type: "boolean", short: "v" },
+        write: { type: "boolean" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -92,6 +96,7 @@ async function main(): Promise<number> {
   const distribution = o["outside-store"] ? "direct" : (o.distribution as MacDistribution | undefined);
   if (distribution && distribution !== "app-store" && distribution !== "direct") return fail(`Unknown --distribution ${distribution} (use app-store or direct)`);
 
+  if (args.positionals[0] === "fix") return runFix(args.positionals[1] ?? ".", { platform, distribution, write: !!o.write });
   const target = args.positionals[0] ?? ".";
   const token = o.token ? String(o.token) : process.env.SHIPCHECK_TOKEN;
   const apiUrl = o["api-url"] ? String(o["api-url"]) : process.env.SHIPCHECK_API_URL;
@@ -137,6 +142,43 @@ async function main(): Promise<number> {
   if (failOn === "blocker" && blockers) return 1;
   if (failOn === "warning" && (blockers || warnings)) return 1;
   return 0;
+}
+
+/**
+ * `shipcheck fix`: show (or with --write, apply) the mechanical fixes, then list what needs a person.
+ * Exit 0 when nothing is left that blocks, 1 when blockers remain after the fixes.
+ */
+function runFix(target: string, opts: { platform?: Platform; distribution?: MacDistribution; write: boolean }): number {
+  let total = 0;
+  let blockersLeft = 0;
+  try {
+    for (const facts of parseInput(target, { platform: opts.platform, distribution: opts.distribution })) {
+      const report = runRules(facts);
+      const plan = planFixes(facts, report);
+      print(`\nShipCheck fix · ${facts.platform}${facts.module ? ` (${facts.module})` : ""} · ${facts.bundleId ?? facts.root}`);
+      if (plan.actions.length) {
+        print(opts.write ? "\n  Fixed:" : "\n  Can fix (run again with --write):");
+        for (const a of plan.actions) {
+          print(`    ${opts.write ? "✔" : "•"} ${a.summary}  [${a.ruleId}]  ${a.kind === "create" ? "new " : ""}${a.file}`);
+          for (const n of a.notes) print(`        – ${n}`);
+        }
+        if (opts.write) applyFixes(facts.root, plan.actions);
+        total += plan.actions.length;
+      } else print("\n  Nothing ShipCheck can fix automatically.");
+      if (plan.manual.length) {
+        print("\n  Needs you:");
+        for (const m of plan.manual) {
+          const sev = report.findings.find((f) => f.ruleId === m.ruleId && f.message === m.message)?.severity ?? "info";
+          if (sev === "blocker") blockersLeft++;
+          print(`    ${sev === "blocker" ? "✖" : sev === "warning" ? "▲" : "●"} ${m.ruleId}  ${m.message}${m.where ? `\n        at ${m.where}` : ""}\n        Fix: ${m.fix}`);
+        }
+      }
+    }
+  } catch (e) {
+    return fail((e as Error).message);
+  }
+  print(`\n${opts.write ? `Applied ${total} fix${total === 1 ? "" : "es"}.` : total ? `${total} fix${total === 1 ? "" : "es"} ready: run \`npx shipcheck fix ${target} --write\`.` : ""} ${blockersLeft ? `${blockersLeft} blocker${blockersLeft === 1 ? "" : "s"} still need${blockersLeft === 1 ? "s" : ""} you.` : ""}`.trim());
+  return blockersLeft ? 1 : 0;
 }
 
 function print(s: string) {

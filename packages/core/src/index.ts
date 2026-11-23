@@ -20,6 +20,7 @@ export { APPLE_DATA_TYPES, appleDataType, appleLabel, type AppleDataType } from 
 export { PLAY_DATA_TYPES, playDataType, playLabel, type PlayDataType } from "./declarations/play-types.js";
 export { APP_PRIVACY_FILE, DATA_SAFETY_FILE } from "./declarations/load.js";
 export { BUILTIN_RULES } from "./rules/index.js";
+export { planFixes, applyFixes, type FixAction, type FixPlan, type ManualStep } from "./fix/index.js";
 export { SDK_SIGNATURES } from "./sdk-signatures.js";
 export { APPLE_LISTED_SDKS } from "./knowledge/apple-sdk-list.js";
 export { toText } from "./report/text.js";
