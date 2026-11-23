@@ -15,6 +15,7 @@ export const IOS_EXP_001: Rule = {
     const ios = facts.ios;
     if (!ios) return [];
     if (facts.inputKind === "xcode-project" && !ios.infoPlistPath && !ios.pbxprojText) return [];
+    if (facts.inputKind === "expo-config" && !ios.infoPlistPath) return [];
     if ("ITSAppUsesNonExemptEncryption" in ios.infoPlist) return [];
     return [{
       severity: "info",

@@ -1,0 +1,9 @@
+PODS:
+  - Adjust (5.0.1)
+  - GoogleSignIn (7.1.0)
+
+DEPENDENCIES:
+  - Adjust
+  - GoogleSignIn
+
+COCOAPODS: 1.15.2

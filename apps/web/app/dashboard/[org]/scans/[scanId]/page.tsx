@@ -79,8 +79,9 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
           <ControlStrip className="hidden sm:flex" />
         </div>
         <div className="grid gap-8 p-5 sm:p-7 lg:grid-cols-[1fr_auto]">
-          <div>
-            <h1 className="font-display text-[36px] font-extrabold leading-none tracking-[-0.03em]">{app.name}</h1>
+          <div className="min-w-0">
+            {/* Uploaded apps are named by bundle id, which has no spaces: let it wrap on phones. */}
+            <h1 className="font-display text-[36px] font-extrabold leading-none tracking-[-0.03em] [overflow-wrap:anywhere]">{app.name}</h1>
             <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-3 text-[14px] sm:grid-cols-4">
               {meta.map(([k, v]) => (
                 <div key={k} className="min-w-0">
@@ -90,7 +91,7 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
               ))}
             </dl>
           </div>
-          <div className="flex items-center gap-8 lg:flex-col lg:items-end lg:gap-4">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4 lg:flex-col lg:flex-nowrap lg:items-end lg:gap-4">
             <VerdictStamp
               verdict={shown.verdict}
               detail={`${scan.blocker_count + declBlockers} BLOCKERS · ${scan.warning_count + declMismatches.length - declBlockers} WARNINGS`}

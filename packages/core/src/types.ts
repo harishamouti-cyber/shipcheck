@@ -7,7 +7,10 @@ export type InputKind =
   | "xcode-project"
   | "ipa"
   | "android-project"
-  | "apk";
+  | "apk"
+  | "aab"
+  /** Expo managed project read from app.json (no ios/ or android/ folder yet). */
+  | "expo-config";
 
 export type Framework = "native" | "flutter" | "react-native" | "expo" | "unknown";
 
@@ -47,8 +50,11 @@ export type CodeUsage = {
   key: string;
   symbol: string;
   evidence: Evidence;
-  /** "code" = found in app source/binary. "sdk" = implied by a linked SDK. */
-  origin: "code" | "binary" | "sdk";
+  /**
+   * "code" = native app source. "plugin" = Dart/JS code calls a Flutter/React Native plugin that asks for it.
+   * "binary" = symbol in a built binary. "sdk" = implied by a linked SDK.
+   */
+  origin: "code" | "plugin" | "binary" | "sdk";
 };
 
 export type ListingField = {
@@ -117,10 +123,40 @@ export type DataUseSource = {
 /** What the build handles, in the target store's vocabulary. Uploaded with results (SDK and type names only). */
 export type DataUse = { store: "app_store" | "google_play"; sources: DataUseSource[] };
 
+/** One place a signal was found (app code, a dependency, or text inside a built binary). */
+export type Signal = { id: string; name: string; evidence: Evidence; via: "code" | "dependency" | "binary" | "config" };
+
+/**
+ * Behaviour the rules care about, found by searching the app's own code in the language its
+ * framework uses (Swift/Obj-C, Kotlin/Java, Dart, JS/TS), its UI strings, its dependencies,
+ * or the text inside a built binary. Heuristic: rules that use it say "likely".
+ */
+export type AppSignals = {
+  /** False when no app code or binary text could be searched; rules then stay silent. */
+  codeScanned: boolean;
+  /** What was searched, e.g. ["Swift", "Dart"] or ["JS bundle"]. */
+  searched: string[];
+  accountCreation: Signal[];
+  accountDeletion: Signal[];
+  /** Third-party / social login (Google, Facebook…), guideline 4.8. */
+  thirdPartyLogin: Signal[];
+  /** A login option with 4.8's privacy features (Sign in with Apple). */
+  privacyLogin: Signal[];
+  /** Calls or SDKs of third-party AI providers. */
+  aiProviders: Signal[];
+  /** UI text asking permission before sending data to an AI provider. */
+  aiConsent: Signal[];
+  /** UI for reporting / flagging AI output. */
+  aiReporting: Signal[];
+};
+
 export type AppFacts = {
   platform: Platform;
   inputKind: InputKind;
   framework: Framework;
+  /** Why we think the framework is what it is (pubspec.yaml, libflutter.so, main.jsbundle…). */
+  frameworkEvidence?: Evidence;
+  signals?: AppSignals;
   /** Absolute path that was scanned. Evidence paths are relative to this. */
   root: string;
   /** Gradle module path when a repo has more than one app (e.g. "app", "app-wearos"). */
@@ -139,6 +175,8 @@ export type AppFacts = {
     infoPlistKeyEvidence?: Record<string, Evidence>;
     privacyManifests: { path: string; owner: "app" | string; data: PrivacyManifest; inBuild?: boolean }[];
     linkedSdks: DetectedSdk[];
+    /** Every dependency name we saw (pods, SPM, npm, pub), known to the SDK table or not. */
+    allDependencies?: string[];
     entitlements: Record<string, unknown>;
     usesRequiredReasonApis: CodeUsage[];
     usesProtectedResources: CodeUsage[];
@@ -154,9 +192,16 @@ export type AppFacts = {
     formFactor: "phone" | "wear" | "tv" | "auto" | "xr";
     permissions: string[];
     linkedSdks: DetectedSdk[];
+    /** Every dependency name we saw (Gradle, npm, pub), known to the SDK table or not. */
+    allDependencies?: string[];
     playBillingVersion?: string;
     playBillingEvidence?: Evidence;
     nativeLibs: NativeLib[];
+    /**
+     * Declared permissions with evidence that the app (code, a plugin, or a dependency) uses them.
+     * Only filled when source is available; keys are full permission names.
+     */
+    permissionUsage?: Record<string, Evidence>;
     /** Source files that call startForeground(), keyed by simple class name. */
     startForegroundClasses: string[];
     hasSource: boolean;

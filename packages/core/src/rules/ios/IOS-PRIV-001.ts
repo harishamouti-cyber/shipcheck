@@ -14,7 +14,8 @@ export const IOS_PRIV_001: Rule = {
   lastVerified: VERIFIED,
   check(facts) {
     const ios = facts.ios;
-    if (!ios) return [];
+    // Expo managed: manifests are assembled at prebuild (listed in notAudited instead).
+    if (!ios || facts.inputKind === "expo-config") return [];
     const appManifests = ios.privacyManifests.filter((m) => m.owner === "app");
     const usesRequired = ios.usesRequiredReasonApis.filter((u) => u.origin !== "sdk");
     const out: F[] = [];

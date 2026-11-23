@@ -1,0 +1,9 @@
+apply plugin: "com.android.application"
+android {
+    namespace "com.example.askrn"
+    defaultConfig {
+        applicationId "com.example.askrn"
+        targetSdkVersion 36
+        versionName "1.0.0"
+    }
+}

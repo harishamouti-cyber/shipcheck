@@ -5,7 +5,7 @@ iOS, macOS and Android, all in one tool, running in your CI on every pull reques
 
 ```bash
 npx shipcheck ./MyApp            # Xcode, Android, Flutter or React Native project
-npx shipcheck build/MyApp.ipa    # or a built .ipa / .apk
+npx shipcheck build/MyApp.ipa    # or a built .ipa / .apk / .aab
 ```
 
 - **Code rules decide, not AI.** Every pass/fail comes from a plain, readable rule. No guessing.

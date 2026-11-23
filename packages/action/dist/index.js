@@ -190,9 +190,9 @@ var require_dom = __commonJS({
     function splitOnASCIIWhitespace(input) {
       return input ? input.split(/[\t\n\f\r ]+/).filter(notEmptyString) : [];
     }
-    function orderedSetReducer(current, element) {
-      if (!current.hasOwnProperty(element)) {
-        current[element] = true;
+    function orderedSetReducer(current, element2) {
+      if (!current.hasOwnProperty(element2)) {
+        current[element2] = true;
       }
       return current;
     }
@@ -202,8 +202,8 @@ var require_dom = __commonJS({
       return Object.keys(list2.reduce(orderedSetReducer, {}));
     }
     function arrayIncludes(list2) {
-      return function(element) {
-        return list2 && list2.indexOf(element) !== -1;
+      return function(element2) {
+        return list2 && list2.indexOf(element2) !== -1;
       };
     }
     function copy(src, dest) {
@@ -5192,8 +5192,8 @@ var require_XMLDOMStringList = __commonJS({
           }
           // Test if a string is part of this DOMStringList.
           // `str` the string to look for
-          contains(str3) {
-            return this.arr.indexOf(str3) !== -1;
+          contains(str4) {
+            return this.arr.indexOf(str4) !== -1;
           }
         }
         ;
@@ -6501,20 +6501,20 @@ var require_XMLText = __commonJS({
         });
         Object.defineProperty(XMLText2.prototype, "wholeText", {
           get: function() {
-            var next, prev, str3;
-            str3 = "";
+            var next, prev, str4;
+            str4 = "";
             prev = this.previousSibling;
             while (prev) {
-              str3 = prev.data + str3;
+              str4 = prev.data + str4;
               prev = prev.previousSibling;
             }
-            str3 += this.data;
+            str4 += this.data;
             next = this.nextSibling;
             while (next) {
-              str3 = str3 + next.data;
+              str4 = str4 + next.data;
               next = next.nextSibling;
             }
-            return str3;
+            return str4;
           }
         });
         return XMLText2;
@@ -7443,17 +7443,17 @@ var require_XMLNode = __commonJS({
         });
         Object.defineProperty(XMLNode2.prototype, "textContent", {
           get: function() {
-            var child, j, len, ref1, str3;
+            var child, j, len, ref1, str4;
             if (this.nodeType === NodeType.Element || this.nodeType === NodeType.DocumentFragment) {
-              str3 = "";
+              str4 = "";
               ref1 = this.children;
               for (j = 0, len = ref1.length; j < len; j++) {
                 child = ref1[j];
                 if (child.textContent) {
-                  str3 += child.textContent;
+                  str4 += child.textContent;
                 }
               }
-              return str3;
+              return str4;
             } else {
               return null;
             }
@@ -7629,61 +7629,61 @@ var require_XMLStringifier = __commonJS({
             }
             return this.assertLegalChar("" + val || "");
           }
-          assertLegalChar(str3) {
+          assertLegalChar(str4) {
             var regex, res;
             if (this.options.noValidation) {
-              return str3;
+              return str4;
             }
             if (this.options.version === "1.0") {
               regex = /[\0-\x08\x0B\f\x0E-\x1F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/g;
               if (this.options.invalidCharReplacement !== void 0) {
-                str3 = str3.replace(regex, this.options.invalidCharReplacement);
-              } else if (res = str3.match(regex)) {
-                throw new Error(`Invalid character in string: ${str3} at index ${res.index}`);
+                str4 = str4.replace(regex, this.options.invalidCharReplacement);
+              } else if (res = str4.match(regex)) {
+                throw new Error(`Invalid character in string: ${str4} at index ${res.index}`);
               }
             } else if (this.options.version === "1.1") {
               regex = /[\0\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/g;
               if (this.options.invalidCharReplacement !== void 0) {
-                str3 = str3.replace(regex, this.options.invalidCharReplacement);
-              } else if (res = str3.match(regex)) {
-                throw new Error(`Invalid character in string: ${str3} at index ${res.index}`);
+                str4 = str4.replace(regex, this.options.invalidCharReplacement);
+              } else if (res = str4.match(regex)) {
+                throw new Error(`Invalid character in string: ${str4} at index ${res.index}`);
               }
             }
-            return str3;
+            return str4;
           }
-          assertLegalName(str3) {
+          assertLegalName(str4) {
             var regex;
             if (this.options.noValidation) {
-              return str3;
+              return str4;
             }
-            str3 = this.assertLegalChar(str3);
+            str4 = this.assertLegalChar(str4);
             regex = /^([:A-Z_a-z\xC0-\xD6\xD8-\xF6\xF8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]|[\uD800-\uDB7F][\uDC00-\uDFFF])([\x2D\.0-:A-Z_a-z\xB7\xC0-\xD6\xD8-\xF6\xF8-\u037D\u037F-\u1FFF\u200C\u200D\u203F\u2040\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]|[\uD800-\uDB7F][\uDC00-\uDFFF])*$/;
-            if (!str3.match(regex)) {
-              throw new Error(`Invalid character in name: ${str3}`);
+            if (!str4.match(regex)) {
+              throw new Error(`Invalid character in name: ${str4}`);
             }
-            return str3;
+            return str4;
           }
           // Escapes special characters in text
           // See http://www.w3.org/TR/2000/WD-xml-c14n-20000119.html#charescaping
           // `str` the string to escape
-          textEscape(str3) {
+          textEscape(str4) {
             var ampregex;
             if (this.options.noValidation) {
-              return str3;
+              return str4;
             }
             ampregex = this.options.noDoubleEncoding ? /(?!&(lt|gt|amp|apos|quot);)&/g : /&/g;
-            return str3.replace(ampregex, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r/g, "&#xD;");
+            return str4.replace(ampregex, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r/g, "&#xD;");
           }
           // Escapes special characters in attribute values
           // See http://www.w3.org/TR/2000/WD-xml-c14n-20000119.html#charescaping
           // `str` the string to escape
-          attEscape(str3) {
+          attEscape(str4) {
             var ampregex;
             if (this.options.noValidation) {
-              return str3;
+              return str4;
             }
             ampregex = this.options.noDoubleEncoding ? /(?!&(lt|gt|amp|apos|quot);)&/g : /&/g;
-            return str3.replace(ampregex, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;").replace(/\t/g, "&#x9;").replace(/\n/g, "&#xA;").replace(/\r/g, "&#xD;");
+            return str4.replace(ampregex, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;").replace(/\t/g, "&#x9;").replace(/\n/g, "&#xA;").replace(/\r/g, "&#xD;");
           }
         }
         ;
@@ -10449,13 +10449,13 @@ var require_BigInteger = __commonJS({
       BigInteger.prototype.toString = function(radix, alphabet) {
         if (radix === undefined2) radix = 10;
         if (radix !== 10 || alphabet) return toBaseString(this, radix, alphabet);
-        var v = this.value, l = v.length, str3 = String(v[--l]), zeros = "0000000", digit;
+        var v = this.value, l = v.length, str4 = String(v[--l]), zeros = "0000000", digit;
         while (--l >= 0) {
           digit = String(v[l]);
-          str3 += zeros.slice(digit.length) + digit;
+          str4 += zeros.slice(digit.length) + digit;
         }
         var sign = this.sign ? "-" : "";
-        return sign + str3;
+        return sign + str4;
       };
       SmallInteger.prototype.toString = function(radix, alphabet) {
         if (radix === undefined2) radix = 10;
@@ -10698,7 +10698,7 @@ var require_bplistParser = __commonJS({
           }
         }
         function bufferToHexString(buffer2) {
-          let str3 = "";
+          let str4 = "";
           let i;
           for (i = 0; i < buffer2.length; i++) {
             if (buffer2[i] != 0) {
@@ -10707,17 +10707,17 @@ var require_bplistParser = __commonJS({
           }
           for (; i < buffer2.length; i++) {
             const part = "00" + buffer2[i].toString(16);
-            str3 += part.substr(part.length - 2);
+            str4 += part.substr(part.length - 2);
           }
-          return str3;
+          return str4;
         }
         function parseInteger() {
           const length = Math.pow(2, objInfo);
           if (length < exports2.maxObjectSize) {
             const data = buffer.slice(offset + 1, offset + 1 + length);
             if (length === 16) {
-              const str3 = bufferToHexString(data);
-              return bigInt(str3, 16);
+              const str4 = bufferToHexString(data);
+              return bigInt(str4, 16);
             }
             return data.reduce((acc, curr) => {
               acc <<= 8;
@@ -10904,7 +10904,7 @@ var require_bplistParser = __commonJS({
 
 // src/index.ts
 import { appendFileSync, readFileSync as readFileSync4, writeFileSync } from "fs";
-import { join as join7, relative as relative2, resolve as resolve2 } from "path";
+import { join as join9, relative as relative2, resolve as resolve2 } from "path";
 
 // ../core/dist/index.js
 var import_plist = __toESM(require_plist(), 1);
@@ -10913,14 +10913,15 @@ import { readdirSync as readdirSync5, statSync as statSync5 } from "fs";
 import { join as join2 } from "path";
 import { readdirSync, statSync, readFileSync, existsSync } from "fs";
 import { join, relative, sep } from "path";
-import { join as join6, resolve } from "path";
+import { join as join8, resolve } from "path";
 import { readdirSync as readdirSync3, statSync as statSync3 } from "fs";
-import { basename as basename2, dirname, join as join4 } from "path";
-import { readdirSync as readdirSync2, statSync as statSync2 } from "fs";
+import { basename as basename2, dirname, join as join5 } from "path";
 import { join as join3 } from "path";
+import { readdirSync as readdirSync2, statSync as statSync2 } from "fs";
+import { join as join4 } from "path";
 import { basename } from "path";
 import { readdirSync as readdirSync4, statSync as statSync4 } from "fs";
-import { basename as basename3, dirname as dirname2, join as join5 } from "path";
+import { basename as basename3, dirname as dirname2, join as join6 } from "path";
 import { readFileSync as readFileSync2 } from "fs";
 
 // ../../node_modules/.pnpm/fast-xml-parser@5.2.5/node_modules/fast-xml-parser/src/util.js
@@ -11673,13 +11674,13 @@ var CHAR_0 = 48;
 var CHAR_9 = 57;
 var CHAR_MINUS = 45;
 var MINUS_SET = /* @__PURE__ */ new Set([8722, 65293, 65123]);
-function anynum(str3) {
-  if (typeof str3 !== "string") return str3;
-  const len = str3.length;
-  if (len === 0) return str3;
+function anynum(str4) {
+  if (typeof str4 !== "string") return str4;
+  const len = str4.length;
+  if (len === 0) return str4;
   let firstHit = -1;
   for (let i = 0; i < len; i++) {
-    const cc = str3.charCodeAt(i);
+    const cc = str4.charCodeAt(i);
     if (cc >= CHAR_0 && cc <= CHAR_9 || cc === CHAR_MINUS) continue;
     if (cc < TABLE_OFFSET) {
       if (MINUS_SET.has(cc)) {
@@ -11690,7 +11691,7 @@ function anynum(str3) {
     }
     if (cc >= 55296 && cc <= 56319) {
       if (i + 1 < len) {
-        const low = str3.charCodeAt(i + 1);
+        const low = str4.charCodeAt(i + 1);
         if (low >= 56320 && low <= 57343) {
           const cp = 65536 + (cc - 55296 << 10) + (low - 56320);
           if (HIGH_MAP.has(cp)) {
@@ -11706,22 +11707,22 @@ function anynum(str3) {
       break;
     }
   }
-  if (firstHit === -1) return str3;
+  if (firstHit === -1) return str4;
   const chars = [];
-  if (firstHit > 0) chars.push(str3.slice(0, firstHit));
+  if (firstHit > 0) chars.push(str4.slice(0, firstHit));
   for (let i = firstHit; i < len; i++) {
-    const cc = str3.charCodeAt(i);
+    const cc = str4.charCodeAt(i);
     if (cc >= CHAR_0 && cc <= CHAR_9 || cc === CHAR_MINUS) {
-      chars.push(str3[i]);
+      chars.push(str4[i]);
       continue;
     }
     if (cc < TABLE_OFFSET) {
-      chars.push(MINUS_SET.has(cc) ? "-" : str3[i]);
+      chars.push(MINUS_SET.has(cc) ? "-" : str4[i]);
       continue;
     }
     if (cc >= 55296 && cc <= 56319) {
       if (i + 1 < len) {
-        const low = str3.charCodeAt(i + 1);
+        const low = str4.charCodeAt(i + 1);
         if (low >= 56320 && low <= 57343) {
           const cp = 65536 + (cc - 55296 << 10) + (low - 56320);
           const d2 = HIGH_MAP.get(cp);
@@ -11732,7 +11733,7 @@ function anynum(str3) {
           }
         }
       }
-      chars.push(str3[i]);
+      chars.push(str4[i]);
       continue;
     }
     if (MINUS_SET.has(cc)) {
@@ -11740,7 +11741,7 @@ function anynum(str3) {
       continue;
     }
     const d = TABLE[cc - TABLE_OFFSET];
-    chars.push(d !== NOT_DIGIT ? String.fromCharCode(d + 48) : str3[i]);
+    chars.push(d !== NOT_DIGIT ? String.fromCharCode(d + 48) : str4[i]);
   }
   return chars.join("");
 }
@@ -11763,12 +11764,12 @@ var consider = {
   // "null", "infinity" (Infinity type), "string" ("Infinity" (the string literal))
   unicode: false
 };
-function toNumber(str3, options = {}) {
+function toNumber(str4, options = {}) {
   options = Object.assign({}, consider, options);
-  if (!str3 || typeof str3 !== "string") return str3;
-  let trimmedStr = str3.trim();
-  if (trimmedStr.length === 0) return str3;
-  else if (options.skipLike !== void 0 && options.skipLike.test(trimmedStr)) return str3;
+  if (!str4 || typeof str4 !== "string") return str4;
+  let trimmedStr = str4.trim();
+  if (trimmedStr.length === 0) return str4;
+  else if (options.skipLike !== void 0 && options.skipLike.test(trimmedStr)) return str4;
   else if (trimmedStr === "0") return 0;
   if (options.unicode) {
     trimmedStr = anynum_default(trimmedStr);
@@ -11782,10 +11783,10 @@ function toNumber(str3, options = {}) {
     return parse_int(trimmedStr, 8);
   } else if (!isFinite(trimmedStr)) {
     const num2 = Number(trimmedStr);
-    if (Number.isNaN(num2)) return str3;
-    return handleInfinity(str3, num2, options);
+    if (Number.isNaN(num2)) return str4;
+    return handleInfinity(str4, num2, options);
   } else if (trimmedStr.includes("e") || trimmedStr.includes("E")) {
-    return resolveEnotation(str3, trimmedStr, options);
+    return resolveEnotation(str4, trimmedStr, options);
   } else {
     const match = numRegex.exec(trimmedStr);
     if (match) {
@@ -11797,35 +11798,35 @@ function toNumber(str3, options = {}) {
         trimmedStr[leadingZeros.length + 1] === "."
       ) : trimmedStr[leadingZeros.length] === ".";
       if (!options.leadingZeros && (leadingZeros.length > 1 || leadingZeros.length === 1 && !decimalAdjacentToLeadingZeros)) {
-        return str3;
+        return str4;
       } else {
         const num2 = Number(trimmedStr);
         const parsedStr = String(num2);
         if (num2 === 0) return num2;
         if (parsedStr.search(/[eE]/) !== -1) {
           if (options.eNotation) return num2;
-          else return str3;
+          else return str4;
         } else if (trimmedStr.indexOf(".") !== -1) {
           if (parsedStr === "0") return num2;
           else if (parsedStr === numTrimmedByZeros) return num2;
           else if (parsedStr === `${sign}${numTrimmedByZeros}`) return num2;
-          else return str3;
+          else return str4;
         }
         let n = leadingZeros ? numTrimmedByZeros : trimmedStr;
         if (leadingZeros) {
-          return n === parsedStr || sign + n === parsedStr ? num2 : str3;
+          return n === parsedStr || sign + n === parsedStr ? num2 : str4;
         } else {
-          return n === parsedStr || n === sign + parsedStr ? num2 : str3;
+          return n === parsedStr || n === sign + parsedStr ? num2 : str4;
         }
       }
     } else {
-      return str3;
+      return str4;
     }
   }
 }
 var eNotationRegx = /^([-+])?(0*)(\d*(\.\d*)?[eE][-\+]?\d+)$/;
-function resolveEnotation(str3, trimmedStr, options) {
-  if (!options.eNotation) return str3;
+function resolveEnotation(str4, trimmedStr, options) {
+  if (!options.eNotation) return str4;
   const notation = trimmedStr.match(eNotationRegx);
   if (notation) {
     let sign = notation[1] || "";
@@ -11835,18 +11836,18 @@ function resolveEnotation(str3, trimmedStr, options) {
       // 0E.
       trimmedStr[leadingZeros.length + 1] === eChar
     ) : trimmedStr[leadingZeros.length] === eChar;
-    if (leadingZeros.length > 1 && eAdjacentToLeadingZeros) return str3;
+    if (leadingZeros.length > 1 && eAdjacentToLeadingZeros) return str4;
     else if (leadingZeros.length === 1 && (notation[3].startsWith(`.${eChar}`) || notation[3][0] === eChar)) {
       return Number(trimmedStr);
     } else if (leadingZeros.length > 0) {
       if (options.leadingZeros && !eAdjacentToLeadingZeros) {
         return Number(trimmedStr);
-      } else return str3;
+      } else return str4;
     } else {
       return Number(trimmedStr);
     }
   } else {
-    return str3;
+    return str4;
   }
 }
 function trimZeros(numStr) {
@@ -11862,14 +11863,14 @@ function trimZeros(numStr) {
   return numStr;
 }
 function parse_int(numStr, base) {
-  const str3 = numStr.trim();
-  if (base === 2 || base === 8) numStr = str3.substring(2);
+  const str4 = numStr.trim();
+  if (base === 2 || base === 8) numStr = str4.substring(2);
   if (parseInt) return parseInt(numStr, base);
   else if (Number.parseInt) return Number.parseInt(numStr, base);
   else if (window && window.parseInt) return window.parseInt(numStr, base);
   else throw new Error("parseInt, Number.parseInt, window.parseInt are not supported");
 }
-function handleInfinity(str3, num2, options) {
+function handleInfinity(str4, num2, options) {
   const isPositive = num2 === Infinity;
   switch (options.infinity.toLowerCase()) {
     case "null":
@@ -11881,7 +11882,7 @@ function handleInfinity(str3, num2, options) {
       return isPositive ? "Infinity" : "-Infinity";
     case "original":
     default:
-      return str3;
+      return str4;
   }
 }
 
@@ -11933,8 +11934,8 @@ var OrderedObjParser = class {
       "copyright": { regex: /&(copy|#169);/g, val: "\xA9" },
       "reg": { regex: /&(reg|#174);/g, val: "\xAE" },
       "inr": { regex: /&(inr|#8377);/g, val: "\u20B9" },
-      "num_dec": { regex: /&#([0-9]{1,7});/g, val: (_, str3) => String.fromCodePoint(Number.parseInt(str3, 10)) },
-      "num_hex": { regex: /&#x([0-9a-fA-F]{1,6});/g, val: (_, str3) => String.fromCodePoint(Number.parseInt(str3, 16)) }
+      "num_dec": { regex: /&#([0-9]{1,7});/g, val: (_, str4) => String.fromCodePoint(Number.parseInt(str4, 10)) },
+      "num_hex": { regex: /&#x([0-9a-fA-F]{1,6});/g, val: (_, str4) => String.fromCodePoint(Number.parseInt(str4, 16)) }
     };
     this.addExternalEntities = addExternalEntities;
     this.parseXml = parseXml;
@@ -12300,12 +12301,12 @@ function tagExpWithClosingIndex(xmlData, i, closingChar = ">") {
     tagExp += ch;
   }
 }
-function findClosingIndex(xmlData, str3, i, errMsg) {
-  const closingIndex = xmlData.indexOf(str3, i);
+function findClosingIndex(xmlData, str4, i, errMsg) {
+  const closingIndex = xmlData.indexOf(str4, i);
   if (closingIndex === -1) {
     throw new Error(errMsg);
   } else {
-    return closingIndex + str3.length - 1;
+    return closingIndex + str4.length - 1;
   }
 }
 function readTagExp(xmlData, i, removeNSPrefix, closingChar = ">") {
@@ -12541,6 +12542,7 @@ var XMLParser = class {
 // ../core/dist/index.js
 import { readFileSync as readFileSync3 } from "fs";
 import { inflateRawSync } from "zlib";
+import { join as join7 } from "path";
 import { basename as basename4 } from "path";
 var VENDOR_DIRS = /* @__PURE__ */ new Set([
   "node_modules",
@@ -12569,13 +12571,13 @@ function walk(root, opts = {}) {
   const stack = [root];
   while (stack.length && out.length < maxFiles) {
     const dir = stack.pop();
-    let names;
+    let names2;
     try {
-      names = readdirSync(dir);
+      names2 = readdirSync(dir);
     } catch {
       continue;
     }
-    for (const name of names) {
+    for (const name of names2) {
       const full = join(dir, name);
       let st;
       try {
@@ -12599,7 +12601,8 @@ function rel(root, file) {
 }
 function readText(file) {
   try {
-    return readFileSync(file, "utf8");
+    const t = readFileSync(file, "utf8");
+    return t.includes("\r") ? t.replace(/\r\n?/g, "\n") : t;
   } catch {
     return void 0;
   }
@@ -12900,27 +12903,27 @@ function parseAppPrivacy(input, file) {
       return { ok: false, error: "That file isn't valid JSON." };
     }
   }
-  let names = [];
+  let names2 = [];
   let collectsFlag;
   if (Array.isArray(raw)) {
     for (const e of raw) {
       const entry = e;
       const protections = Array.isArray(entry?.data_protections) ? entry.data_protections : [];
       if (protections.includes("DATA_NOT_COLLECTED")) collectsFlag = false;
-      else if (entry?.category) names.push(entry.category);
+      else if (entry?.category) names2.push(entry.category);
     }
   } else if (raw && typeof raw === "object") {
     const o = raw;
     if (o.dataTypes !== void 0 && !Array.isArray(o.dataTypes)) return { ok: false, error: '"dataTypes" must be a list.' };
-    names = o.dataTypes ?? [];
+    names2 = o.dataTypes ?? [];
     if (typeof o.collectsData === "boolean") collectsFlag = o.collectsData;
   } else {
     return { ok: false, error: `Expected an object with "dataTypes", or fastlane's app privacy details list.` };
   }
-  if (names.length > 80) return { ok: false, error: "Too many data types." };
+  if (names2.length > 80) return { ok: false, error: "Too many data types." };
   const types = [];
   const unknown = [];
-  for (const n of names) {
+  for (const n of names2) {
     const s = typeof n === "string" ? n : "";
     const t = appleDataType(FASTLANE_ALIASES[s] ?? s.replace(/_/g, ""));
     if (!t) unknown.push(String(n));
@@ -13124,6 +13127,580 @@ var IOS_PROTECTED_RESOURCES = [
   }
 ];
 var ALL_USAGE_KEYS = new Set(IOS_PROTECTED_RESOURCES.flatMap((r) => r.keys).concat(["NSLocationAlwaysUsageDescription"]));
+var IOS_RESOURCE_HINTS = {
+  camera: { crossPatterns: [/\bCameraController\s*\(/, /\bImageSource\.camera\b/, /\bavailableCameras\s*\(/, /\bMobileScanner\b/, /\brequestCameraPermission\w*\s*\(/, /\blaunchCamera(?:Async)?\s*\(/, /<Camera(?:View)?\b/, /\bPermission\.camera\b/, /\bPERMISSIONS\.IOS\.CAMERA\b/, /\buseCameraPermission\b/], depHint: /camera|scanner|barcode|qr|vision|mlkit|zxing|image_?picker|image-?picker|document-?scanner|avfoundation/i },
+  microphone: { crossPatterns: [/\bAudioRecorder\s*\(/, /\bFlutterSoundRecorder\b/, /\bSpeechToText\s*\(/, /\bAudio\.Recording\b/, /\brequestRecordingPermissionsAsync\b/, /\bVoice\.start\s*\(/, /\bPermission\.microphone\b/, /\bPERMISSIONS\.IOS\.MICROPHONE\b/, /\brecordAsync\s*\(/], depHint: /audio|record|voice|speech|microphone|\bmic\b|webrtc|agora|twilio|zoom|livekit|sound|video|call/i },
+  photos: { crossPatterns: [/\bPhotoManager\b/, /\bMediaLibrary\s*\.\s*\w+/, /\bCameraRoll\b/, /\bPermission\.photos\b/, /\bPERMISSIONS\.IOS\.PHOTO_LIBRARY\b/, /\bImageSource\.gallery\b/, /\blaunchImageLibrary(?:Async)?\s*\(/], depHint: /photo|image|gallery|media|picker|camera-?roll/i },
+  "photos-add": { crossPatterns: [/\bGallerySaver\b/, /\bImageGallerySaver\b/, /\bsaveToLibraryAsync\b/, /\bCameraRoll\s*\.\s*save\b/, /\bPermission\.photosAddOnly\b/, /\bPERMISSIONS\.IOS\.PHOTO_LIBRARY_ADD_ONLY\b/], depHint: /photo|image|gallery|media|saver|camera-?roll/i },
+  location: { crossPatterns: [/\bGeolocator\s*\.\s*\w+/, /\bgetCurrentPositionAsync\b/, /\bwatchPositionAsync\b/, /\brequestForegroundPermissionsAsync\b/, /\bGeolocation\s*\.\s*(?:getCurrentPosition|watchPosition|requestAuthorization)\b/, /\bnavigator\.geolocation\b/, /\bPermission\.location\w*\b/, /\bPERMISSIONS\.IOS\.LOCATION\w*\b/, /\bLocation\s*\(\s*\)\s*\.\s*\w+/], depHint: /locat|geo|maps?\b|map[-_]|gps|places?\b|mapbox|tracking/i },
+  "location-always": { crossPatterns: [/\brequestBackgroundPermissionsAsync\b/, /\bPermission\.locationAlways\b/, /\bPERMISSIONS\.IOS\.LOCATION_ALWAYS\b/, /\bstartLocationUpdatesAsync\b/, /\bLocationPermission\.always\b/], depHint: /locat|geo|gps|background-?geo|tracking/i },
+  contacts: { crossPatterns: [/\bFlutterContacts\b/, /\bContactsService\b/, /\bContacts\s*\.\s*(?:getAll|getContactsAsync|requestPermissionsAsync|addContact)\b/, /\bPermission\.contacts\b/, /\bPERMISSIONS\.IOS\.CONTACTS\b/], depHint: /contact|address-?book|phone-?book/i },
+  calendars: { crossPatterns: [/\bDeviceCalendarPlugin\b/, /\bCalendar\s*\.\s*(?:getCalendarsAsync|createEventAsync|requestCalendarPermissionsAsync)\b/, /\bRNCalendarEvents\b/, /\bPermission\.calendar\w*\b/, /\bPERMISSIONS\.IOS\.CALENDARS\w*\b/], depHint: /calendar|events?-?kit/i },
+  reminders: { crossPatterns: [/\brequestRemindersPermissionsAsync\b/, /\bPermission\.reminders\b/, /\bPERMISSIONS\.IOS\.REMINDERS\b/], depHint: /remind|calendar/i },
+  bluetooth: { crossPatterns: [/\bFlutterBluePlus\b/, /\bFlutterBlue\b/, /\bBleManager\b/, /\bFlutterReactiveBle\b/, /\bPermission\.bluetooth\w*\b/, /\bPERMISSIONS\.IOS\.BLUETOOTH\b/], depHint: /bluetooth|\bble\b|(?:^|[^a-z])ble[-_]|beacon|peripheral|nearby/i },
+  motion: { crossPatterns: [/\bPedometer\b/, /\bPermission\.sensors\b/, /\bPERMISSIONS\.IOS\.MOTION\b/, /\bDeviceMotion\b/], depHint: /pedometer|motion|activity-?recognition|step-?count|fitness|health|sensor/i },
+  health: { crossPatterns: [/\bHealth\s*\(\s*\)/, /\bHealthFactory\b/, /\bAppleHealthKit\b/, /\binitHealthKit\b/], depHint: /health|fitness/i },
+  speech: { crossPatterns: [/\bSpeechToText\s*\(/, /\bVoice\.start\s*\(/, /\bPermission\.speech\b/, /\bPERMISSIONS\.IOS\.SPEECH_RECOGNITION\b/, /\bExpoSpeechRecognition\w*\b/], depHint: /speech|voice|dictation/i },
+  faceid: { crossPatterns: [/\bLocalAuthentication\s*\(\s*\)/, /\bauthenticateAsync\b/, /\bReactNativeBiometrics\b/, /\bTouchID\b/, /\bPERMISSIONS\.IOS\.FACE_ID\b/, /\bbiometric\w*/i], depHint: /biometric|local.?auth|face.?id|touch.?id|keychain|passcode|secure-?store/i },
+  tracking: { crossPatterns: [/\bAppTrackingTransparency\s*\.\s*requestTrackingAuthorization\b/, /\brequestTrackingPermissionsAsync\b/, /\brequestTrackingPermission\b/, /\bPermission\.appTrackingTransparency\b/, /\bPERMISSIONS\.IOS\.APP_TRACKING_TRANSPARENCY\b/], depHint: /tracking|transparency|\batt\b|idfa|ads|admob|adjust|appsflyer|branch|facebook|fbsdk|singular|kochava|applovin|ironsource|unity-?ads|tiktok/i },
+  homekit: { crossPatterns: [], depHint: /homekit|home-?kit/i },
+  "media-library": { crossPatterns: [/\bOnAudioQuery\b/, /\bPermission\.mediaLibrary\b/, /\bPERMISSIONS\.IOS\.MEDIA_LIBRARY\b/], depHint: /music|media|audio|player|song|itunes/i },
+  nfc: { crossPatterns: [/\bNfcManager\b/, /\bFlutterNfcKit\b/], depHint: /nfc/i }
+};
+var ACCOUNT_CREATION = [
+  { id: "firebase-auth", name: "Firebase Auth sign-up", re: /\bcreateUser(?:WithEmail(?:AndPassword)?|\s*\(\s*withEmail)\b/ },
+  { id: "supabase-auth", name: "Supabase sign-up", re: /\bauth\s*\.\s*signUp\s*\(/ },
+  { id: "amplify-auth", name: "Amplify sign-up", re: /\b(?:Amplify\s*\.\s*)?Auth\s*\.\s*signUp\s*\(/ },
+  { id: "signup-endpoint", name: "sign-up API call", re: /(?:^|["'`])[^"'`\s]*\/(?:api\/)?(?:auth\/)?(?:sign-?up|register|accounts?\/create)(?:$|["'`?])/im },
+  { id: "signup-ui", name: '"Create account" / "Sign up" UI', re: /(?:^|["'>`])\s*(?:Create (?:an |your |new )?account|Sign up(?: (?:with|for) [\w ]{1,20})?|Register (?:now|an account|for an account))\s*[.!]?\s*(?:$|["'<`])/im }
+];
+var ACCOUNT_DELETION = [
+  { id: "delete-user-call", name: "deletes the signed-in user", re: /\b(?:currentUser|user|auth\.currentUser)\s*[?!]?\s*\.\s*delete\s*\(/ },
+  { id: "delete-account-fn", name: "account deletion function", re: /\b(?:delete|remove|close)_?(?:My)?(?:User)?Account\w*\s*\(|\bdeleteUser\s*\(/i },
+  { id: "delete-account-endpoint", name: "account deletion API call", re: /(?:^|["'`])[^"'`\s]*\/(?:account|accounts|users?|me)\/(?:delete|remove|close)\b|(?:^|["'`])[^"'`\s]*\/delete-?account/im },
+  { id: "delete-account-ui", name: '"Delete account" UI', re: /\b(?:Delete|Remove|Close|Erase) (?:my |your |the )?account\b/i },
+  { id: "siwa-revoke", name: "Sign in with Apple token revocation", re: /appleid\.apple\.com\/auth\/revoke|\brevokeToken\b|\brevokeAccessToken\b/ }
+];
+var THIRD_PARTY_LOGIN = [
+  { id: "google", name: "Google Sign-In", re: /\bGIDSignIn\b|\bGoogleSignIn\s*\(|\bGoogleAuthProvider\b|\bGoogleSignin\s*\.\s*signIn\b|\bGoogleSignInClient\b/ },
+  { id: "facebook", name: "Facebook Login", re: /\bFBSDKLoginManager\b|\bFBLoginButton\b|\bFacebookAuthProvider\b|\bLoginManager\s*\.\s*(?:logInWithPermissions|getInstance\s*\(\s*\)\s*\.\s*logIn)|\bFacebookAuth\s*\.\s*instance\s*\.\s*login\b/ },
+  { id: "x", name: "Log in with X / Twitter", re: /\bTwitterAuthProvider\b|\bTWTRTwitter\b/ },
+  { id: "linkedin", name: "Sign In with LinkedIn", re: /linkedin\.com\/oauth\/v2\/authorization/ },
+  { id: "amazon", name: "Login with Amazon", re: /\bAMZNAuthorizeRequest\b|\bAMZNAuthorizationManager\b/ },
+  { id: "wechat", name: "WeChat Login", re: /\bSendAuthReq\b|\bSendAuth\.Req\b/ }
+];
+var THIRD_PARTY_LOGIN_DEPS = [
+  { id: "google", name: "Google Sign-In", deps: /^(GoogleSignIn|googlesignin-ios|GoogleSignInSwiftSupport|@react-native-google-signin\/google-signin|react-native-google-signin|google_sign_in|com\.google\.android\.gms:play-services-auth)$/ },
+  { id: "facebook", name: "Facebook Login", deps: /^(FBSDKLoginKit|FacebookLogin|flutter_facebook_auth|flutter_login_facebook|com\.facebook\.android:facebook-login)$/ },
+  { id: "amazon", name: "Login with Amazon", deps: /^(LoginWithAmazon)$/ },
+  { id: "wechat", name: "WeChat Login", deps: /^(WechatOpenSDK|fluwx|react-native-wechat-lib)$/ }
+];
+var PRIVACY_LOGIN = [
+  { id: "siwa", name: "Sign in with Apple", re: /\bASAuthorizationAppleIDProvider\b|\bSignInWithAppleButton\b|\bAppleAuthProvider\b|providerID:\s*"apple\.com"|\bOAuthProvider\s*\(\s*["']apple\.com["']|\bAppleAuthentication\s*\.\s*signInAsync\b|\bappleAuth\s*\.\s*performRequest\b|\bSignInWithApple\s*\.\s*getAppleIDCredential\b/ }
+];
+var PRIVACY_LOGIN_DEPS = /^(sign_in_with_apple|the_apple_sign_in|expo-apple-authentication|@invertase\/react-native-apple-authentication|react-native-apple-authentication)$/;
+var AI_ENDPOINTS = [
+  { id: "openai", name: "OpenAI API", re: /\bapi\.openai\.com\b|\.openai\.azure\.com\b/ },
+  { id: "anthropic", name: "Anthropic API", re: /\bapi\.anthropic\.com\b/ },
+  { id: "gemini", name: "Google Gemini API", re: /\bgenerativelanguage\.googleapis\.com\b|\baiplatform\.googleapis\.com\b/ },
+  { id: "mistral", name: "Mistral API", re: /\bapi\.mistral\.ai\b/ },
+  { id: "groq", name: "Groq API", re: /\bapi\.groq\.com\b/ },
+  { id: "deepseek", name: "DeepSeek API", re: /\bapi\.deepseek\.com\b/ },
+  { id: "xai", name: "xAI API", re: /\bapi\.x\.ai\b/ },
+  { id: "openrouter", name: "OpenRouter API", re: /\bopenrouter\.ai\/api\b/ },
+  { id: "perplexity", name: "Perplexity API", re: /\bapi\.perplexity\.ai\b/ },
+  { id: "cohere", name: "Cohere API", re: /\bapi\.cohere\.(?:ai|com)\b/ },
+  { id: "together", name: "Together AI API", re: /\bapi\.together\.(?:xyz|ai)\b/ }
+];
+var AI_WORD = String.raw`(?:\bAI\b|\bA\.I\.|OpenAI|ChatGPT|\bGPT\b|Anthropic|\bClaude\b|Gemini|artificial intelligence|language model|\bLLM\b|third[- ]party (?:AI|service|provider))`;
+var CONSENT_WORD = String.raw`(?:consent|agree|opt[- ]?in|permission|allow|share[sd]?|sent to|send(?:s|ing)? (?:your|the|this)|processed by|shared with)`;
+var AI_CONSENT = [
+  { id: "ai-consent", name: "AI data-sharing consent text", re: new RegExp(`${CONSENT_WORD}[^\\n"]{0,120}${AI_WORD}|${AI_WORD}[^\\n"]{0,120}${CONSENT_WORD}`, "i") }
+];
+var AI_REPORTING = [
+  { id: "report-content", name: "report / flag content UI", re: /\b(?:report|flag)(?:ing|ed)?\s+(?:this\s+|a\s+|an\s+)?(?:content|response|message|answer|output|image|reply|result|generation|chat|conversation|problem with (?:this|the) (?:response|answer|image))\b/i },
+  { id: "report-offensive", name: "report offensive content UI", re: /\b(?:report|flag)\b[^\n"]{0,40}\b(?:inappropriate|offensive|harmful|abusive)\b|\b(?:inappropriate|offensive|harmful)\s+(?:content|response|output)\b/i },
+  { id: "report-fn", name: "content reporting function", re: /\b(?:report|flag)(?:Content|Response|Message|Output|Generation|Image|Answer)\s*\(/ }
+];
+var SDK_SIGNATURES = [
+  {
+    id: "firebase-analytics",
+    name: "Firebase Analytics",
+    category: "analytics",
+    tracking: false,
+    ios: { pods: ["FirebaseAnalytics", "Firebase/Analytics"], frameworks: ["FirebaseAnalytics"] },
+    android: { gradle: ["com.google.firebase:firebase-analytics"], classes: ["com/google/firebase/analytics/", "com/google/android/gms/measurement/"] },
+    npm: ["@react-native-firebase/analytics"],
+    pub: ["firebase_analytics"],
+    // Google Analytics for Firebase ships no privacy manifest; defaults per https://support.google.com/analytics/answer/10285841
+    collects: ["DeviceID", "CoarseLocation", "PurchaseHistory", "ProductInteraction"],
+    playCollects: ["PSL_DEVICE_ID", "PSL_APPROX_LOCATION", "PSL_PURCHASE_HISTORY", "PSL_USER_INTERACTION"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
+    privacyDocs: "https://support.google.com/analytics/answer/10285841",
+    playDocs: "https://support.google.com/analytics/answer/11582702"
+  },
+  {
+    id: "firebase-crashlytics",
+    name: "Firebase Crashlytics",
+    category: "crash",
+    tracking: false,
+    ios: { pods: ["FirebaseCrashlytics", "Firebase/Crashlytics"], frameworks: ["FirebaseCrashlytics"] },
+    android: { gradle: ["com.google.firebase:firebase-crashlytics"], classes: ["com/google/firebase/crashlytics/"] },
+    npm: ["@react-native-firebase/crashlytics"],
+    pub: ["firebase_crashlytics"],
+    collects: ["CrashData", "OtherDiagnosticData"],
+    playCollects: ["PSL_CRASH_LOGS", "PSL_PERFORMANCE_DIAGNOSTICS", "PSL_DEVICE_ID"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
+    privacyDocs: "https://firebase.google.com/docs/ios/app-store-data-collection",
+    playDocs: "https://firebase.google.com/docs/android/play-data-disclosure"
+  },
+  {
+    id: "firebase-messaging",
+    name: "Firebase Cloud Messaging",
+    category: "messaging",
+    tracking: false,
+    ios: { pods: ["FirebaseMessaging", "Firebase/Messaging"], frameworks: ["FirebaseMessaging"] },
+    android: { gradle: ["com.google.firebase:firebase-messaging"], classes: ["com/google/firebase/messaging/"] },
+    npm: ["@react-native-firebase/messaging"],
+    pub: ["firebase_messaging"],
+    collects: ["DeviceID", "OtherDiagnosticData", "OtherDataTypes"],
+    playCollects: ["PSL_DEVICE_ID"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
+    privacyDocs: "https://firebase.google.com/docs/ios/app-store-data-collection",
+    playDocs: "https://firebase.google.com/docs/android/play-data-disclosure"
+  },
+  {
+    id: "google-mobile-ads",
+    name: "Google Mobile Ads (AdMob)",
+    category: "ads",
+    tracking: true,
+    ios: { pods: ["Google-Mobile-Ads-SDK"], spm: ["swift-package-manager-google-mobile-ads"], frameworks: ["GoogleMobileAds"] },
+    android: { gradle: ["com.google.android.gms:play-services-ads"], classes: ["com/google/android/gms/ads/"] },
+    npm: ["react-native-google-mobile-ads"],
+    pub: ["google_mobile_ads"],
+    collects: ["DeviceID", "AdvertisingData", "ProductInteraction", "CoarseLocation", "CrashData", "PerformanceData"],
+    playCollects: ["PSL_APPROX_LOCATION", "PSL_USER_INTERACTION", "PSL_PERFORMANCE_DIAGNOSTICS", "PSL_DEVICE_ID"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
+    privacyDocs: "https://developers.google.com/admob/ios/privacy/data-disclosure",
+    playDocs: "https://developers.google.com/admob/android/privacy/play-data-disclosure"
+  },
+  {
+    id: "facebook-sdk",
+    name: "Meta (Facebook) SDK",
+    category: "attribution",
+    tracking: true,
+    ios: { pods: ["FBSDKCoreKit", "FBSDKShareKit", "FacebookSDK"], spm: ["facebook-ios-sdk"], frameworks: ["FBSDKCoreKit", "FBAEMKit"] },
+    android: { gradle: ["com.facebook.android:facebook-android-sdk", "com.facebook.android:facebook-core"], classes: ["com/facebook/FacebookSdk", "com/facebook/appevents/"] },
+    npm: ["react-native-fbsdk-next"],
+    pub: ["facebook_app_events"],
+    collects: ["DeviceID", "AdvertisingData", "ProductInteraction", "OtherUsageData"]
+  },
+  {
+    id: "appsflyer",
+    name: "AppsFlyer",
+    category: "attribution",
+    tracking: true,
+    ios: { pods: ["AppsFlyerFramework"], spm: ["appsflyerframework", "appsflyer-apple-sdk-spm"], frameworks: ["AppsFlyerLib"] },
+    android: { gradle: ["com.appsflyer:af-android-sdk"], classes: ["com/appsflyer/"] },
+    npm: ["react-native-appsflyer"],
+    pub: ["appsflyer_sdk"],
+    collects: ["DeviceID", "AdvertisingData", "ProductInteraction", "CoarseLocation"]
+  },
+  {
+    id: "adjust",
+    name: "Adjust",
+    category: "attribution",
+    tracking: true,
+    ios: { pods: ["Adjust"], spm: ["ios_sdk"], frameworks: ["AdjustSdk", "Adjust"] },
+    android: { gradle: ["com.adjust.sdk:adjust-android"], classes: ["com/adjust/sdk/"] },
+    npm: ["react-native-adjust"],
+    pub: ["adjust_sdk"],
+    collects: ["DeviceID", "AdvertisingData", "ProductInteraction"],
+    // Adjust's Play page: device IDs collected by default; sessions as app activity; purchases optional. No Apple label page found (2026-11-23).
+    playCollects: ["PSL_DEVICE_ID"],
+    verified: { play: "2026-11-23" },
+    playDocs: "https://help.adjust.com/en/article/google-play-data-safety"
+  },
+  {
+    id: "branch",
+    name: "Branch",
+    category: "attribution",
+    tracking: true,
+    ios: { pods: ["Branch", "BranchSDK"], spm: ["ios-branch-sdk-spm", "ios-branch-deep-linking-attribution"], frameworks: ["BranchSDK", "Branch"] },
+    android: { gradle: ["io.branch.sdk.android:library"], classes: ["io/branch/referral/"] },
+    npm: ["react-native-branch"],
+    pub: ["flutter_branch_sdk"],
+    // Branch's App Store guide: Browsing History and Other Data "Yes"; Identifiers "Yes" (sub-type not named, so not listed); Purchases/Usage optional.
+    // Its Play guide marks every type optional, so Play stays unverified.
+    collects: ["BrowsingHistory", "OtherDataTypes"],
+    verified: { apple: "2026-11-23" },
+    privacyDocs: "https://help.branch.io/developer-hub/docs/answering-the-app-store-connect-privacy-questions",
+    playDocs: "https://help.branch.io/developer-hub/answering-the-google-play-store-privacy-questions.md"
+  },
+  {
+    id: "mixpanel",
+    name: "Mixpanel",
+    category: "analytics",
+    tracking: false,
+    ios: { pods: ["Mixpanel", "Mixpanel-swift"], spm: ["mixpanel-swift", "mixpanel-iphone"], frameworks: ["Mixpanel"] },
+    android: { gradle: ["com.mixpanel.android:mixpanel-android"], classes: ["com/mixpanel/android/"] },
+    npm: ["mixpanel-react-native"],
+    pub: ["mixpanel_flutter"],
+    collects: ["DeviceID", "ProductInteraction", "OtherUsageData"]
+  },
+  {
+    id: "amplitude",
+    name: "Amplitude",
+    category: "analytics",
+    tracking: false,
+    ios: { pods: ["Amplitude", "AmplitudeSwift"], spm: ["amplitude-ios", "amplitude-swift"], frameworks: ["Amplitude", "AmplitudeSwift"] },
+    android: { gradle: ["com.amplitude:android-sdk", "com.amplitude:analytics-android"], classes: ["com/amplitude/"] },
+    npm: ["@amplitude/analytics-react-native"],
+    pub: ["amplitude_flutter"],
+    collects: ["DeviceID", "ProductInteraction", "CoarseLocation"]
+  },
+  {
+    id: "segment",
+    name: "Segment",
+    category: "analytics",
+    tracking: false,
+    ios: { pods: ["Analytics", "Segment"], spm: ["analytics-swift", "analytics-ios"], frameworks: ["Segment"] },
+    android: { gradle: ["com.segment.analytics.android:analytics", "com.segment.analytics.kotlin:android"], classes: ["com/segment/analytics/"] },
+    npm: ["@segment/analytics-react-native"],
+    pub: ["analytics"],
+    collects: ["DeviceID", "ProductInteraction"]
+  },
+  {
+    id: "sentry",
+    name: "Sentry",
+    category: "crash",
+    tracking: false,
+    ios: { pods: ["Sentry"], spm: ["sentry-cocoa"], frameworks: ["Sentry"] },
+    android: { gradle: ["io.sentry:sentry-android"], classes: ["io/sentry/"] },
+    npm: ["@sentry/react-native"],
+    pub: ["sentry_flutter"],
+    // Sentry's own sample privacy manifest (sentry-cocoa 8.25.0+): not linked, not tracking. No Play Data safety page.
+    collects: ["CrashData", "PerformanceData", "OtherDiagnosticData"],
+    verified: { apple: "2026-11-23" },
+    privacyDocs: "https://docs.sentry.io/platforms/apple/data-management/apple-privacy-manifest/"
+  },
+  {
+    id: "onesignal",
+    name: "OneSignal",
+    category: "messaging",
+    tracking: false,
+    ios: { pods: ["OneSignal", "OneSignalXCFramework"], spm: ["onesignal-xcframework", "onesignal-ios-sdk"], frameworks: ["OneSignal", "OneSignalCore"] },
+    android: { gradle: ["com.onesignal:OneSignal"], classes: ["com/onesignal/"] },
+    npm: ["react-native-onesignal", "onesignal-expo-plugin"],
+    pub: ["onesignal_flutter"],
+    // OneSignal's App Store and Play guides: in-app purchases and app interactions (sessions, notification clicks) by default.
+    // It also assigns a OneSignal ID ("Identifiers") without naming the Apple sub-type, so that isn't listed.
+    collects: ["PurchaseHistory", "ProductInteraction"],
+    playCollects: ["PSL_PURCHASE_HISTORY", "PSL_USER_INTERACTION"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
+    privacyDocs: "https://documentation.onesignal.com/docs/en/apple-app-privacy-requirements",
+    playDocs: "https://documentation.onesignal.com/docs/en/google-play-data-safety-requirements"
+  },
+  {
+    id: "revenuecat",
+    name: "RevenueCat",
+    category: "payments",
+    tracking: false,
+    ios: { pods: ["RevenueCat"], spm: ["purchases-ios", "purchases-ios-spm"], frameworks: ["RevenueCat"] },
+    android: { gradle: ["com.revenuecat.purchases:purchases"], classes: ["com/revenuecat/purchases/"] },
+    npm: ["react-native-purchases"],
+    pub: ["purchases_flutter"],
+    // RevenueCat's guides: purchase history always; User ID / Device ID only with custom IDs or ad-ID integrations.
+    collects: ["PurchaseHistory"],
+    playCollects: ["PSL_PURCHASE_HISTORY"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
+    privacyDocs: "https://www.revenuecat.com/docs/platform-resources/apple-platform-resources/apple-app-privacy",
+    playDocs: "https://www.revenuecat.com/docs/platform-resources/google-platform-resources/google-plays-data-safety"
+  },
+  {
+    id: "stripe",
+    name: "Stripe",
+    category: "payments",
+    tracking: false,
+    ios: { pods: ["Stripe", "StripePaymentSheet"], spm: ["stripe-ios", "stripe-ios-spm"], frameworks: ["Stripe", "StripeCore"] },
+    android: { gradle: ["com.stripe:stripe-android"], classes: ["com/stripe/android/"] },
+    npm: ["@stripe/stripe-react-native"],
+    pub: ["flutter_stripe"],
+    collects: ["PaymentInfo", "EmailAddress", "PhysicalAddress"]
+  },
+  {
+    id: "google-play-billing",
+    name: "Google Play Billing Library",
+    category: "payments",
+    tracking: false,
+    android: { gradle: ["com.android.billingclient:billing"], classes: ["com/android/billingclient/"] },
+    collects: ["PurchaseHistory"]
+  },
+  {
+    id: "openai",
+    name: "OpenAI client",
+    category: "ai",
+    tracking: false,
+    ios: { spm: ["openai", "swiftopenai", "macpaw-openai"], pods: ["OpenAISwift"] },
+    android: { gradle: ["com.aallam.openai:openai-client", "com.openai:openai-java"], classes: ["com/aallam/openai/", "com/openai/"] },
+    npm: ["openai"],
+    pub: ["dart_openai", "openai_dart"],
+    collects: ["OtherUserContent"]
+  },
+  {
+    id: "anthropic",
+    name: "Anthropic client",
+    category: "ai",
+    tracking: false,
+    ios: { spm: ["swiftanthropic", "anthropic-swift-sdk"] },
+    android: { gradle: ["com.anthropic:anthropic-java"], classes: ["com/anthropic/"] },
+    npm: ["@anthropic-ai/sdk"],
+    pub: ["anthropic_sdk_dart"],
+    collects: ["OtherUserContent"]
+  },
+  {
+    id: "gemini",
+    name: "Google Gemini / Firebase AI",
+    category: "ai",
+    tracking: false,
+    ios: { pods: ["FirebaseAI", "FirebaseVertexAI"], spm: ["generative-ai-swift"] },
+    android: { gradle: ["com.google.ai.client.generativeai:generativeai", "com.google.firebase:firebase-ai", "com.google.firebase:firebase-vertexai"], classes: ["com/google/ai/client/generativeai/", "com/google/firebase/ai/", "com/google/firebase/vertexai/"] },
+    npm: ["@google/generative-ai", "@google/genai", "@react-native-firebase/ai"],
+    pub: ["google_generative_ai", "firebase_ai", "firebase_vertexai"],
+    collects: ["OtherUserContent"]
+  },
+  // Login SDKs (IOS-LOGIN-001, IOS-ACCT-001). Data lists are left empty: what they collect depends on the scopes the app asks for.
+  {
+    id: "google-sign-in",
+    name: "Google Sign-In",
+    category: "auth",
+    tracking: false,
+    ios: { pods: ["GoogleSignIn"], spm: ["googlesignin-ios"], frameworks: ["GoogleSignIn"] },
+    android: { gradle: ["com.google.android.gms:play-services-auth", "androidx.credentials:credentials-play-services-auth"], classes: ["com/google/android/gms/auth/api/signin/"] },
+    npm: ["@react-native-google-signin/google-signin"],
+    pub: ["google_sign_in"],
+    collects: []
+  },
+  {
+    id: "facebook-login",
+    name: "Facebook Login",
+    category: "auth",
+    tracking: false,
+    ios: { pods: ["FBSDKLoginKit"], frameworks: ["FBSDKLoginKit"] },
+    android: { gradle: ["com.facebook.android:facebook-login"], classes: ["com/facebook/login/"] },
+    pub: ["flutter_facebook_auth", "flutter_login_facebook"],
+    collects: []
+  },
+  {
+    id: "sign-in-with-apple",
+    name: "Sign in with Apple",
+    category: "auth",
+    tracking: false,
+    npm: ["expo-apple-authentication", "@invertase/react-native-apple-authentication"],
+    pub: ["sign_in_with_apple", "the_apple_sign_in"],
+    collects: []
+  },
+  {
+    id: "firebase-auth",
+    name: "Firebase Authentication",
+    category: "auth",
+    tracking: false,
+    ios: { pods: ["FirebaseAuth", "Firebase/Auth"], frameworks: ["FirebaseAuth"] },
+    android: { gradle: ["com.google.firebase:firebase-auth"], classes: ["com/google/firebase/auth/"] },
+    npm: ["@react-native-firebase/auth"],
+    pub: ["firebase_auth"],
+    collects: []
+  },
+  // Flutter / React Native plugins that request protected resources on their own.
+  { id: "flutter-image-picker", name: "image_picker (Flutter)", category: "ui", tracking: false, pub: ["image_picker"], collects: [], impliesResources: ["photos", "camera"] },
+  { id: "flutter-camera", name: "camera (Flutter)", category: "ui", tracking: false, pub: ["camera"], collects: [], impliesResources: ["camera", "microphone"] },
+  { id: "flutter-geolocator", name: "geolocator (Flutter)", category: "other", tracking: false, pub: ["geolocator", "location"], collects: ["PreciseLocation"], impliesResources: ["location"] },
+  { id: "rn-vision-camera", name: "react-native-vision-camera", category: "ui", tracking: false, npm: ["react-native-vision-camera"], collects: [], impliesResources: ["camera"] },
+  { id: "expo-camera", name: "expo-camera", category: "ui", tracking: false, npm: ["expo-camera"], collects: [], impliesResources: ["camera"] },
+  { id: "expo-location", name: "expo-location", category: "other", tracking: false, npm: ["expo-location", "react-native-geolocation-service", "@react-native-community/geolocation"], collects: ["PreciseLocation"], impliesResources: ["location"] },
+  { id: "expo-contacts", name: "expo-contacts", category: "other", tracking: false, npm: ["expo-contacts", "react-native-contacts"], collects: ["Contacts"], impliesResources: ["contacts"] }
+];
+function findSignatureByPod(name) {
+  const root = name.split("/")[0];
+  return SDK_SIGNATURES.find((s) => s.ios?.pods?.some((p) => p === name || p === root));
+}
+function findSignatureBySpm(identity) {
+  const id = identity.toLowerCase();
+  return SDK_SIGNATURES.find((s) => s.ios?.spm?.some((p) => p.toLowerCase() === id));
+}
+function findSignatureByFramework(name) {
+  return SDK_SIGNATURES.find((s) => s.ios?.frameworks?.includes(name));
+}
+function findSignatureByGradle(coord) {
+  return SDK_SIGNATURES.find((s) => s.android?.gradle?.some((g) => coord === g || coord.startsWith(g + ":") || coord.startsWith(g + "-")));
+}
+function findSignatureByNpm(pkg) {
+  return SDK_SIGNATURES.find((s) => s.npm?.includes(pkg));
+}
+function findSignatureByPub(pkg) {
+  return SDK_SIGNATURES.find((s) => s.pub?.includes(pkg));
+}
+function findSignaturesInDex(dex) {
+  return SDK_SIGNATURES.filter((s) => s.android?.classes?.some((c2) => dex.indexOf("L" + c2, 0, "latin1") >= 0));
+}
+var LANG_BY_EXT = [
+  [".swift", "Swift"],
+  [".m", "Objective-C"],
+  [".mm", "Objective-C"],
+  [".kt", "Kotlin"],
+  [".java", "Java"],
+  [".dart", "Dart"],
+  [".tsx", "TypeScript"],
+  [".ts", "TypeScript"],
+  [".jsx", "JavaScript"],
+  [".js", "JavaScript"],
+  [".mjs", "JavaScript"]
+];
+var STRING_EXTS = [".strings", ".xcstrings", ".storyboard", ".xib", ".arb"];
+var JS_EXTS = [".js", ".jsx", ".ts", ".tsx", ".mjs"];
+var JS_SKIP = /* @__PURE__ */ new Set([...VENDOR_DIRS, "ios", "android", "web-build", "coverage", "__tests__", "__mocks__", "e2e", "scripts", "server", "backend", "functions", "supabase", "docs", ".storybook", "storybook"]);
+function collectAppCode(root, framework, native) {
+  const files = /* @__PURE__ */ new Set();
+  if (native.iosDir) {
+    for (const f of walk(native.iosDir, { exts: [".swift", ".m", ".mm", ...STRING_EXTS] })) files.add(f);
+  }
+  for (const d of native.androidSrcDirs ?? []) {
+    for (const f of walk(d, { exts: [".kt", ".java"] })) files.add(f);
+    for (const f of walk(d, { exts: [".xml"] })) if (/\/res\/values[^/]*\/strings\.xml$/.test(f)) files.add(f);
+  }
+  if (framework === "flutter") {
+    const lib = join3(root, "lib");
+    if (exists(lib)) for (const f of walk(lib, { exts: [".dart", ".arb"] })) files.add(f);
+    for (const f of walk(root, { exts: [".arb"], maxFiles: 500 })) if (!f.includes("/ios/") && !f.includes("/android/")) files.add(f);
+  }
+  if (framework === "react-native" || framework === "expo") {
+    for (const f of walk(root, { exts: [...JS_EXTS, ".json"], skipDirs: JS_SKIP, maxFiles: 2e4 })) {
+      if (f.endsWith(".json")) {
+        if (/\/(locales?|i18n|translations|lang)\//.test(f)) files.add(f);
+      } else if (!/\.(test|spec|stories|d)\.[jt]sx?$/.test(f) && !/(babel|metro|jest|eslint|prettier|tailwind|webpack|app)\.config\.[jt]s$/.test(f)) {
+        files.add(f);
+      }
+    }
+  }
+  const list2 = [...files].sort();
+  const searched = /* @__PURE__ */ new Set();
+  for (const f of list2) {
+    const lang = LANG_BY_EXT.find(([e]) => f.endsWith(e))?.[1];
+    if (lang) searched.add(lang);
+    else searched.add("UI strings");
+  }
+  return { files: list2, searched: [...searched] };
+}
+function readSources(root, files) {
+  const out = [];
+  for (const f of files) {
+    const text = readText(f);
+    if (text) out.push({ file: rel(root, f), text, lines: true, code: LANG_BY_EXT.some(([e]) => f.endsWith(e)) });
+  }
+  return out;
+}
+function crossPlatformDeps(root, projectDir) {
+  const out = [];
+  const pkgPath = join3(projectDir, "package.json");
+  const pkgText = readText(pkgPath);
+  if (pkgText) {
+    try {
+      const pkg = JSON.parse(pkgText);
+      for (const [name, version] of Object.entries(pkg.dependencies ?? {})) {
+        out.push({ id: name, name, via: "npm", version, evidence: { file: rel(root, pkgPath), line: lineOf(pkgText, pkgText.indexOf(`"${name}"`)), detail: `${name}@${version}` }, filesAvailable: false });
+      }
+    } catch {
+    }
+  }
+  const lockPath = join3(projectDir, "pubspec.lock");
+  const lock = readText(lockPath);
+  if (lock) {
+    for (const m of lock.matchAll(/^ {2}([a-z0-9_]+):\n((?: {4}.*\n)+)/gm)) {
+      if (/dependency: "?transitive"?/.test(m[2])) continue;
+      const version = m[2].match(/version: "([^"]+)"/)?.[1];
+      out.push({ id: m[1], name: m[1], via: "pub", version, evidence: { file: rel(root, lockPath), line: lineOf(lock, m.index), detail: `${m[1]}${version ? ` (${version})` : ""}` }, filesAvailable: false });
+    }
+  } else {
+    const specPath = join3(projectDir, "pubspec.yaml");
+    const spec = readText(specPath);
+    const deps = spec?.match(/^dependencies:\n((?:[ \t]+.*\n?|\n)+)/m)?.[1] ?? "";
+    for (const m of deps.matchAll(/^ {2}([a-z0-9_]+):/gm)) {
+      if (m[1] === "flutter") continue;
+      out.push({ id: m[1], name: m[1], via: "pub", evidence: { file: rel(root, specPath), detail: m[1] }, filesAvailable: false });
+    }
+  }
+  return out;
+}
+function scanPatterns(sources, groups, origin, maxPerKey = 3) {
+  const out = [];
+  const counts = /* @__PURE__ */ new Map();
+  for (const src of sources) {
+    for (const g of groups) {
+      if ((counts.get(g.key) ?? 0) >= maxPerKey) continue;
+      const hit = firstMatch(src, g.patterns);
+      if (!hit) continue;
+      out.push({ key: g.key, symbol: hit.detail ?? "", origin, evidence: hit });
+      counts.set(g.key, (counts.get(g.key) ?? 0) + 1);
+    }
+  }
+  return out;
+}
+function firstMatch(src, patterns) {
+  for (const re of patterns) {
+    const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+    let m;
+    let guard = 0;
+    while ((m = g.exec(src.text)) && guard++ < 50) {
+      if (src.code && src.lines && isCommentLine(src.text, m.index)) continue;
+      const detail = m[0].replace(/\s+/g, " ").trim().slice(0, 80);
+      return src.lines ? { file: src.file, line: lineOf(src.text, m.index), detail } : { file: src.file, detail };
+    }
+  }
+  return void 0;
+}
+var sigById = new Map(SDK_SIGNATURES.map((s) => [s.id, s]));
+function scanSignals(sources, deps, opts) {
+  const via = opts.binary ? "binary" : "code";
+  const find = (patterns, max = 3) => {
+    const out = [];
+    for (const p of patterns) {
+      let n = 0;
+      for (const src of sources) {
+        if (n >= max) break;
+        const e = firstMatch(src, [p.re]);
+        if (e) {
+          out.push({ id: p.id, name: p.name, evidence: e, via });
+          n++;
+        }
+      }
+    }
+    return out;
+  };
+  const thirdPartyLogin = find(THIRD_PARTY_LOGIN, 2);
+  const privacyLogin = find(PRIVACY_LOGIN, 2);
+  const aiProviders = find(AI_ENDPOINTS, 2);
+  for (const d of deps) {
+    const login = THIRD_PARTY_LOGIN_DEPS.find((l) => l.deps.test(d.name));
+    if (login) thirdPartyLogin.push({ id: login.id, name: login.name, evidence: d.evidence, via: "dependency" });
+    if (PRIVACY_LOGIN_DEPS.test(d.name)) privacyLogin.push({ id: "siwa", name: "Sign in with Apple", evidence: d.evidence, via: "dependency" });
+    const sig = sigById.get(d.id);
+    if (sig?.category === "ai") aiProviders.push({ id: sig.id, name: sig.name, evidence: d.evidence, via: "dependency" });
+  }
+  if (opts.entitlements?.["com.apple.developer.applesignin"]) {
+    privacyLogin.push({ id: "siwa", name: "Sign in with Apple", evidence: { detail: "com.apple.developer.applesignin entitlement" }, via: "config" });
+  }
+  return {
+    codeScanned: sources.length > 0,
+    searched: opts.searched,
+    accountCreation: find(ACCOUNT_CREATION, 2),
+    accountDeletion: find(ACCOUNT_DELETION, 2),
+    thirdPartyLogin,
+    privacyLogin,
+    aiProviders,
+    aiConsent: find(AI_CONSENT, 2),
+    aiReporting: find(AI_REPORTING, 2)
+  };
+}
+function printableStrings(buf, minLen = 6, maxOut = 24 * 1024 * 1024) {
+  const parts = [];
+  let start = -1;
+  let total = 0;
+  for (let i = 0; i <= buf.length; i++) {
+    const c2 = i < buf.length ? buf[i] : 0;
+    const printable = c2 >= 32 && c2 < 127;
+    if (printable) {
+      if (start < 0) start = i;
+    } else if (start >= 0) {
+      if (i - start >= minLen) {
+        parts.push(buf.toString("latin1", start, i));
+        total += i - start + 1;
+        if (total > maxOut) break;
+      }
+      start = -1;
+    }
+  }
+  return parts.join("\n");
+}
 var REQUIRED_REASON_CATEGORIES = [
   {
     key: "NSPrivacyAccessedAPICategoryFileTimestamp",
@@ -13197,259 +13774,6 @@ var REQUIRED_REASON_CATEGORIES = [
     ]
   }
 ];
-var SDK_SIGNATURES = [
-  {
-    id: "firebase-analytics",
-    name: "Firebase Analytics",
-    category: "analytics",
-    tracking: false,
-    ios: { pods: ["FirebaseAnalytics", "Firebase/Analytics"], frameworks: ["FirebaseAnalytics"] },
-    android: { gradle: ["com.google.firebase:firebase-analytics"] },
-    npm: ["@react-native-firebase/analytics"],
-    pub: ["firebase_analytics"],
-    // Google Analytics for Firebase ships no privacy manifest; defaults per https://support.google.com/analytics/answer/10285841
-    collects: ["DeviceID", "CoarseLocation", "PurchaseHistory", "ProductInteraction"],
-    playCollects: ["PSL_DEVICE_ID", "PSL_APPROX_LOCATION", "PSL_PURCHASE_HISTORY", "PSL_USER_INTERACTION"],
-    verified: { apple: "2026-11-23", play: "2026-11-23" },
-    privacyDocs: "https://support.google.com/analytics/answer/10285841",
-    playDocs: "https://support.google.com/analytics/answer/11582702"
-  },
-  {
-    id: "firebase-crashlytics",
-    name: "Firebase Crashlytics",
-    category: "crash",
-    tracking: false,
-    ios: { pods: ["FirebaseCrashlytics", "Firebase/Crashlytics"], frameworks: ["FirebaseCrashlytics"] },
-    android: { gradle: ["com.google.firebase:firebase-crashlytics"] },
-    npm: ["@react-native-firebase/crashlytics"],
-    pub: ["firebase_crashlytics"],
-    collects: ["CrashData", "OtherDiagnosticData"],
-    playCollects: ["PSL_CRASH_LOGS", "PSL_PERFORMANCE_DIAGNOSTICS", "PSL_DEVICE_ID"],
-    verified: { apple: "2026-11-23", play: "2026-11-23" },
-    privacyDocs: "https://firebase.google.com/docs/ios/app-store-data-collection",
-    playDocs: "https://firebase.google.com/docs/android/play-data-disclosure"
-  },
-  {
-    id: "firebase-messaging",
-    name: "Firebase Cloud Messaging",
-    category: "messaging",
-    tracking: false,
-    ios: { pods: ["FirebaseMessaging", "Firebase/Messaging"], frameworks: ["FirebaseMessaging"] },
-    android: { gradle: ["com.google.firebase:firebase-messaging"] },
-    npm: ["@react-native-firebase/messaging"],
-    pub: ["firebase_messaging"],
-    collects: ["DeviceID", "OtherDiagnosticData", "OtherDataTypes"],
-    playCollects: ["PSL_DEVICE_ID"],
-    verified: { apple: "2026-11-23", play: "2026-11-23" },
-    privacyDocs: "https://firebase.google.com/docs/ios/app-store-data-collection",
-    playDocs: "https://firebase.google.com/docs/android/play-data-disclosure"
-  },
-  {
-    id: "google-mobile-ads",
-    name: "Google Mobile Ads (AdMob)",
-    category: "ads",
-    tracking: true,
-    ios: { pods: ["Google-Mobile-Ads-SDK"], spm: ["swift-package-manager-google-mobile-ads"], frameworks: ["GoogleMobileAds"] },
-    android: { gradle: ["com.google.android.gms:play-services-ads"] },
-    npm: ["react-native-google-mobile-ads"],
-    pub: ["google_mobile_ads"],
-    collects: ["DeviceID", "AdvertisingData", "ProductInteraction", "CoarseLocation", "CrashData", "PerformanceData"],
-    playCollects: ["PSL_APPROX_LOCATION", "PSL_USER_INTERACTION", "PSL_PERFORMANCE_DIAGNOSTICS", "PSL_DEVICE_ID"],
-    verified: { apple: "2026-11-23", play: "2026-11-23" },
-    privacyDocs: "https://developers.google.com/admob/ios/privacy/data-disclosure",
-    playDocs: "https://developers.google.com/admob/android/privacy/play-data-disclosure"
-  },
-  {
-    id: "facebook-sdk",
-    name: "Meta (Facebook) SDK",
-    category: "attribution",
-    tracking: true,
-    ios: { pods: ["FBSDKCoreKit", "FBSDKLoginKit", "FBSDKShareKit", "FacebookSDK"], spm: ["facebook-ios-sdk"], frameworks: ["FBSDKCoreKit", "FBAEMKit"] },
-    android: { gradle: ["com.facebook.android:facebook-android-sdk", "com.facebook.android:facebook-core", "com.facebook.android:facebook-login"] },
-    npm: ["react-native-fbsdk-next"],
-    pub: ["flutter_facebook_auth", "facebook_app_events"],
-    collects: ["DeviceID", "AdvertisingData", "ProductInteraction", "OtherUsageData"]
-  },
-  {
-    id: "appsflyer",
-    name: "AppsFlyer",
-    category: "attribution",
-    tracking: true,
-    ios: { pods: ["AppsFlyerFramework"], spm: ["appsflyerframework", "appsflyer-apple-sdk-spm"], frameworks: ["AppsFlyerLib"] },
-    android: { gradle: ["com.appsflyer:af-android-sdk"] },
-    npm: ["react-native-appsflyer"],
-    pub: ["appsflyer_sdk"],
-    collects: ["DeviceID", "AdvertisingData", "ProductInteraction", "CoarseLocation"]
-  },
-  {
-    id: "adjust",
-    name: "Adjust",
-    category: "attribution",
-    tracking: true,
-    ios: { pods: ["Adjust"], spm: ["ios_sdk"], frameworks: ["AdjustSdk", "Adjust"] },
-    android: { gradle: ["com.adjust.sdk:adjust-android"] },
-    npm: ["react-native-adjust"],
-    pub: ["adjust_sdk"],
-    collects: ["DeviceID", "AdvertisingData", "ProductInteraction"]
-  },
-  {
-    id: "branch",
-    name: "Branch",
-    category: "attribution",
-    tracking: true,
-    ios: { pods: ["Branch", "BranchSDK"], spm: ["ios-branch-sdk-spm", "ios-branch-deep-linking-attribution"], frameworks: ["BranchSDK", "Branch"] },
-    android: { gradle: ["io.branch.sdk.android:library"] },
-    npm: ["react-native-branch"],
-    pub: ["flutter_branch_sdk"],
-    collects: ["DeviceID", "ProductInteraction", "AdvertisingData"]
-  },
-  {
-    id: "mixpanel",
-    name: "Mixpanel",
-    category: "analytics",
-    tracking: false,
-    ios: { pods: ["Mixpanel", "Mixpanel-swift"], spm: ["mixpanel-swift", "mixpanel-iphone"], frameworks: ["Mixpanel"] },
-    android: { gradle: ["com.mixpanel.android:mixpanel-android"] },
-    npm: ["mixpanel-react-native"],
-    pub: ["mixpanel_flutter"],
-    collects: ["DeviceID", "ProductInteraction", "OtherUsageData"]
-  },
-  {
-    id: "amplitude",
-    name: "Amplitude",
-    category: "analytics",
-    tracking: false,
-    ios: { pods: ["Amplitude", "AmplitudeSwift"], spm: ["amplitude-ios", "amplitude-swift"], frameworks: ["Amplitude", "AmplitudeSwift"] },
-    android: { gradle: ["com.amplitude:android-sdk", "com.amplitude:analytics-android"] },
-    npm: ["@amplitude/analytics-react-native"],
-    pub: ["amplitude_flutter"],
-    collects: ["DeviceID", "ProductInteraction", "CoarseLocation"]
-  },
-  {
-    id: "segment",
-    name: "Segment",
-    category: "analytics",
-    tracking: false,
-    ios: { pods: ["Analytics", "Segment"], spm: ["analytics-swift", "analytics-ios"], frameworks: ["Segment"] },
-    android: { gradle: ["com.segment.analytics.android:analytics", "com.segment.analytics.kotlin:android"] },
-    npm: ["@segment/analytics-react-native"],
-    pub: ["analytics"],
-    collects: ["DeviceID", "ProductInteraction"]
-  },
-  {
-    id: "sentry",
-    name: "Sentry",
-    category: "crash",
-    tracking: false,
-    ios: { pods: ["Sentry"], spm: ["sentry-cocoa"], frameworks: ["Sentry"] },
-    android: { gradle: ["io.sentry:sentry-android"] },
-    npm: ["@sentry/react-native"],
-    pub: ["sentry_flutter"],
-    collects: ["CrashData", "PerformanceData", "OtherDiagnosticData"]
-  },
-  {
-    id: "onesignal",
-    name: "OneSignal",
-    category: "messaging",
-    tracking: false,
-    ios: { pods: ["OneSignal", "OneSignalXCFramework"], spm: ["onesignal-xcframework", "onesignal-ios-sdk"], frameworks: ["OneSignal", "OneSignalCore"] },
-    android: { gradle: ["com.onesignal:OneSignal"] },
-    npm: ["react-native-onesignal", "onesignal-expo-plugin"],
-    pub: ["onesignal_flutter"],
-    collects: ["DeviceID", "ProductInteraction", "CoarseLocation"]
-  },
-  {
-    id: "revenuecat",
-    name: "RevenueCat",
-    category: "payments",
-    tracking: false,
-    ios: { pods: ["RevenueCat"], spm: ["purchases-ios", "purchases-ios-spm"], frameworks: ["RevenueCat"] },
-    android: { gradle: ["com.revenuecat.purchases:purchases"] },
-    npm: ["react-native-purchases"],
-    pub: ["purchases_flutter"],
-    collects: ["PurchaseHistory", "UserID"]
-  },
-  {
-    id: "stripe",
-    name: "Stripe",
-    category: "payments",
-    tracking: false,
-    ios: { pods: ["Stripe", "StripePaymentSheet"], spm: ["stripe-ios", "stripe-ios-spm"], frameworks: ["Stripe", "StripeCore"] },
-    android: { gradle: ["com.stripe:stripe-android"] },
-    npm: ["@stripe/stripe-react-native"],
-    pub: ["flutter_stripe"],
-    collects: ["PaymentInfo", "EmailAddress", "PhysicalAddress"]
-  },
-  {
-    id: "google-play-billing",
-    name: "Google Play Billing Library",
-    category: "payments",
-    tracking: false,
-    android: { gradle: ["com.android.billingclient:billing"] },
-    collects: ["PurchaseHistory"]
-  },
-  {
-    id: "openai",
-    name: "OpenAI client",
-    category: "ai",
-    tracking: false,
-    ios: { spm: ["openai", "swiftopenai", "macpaw-openai"], pods: ["OpenAISwift"] },
-    android: { gradle: ["com.aallam.openai:openai-client", "com.openai:openai-java"] },
-    npm: ["openai"],
-    pub: ["dart_openai", "openai_dart"],
-    collects: ["OtherUserContent"]
-  },
-  {
-    id: "anthropic",
-    name: "Anthropic client",
-    category: "ai",
-    tracking: false,
-    ios: { spm: ["swiftanthropic", "anthropic-swift-sdk"] },
-    android: { gradle: ["com.anthropic:anthropic-java"] },
-    npm: ["@anthropic-ai/sdk"],
-    pub: ["anthropic_sdk_dart"],
-    collects: ["OtherUserContent"]
-  },
-  {
-    id: "gemini",
-    name: "Google Gemini / Firebase AI",
-    category: "ai",
-    tracking: false,
-    ios: { pods: ["FirebaseAI", "FirebaseVertexAI"], spm: ["generative-ai-swift"] },
-    android: { gradle: ["com.google.ai.client.generativeai:generativeai", "com.google.firebase:firebase-ai", "com.google.firebase:firebase-vertexai"] },
-    npm: ["@google/generative-ai", "@google/genai", "@react-native-firebase/ai"],
-    pub: ["google_generative_ai", "firebase_ai", "firebase_vertexai"],
-    collects: ["OtherUserContent"]
-  },
-  // Flutter / React Native plugins that request protected resources on their own.
-  { id: "flutter-image-picker", name: "image_picker (Flutter)", category: "ui", tracking: false, pub: ["image_picker"], collects: [], impliesResources: ["photos", "camera"] },
-  { id: "flutter-camera", name: "camera (Flutter)", category: "ui", tracking: false, pub: ["camera"], collects: [], impliesResources: ["camera", "microphone"] },
-  { id: "flutter-geolocator", name: "geolocator (Flutter)", category: "other", tracking: false, pub: ["geolocator", "location"], collects: ["PreciseLocation"], impliesResources: ["location"] },
-  { id: "rn-vision-camera", name: "react-native-vision-camera", category: "ui", tracking: false, npm: ["react-native-vision-camera"], collects: [], impliesResources: ["camera"] },
-  { id: "expo-camera", name: "expo-camera", category: "ui", tracking: false, npm: ["expo-camera"], collects: [], impliesResources: ["camera"] },
-  { id: "expo-location", name: "expo-location", category: "other", tracking: false, npm: ["expo-location", "react-native-geolocation-service", "@react-native-community/geolocation"], collects: ["PreciseLocation"], impliesResources: ["location"] },
-  { id: "expo-contacts", name: "expo-contacts", category: "other", tracking: false, npm: ["expo-contacts", "react-native-contacts"], collects: ["Contacts"], impliesResources: ["contacts"] }
-];
-function findSignatureByPod(name) {
-  const root = name.split("/")[0];
-  return SDK_SIGNATURES.find((s) => s.ios?.pods?.some((p) => p === name || p === root));
-}
-function findSignatureBySpm(identity) {
-  const id = identity.toLowerCase();
-  return SDK_SIGNATURES.find((s) => s.ios?.spm?.some((p) => p.toLowerCase() === id));
-}
-function findSignatureByFramework(name) {
-  return SDK_SIGNATURES.find((s) => s.ios?.frameworks?.includes(name));
-}
-function findSignatureByGradle(coord) {
-  return SDK_SIGNATURES.find((s) => s.android?.gradle?.some((g) => coord === g || coord.startsWith(g + ":") || coord.startsWith(g + "-")));
-}
-function findSignatureByNpm(pkg) {
-  return SDK_SIGNATURES.find((s) => s.npm?.includes(pkg));
-}
-function findSignatureByPub(pkg) {
-  return SDK_SIGNATURES.find((s) => s.pub?.includes(pkg));
-}
 function scanSources(root, files, groups, maxPerKey = 3) {
   const out = [];
   const counts = /* @__PURE__ */ new Map();
@@ -13508,16 +13832,16 @@ var APPLE_FIELDS = /* @__PURE__ */ new Set([
 function readAppleListing(root, searchDirs) {
   const out = [];
   for (const dir of searchDirs) {
-    const meta = join3(dir, "fastlane", "metadata");
+    const meta = join4(dir, "fastlane", "metadata");
     if (!exists(meta)) continue;
     for (const locale of safeList(meta)) {
-      const ldir = join3(meta, locale);
+      const ldir = join4(meta, locale);
       if (locale === "android" || locale === "review_information" || !isDir(ldir)) continue;
       for (const f of safeList(ldir)) {
         const field = f.replace(/\.txt$/, "");
         if (!f.endsWith(".txt") || !APPLE_FIELDS.has(field)) continue;
-        const text = readText(join3(ldir, f));
-        if (text !== void 0) out.push({ locale, field, text, file: rel(root, join3(ldir, f)) });
+        const text = readText(join4(ldir, f));
+        if (text !== void 0) out.push({ locale, field, text, file: rel(root, join4(ldir, f)) });
       }
     }
     if (out.length) break;
@@ -13699,7 +14023,7 @@ function parseIosProject(root, iosDir, framework) {
   const linkedSdks = detectIosSdks(root, iosDir);
   for (const sdk of linkedSdks) {
     if (sdk.via !== "pod" || !sdk.filesAvailable || !sdk.hasPrivacyManifest) continue;
-    for (const p of walk(join4(iosDir, "Pods", sdk.name), { exts: [".xcprivacy"], skipDirs: /* @__PURE__ */ new Set() })) {
+    for (const p of walk(join5(iosDir, "Pods", sdk.name), { exts: [".xcprivacy"], skipDirs: /* @__PURE__ */ new Set() })) {
       const data = parsePlist(Buffer.from(readText(p) ?? "")) ?? {};
       privacyManifests.push({ path: rel(root, p), owner: sdk.name, data, inBuild: true });
     }
@@ -13715,10 +14039,23 @@ function parseIosProject(root, iosDir, framework) {
       }
     }
   }
-  if (framework === "flutter" || framework === "react-native") {
-    notAudited.push(`${framework === "flutter" ? "Dart" : "JavaScript"} code is not scanned for iOS API use; plugin permissions are inferred from dependencies.`);
+  const code = collectAppCode(root, framework, { iosDir });
+  const texts = readSources(root, code.files);
+  const crossTexts = texts.filter((t) => /\.(dart|[jt]sx?|mjs)$/.test(t.file));
+  if (crossTexts.length) {
+    for (const u of scanPatterns(crossTexts, Object.entries(IOS_RESOURCE_HINTS).map(([key, h]) => ({ key, patterns: h.crossPatterns })), "plugin")) {
+      if (usesProtectedResources.some((x) => x.key === u.key && x.origin !== "sdk")) continue;
+      for (let i = usesProtectedResources.length - 1; i >= 0; i--) if (usesProtectedResources[i].key === u.key) usesProtectedResources.splice(i, 1);
+      usesProtectedResources.push(u);
+    }
   }
-  if (!sources.length) notAudited.push("No Swift/Objective-C source files found to scan.");
+  const projectDir = framework === "native" ? iosDir : dirname(iosDir);
+  const allDeps = [...linkedSdks, ...framework === "native" ? [] : crossPlatformDeps(root, projectDir).filter((d) => !linkedSdks.some((l) => l.name === d.name))];
+  const signals = scanSignals(texts, allDeps, { searched: code.searched, entitlements });
+  if ((framework === "flutter" || framework === "react-native" || framework === "expo") && !crossTexts.length) {
+    notAudited.push(`No ${framework === "flutter" ? "Dart (lib/)" : "JavaScript/TypeScript"} app code was found; plugin permissions are inferred from dependencies only.`);
+  }
+  if (!sources.length && framework === "native") notAudited.push("No Swift/Objective-C source files found to scan.");
   const sdkroot = target?.settings.SDKROOT ?? pbx?.match(/SDKROOT = (\w+);/)?.[1];
   const isMac = sdkroot === "macosx";
   if (isMac) notAudited.push("Mac App Store rules (sandbox, auto-updaters, signing) arrive in Phase 9; shared Apple rules were run.");
@@ -13726,6 +14063,8 @@ function parseIosProject(root, iosDir, framework) {
     platform: isMac ? "macos" : "ios",
     inputKind: "xcode-project",
     framework,
+    frameworkEvidence: frameworkEvidenceFor(root, framework),
+    signals,
     root,
     bundleId,
     version,
@@ -13734,6 +14073,7 @@ function parseIosProject(root, iosDir, framework) {
     ios: {
       infoPlist,
       infoPlistPath: chosen ? rel(root, chosen) : void 0,
+      allDependencies: allDeps.map((d) => d.name),
       infoPlistKeyEvidence,
       privacyManifests,
       linkedSdks,
@@ -13748,7 +14088,7 @@ function findPbxproj(dir) {
   const candidates = [];
   for (const name of safeList2(dir)) {
     if (name.endsWith(".xcodeproj") && name !== "Pods.xcodeproj") {
-      const p = join4(dir, name, "project.pbxproj");
+      const p = join5(dir, name, "project.pbxproj");
       if (exists(p)) candidates.push(p);
     }
   }
@@ -13783,8 +14123,8 @@ function detectIosSdks(root, iosDir) {
     seen.add(k);
     sdks.push(s);
   };
-  const podLock = join4(iosDir, "Podfile.lock");
-  const podsDir = join4(iosDir, "Pods");
+  const podLock = join5(iosDir, "Podfile.lock");
+  const podsDir = join5(iosDir, "Pods");
   const lockText = readText(podLock);
   if (lockText) {
     const podsSection = lockText.split(/\n(?=[A-Z ]+:\n)/)[0] ?? "";
@@ -13796,7 +14136,7 @@ function detectIosSdks(root, iosDir) {
       if (!rootNames.has(rootName)) rootNames.set(rootName, m[2]);
     }
     for (const [name, version] of rootNames) {
-      const podDir = join4(podsDir, name);
+      const podDir = join5(podsDir, name);
       const filesAvailable = exists(podDir) && isDir2(podDir);
       add({
         id: findSignatureByPod(name)?.id ?? name,
@@ -13831,7 +14171,7 @@ function detectIosSdks(root, iosDir) {
     } catch {
     }
   }
-  const pkgJson = join4(dirname(iosDir), "package.json");
+  const pkgJson = join5(dirname(iosDir), "package.json");
   const pkgText = iosDir !== root || exists(pkgJson) ? readText(pkgJson) : void 0;
   if (pkgText) {
     try {
@@ -13844,7 +14184,7 @@ function detectIosSdks(root, iosDir) {
     } catch {
     }
   }
-  const pubLock = join4(dirname(iosDir), "pubspec.lock");
+  const pubLock = join5(dirname(iosDir), "pubspec.lock");
   const pubText = readText(pubLock);
   if (pubText) {
     const re = /^ {2}([a-z0-9_]+):\n(?:\s{4}.*\n)*?\s{4}version: "([^"]+)"/gm;
@@ -13858,15 +14198,15 @@ function detectIosSdks(root, iosDir) {
 }
 function findPackageResolved(iosDir) {
   const out = [];
-  const direct = join4(iosDir, "Package.resolved");
+  const direct = join5(iosDir, "Package.resolved");
   if (exists(direct)) out.push(direct);
   for (const name of safeList2(iosDir)) {
     if (name.endsWith(".xcworkspace")) {
-      const p = join4(iosDir, name, "xcshareddata", "swiftpm", "Package.resolved");
+      const p = join5(iosDir, name, "xcshareddata", "swiftpm", "Package.resolved");
       if (exists(p)) out.push(p);
     }
     if (name.endsWith(".xcodeproj")) {
-      const p = join4(iosDir, name, "project.xcworkspace", "xcshareddata", "swiftpm", "Package.resolved");
+      const p = join5(iosDir, name, "project.xcworkspace", "xcshareddata", "swiftpm", "Package.resolved");
       if (exists(p)) out.push(p);
     }
   }
@@ -13878,6 +14218,12 @@ function isDir2(p) {
   } catch {
     return false;
   }
+}
+function frameworkEvidenceFor(root, framework) {
+  if (framework === "flutter") return { file: "pubspec.yaml", detail: "Flutter project (pubspec.yaml)" };
+  if (framework === "react-native") return { file: "package.json", detail: "react-native dependency" };
+  if (framework === "expo") return { file: exists(join5(root, "app.json")) ? "app.json" : "package.json", detail: "Expo project" };
+  return void 0;
 }
 function minLoadAlignment(b) {
   if (b.length < 64 || b.readUInt32BE(0) !== 2135247942) return void 0;
@@ -14018,11 +14364,126 @@ function num(v) {
   const n = typeof v === "number" ? v : parseInt(String(v), 10);
   return Number.isFinite(n) ? n : void 0;
 }
+var P = (n) => `android.permission.${n}`;
+var ANDROID_PERMISSION_USES = [
+  {
+    permissions: [P("CAMERA")],
+    label: "camera",
+    patterns: [/\bCameraManager\b/, /\bCamera2\w*/, /\bandroidx\.camera\b/, /\bProcessCameraProvider\b/, /\bCameraX\b/, /\bandroid\.hardware\.Camera\b/, /\bCamera\.open\s*\(/, /\bMediaStore\.ACTION_(?:IMAGE|VIDEO)_CAPTURE\b/, /\bBarcodeScanning\b/, /\bCameraView\b/],
+    crossPatterns: [/\bCameraController\s*\(/, /\bImageSource\.camera\b/, /\bavailableCameras\s*\(/, /\bMobileScanner\b/, /\buseCameraPermission\b/, /\brequestCameraPermission\w*\s*\(/, /\blaunchCamera(?:Async)?\s*\(/, /<Camera(?:View)?\b/, /\bPermission\.camera\b/],
+    depHint: /camera|scanner|barcode|qr|vision|mlkit|zxing|image_?picker|image-?picker|document-?scanner/i
+  },
+  {
+    permissions: [P("RECORD_AUDIO")],
+    label: "microphone",
+    patterns: [/\bAudioRecord\b/, /\bMediaRecorder\b/, /\bSpeechRecognizer\b/, /\bRecognizerIntent\b/, /\bsetAudioSource\b/],
+    crossPatterns: [/\bAudioRecorder\s*\(/, /\bFlutterSoundRecorder\b/, /\bspeech_to_text\b/, /\bSpeechToText\s*\(/, /\bAudio\.Recording\b/, /\brequestRecordingPermissionsAsync\b/, /\bVoice\.start\s*\(/, /\bPermission\.microphone\b/, /\brecordAsync\s*\(/],
+    depHint: /audio|record|voice|speech|microphone|\bmic\b|webrtc|agora|twilio|zoom|livekit|sound|video|call/i
+  },
+  {
+    permissions: [P("ACCESS_FINE_LOCATION"), P("ACCESS_COARSE_LOCATION"), P("ACCESS_BACKGROUND_LOCATION")],
+    label: "location",
+    patterns: [/\bLocationManager\b/, /\bFusedLocationProviderClient\b/, /\bLocationServices\b/, /\brequestLocationUpdates\b/, /\bgetLastKnownLocation\b/, /\bGeofencingClient\b/, /\bisMyLocationEnabled\b/, /\bLocationRequest\b/],
+    crossPatterns: [/\bGeolocator\s*\.\s*\w+/, /\bLocation\s*\(\s*\)\s*\.\s*\w+/, /\bgetCurrentPositionAsync\b/, /\bwatchPositionAsync\b/, /\brequestForegroundPermissionsAsync\b/, /\bGeolocation\s*\.\s*(?:getCurrentPosition|watchPosition)\b/, /\bnavigator\.geolocation\b/, /\bPermission\.location\w*\b/],
+    depHint: /locat|geo|maps?\b|map[-_]|gps|places?\b|mapbox|here-?sdk|tracking/i
+  },
+  {
+    permissions: [P("READ_CONTACTS"), P("WRITE_CONTACTS")],
+    label: "contacts",
+    patterns: [/\bContactsContract\b/],
+    crossPatterns: [/\bFlutterContacts\b/, /\bContactsService\b/, /\bContacts\s*\.\s*(?:getAll|getContactsAsync|requestPermissionsAsync|addContact)\b/, /\bPermission\.contacts\b/],
+    depHint: /contact|address-?book|phone-?book/i
+  },
+  {
+    permissions: [P("READ_CALENDAR"), P("WRITE_CALENDAR")],
+    label: "calendar",
+    patterns: [/\bCalendarContract\b/],
+    crossPatterns: [/\bDeviceCalendarPlugin\b/, /\bCalendar\s*\.\s*(?:getCalendarsAsync|createEventAsync|requestCalendarPermissionsAsync)\b/, /\bRNCalendarEvents\b/, /\bPermission\.calendar\w*\b/],
+    depHint: /calendar|events?-?kit/i
+  },
+  {
+    permissions: [P("BLUETOOTH_SCAN"), P("BLUETOOTH_CONNECT"), P("BLUETOOTH_ADVERTISE"), P("BLUETOOTH"), P("BLUETOOTH_ADMIN")],
+    label: "Bluetooth",
+    patterns: [/\bBluetoothAdapter\b/, /\bBluetoothManager\b/, /\bBluetoothLeScanner\b/, /\bBluetoothGatt\b/, /\bBluetoothDevice\b/, /\bCompanionDeviceManager\b/],
+    crossPatterns: [/\bFlutterBluePlus\b/, /\bFlutterBlue\b/, /\bBleManager\b/, /\bFlutterReactiveBle\b/, /\bPermission\.bluetooth\w*\b/],
+    depHint: /bluetooth|\bble\b|(?:^|[^a-z])ble[-_]|beacon|peripheral|nearby/i
+  },
+  {
+    permissions: [P("BODY_SENSORS"), P("BODY_SENSORS_BACKGROUND")],
+    label: "body sensors",
+    patterns: [/\bTYPE_HEART_RATE\b/, /\bHealthServices\b/, /\bandroidx\.health\b/],
+    crossPatterns: [/\bPermission\.sensors\w*\b/, /\bHealth\s*\(\s*\)/, /\bHealthFactory\b/],
+    depHint: /health|heart|sensor|fitness|wear/i
+  },
+  {
+    permissions: [P("ACTIVITY_RECOGNITION")],
+    label: "physical activity",
+    patterns: [/\bActivityRecognition\b/, /\bTYPE_STEP_COUNTER\b/, /\bTYPE_STEP_DETECTOR\b/, /\bandroidx\.health\b/],
+    crossPatterns: [/\bPedometer\b/, /\bPermission\.activityRecognition\b/, /\bActivityRecognition\b/],
+    depHint: /pedometer|activity-?recognition|step-?count|fitness|health|motion/i
+  },
+  {
+    permissions: [P("READ_PHONE_STATE"), P("READ_PHONE_NUMBERS"), P("CALL_PHONE"), P("ANSWER_PHONE_CALLS")],
+    label: "phone",
+    patterns: [/\bTelephonyManager\b/, /\bACTION_CALL\b/, /\bTelecomManager\b/, /\bSubscriptionManager\b/, /\bPhoneStateListener\b/, /\bTelephonyCallback\b/],
+    crossPatterns: [/\bPermission\.phone\b/, /\bFlutterPhoneDirectCaller\b/, /\bRNCallKeep\b/],
+    depHint: /phone|telephony|\bsim\b|voip|callkeep|call-?log/i
+  },
+  {
+    permissions: [P("SEND_SMS"), P("READ_SMS"), P("RECEIVE_SMS")],
+    label: "SMS",
+    patterns: [/\bSmsManager\b/, /\bTelephony\.Sms\b/, /\bSMS_RECEIVED\b/, /\bSmsRetriever\b/],
+    crossPatterns: [/\bPermission\.sms\b/, /\bTelephony\.instance\b/],
+    depHint: /sms|otp|telephony/i
+  },
+  {
+    permissions: [P("READ_CALL_LOG"), P("WRITE_CALL_LOG")],
+    label: "call log",
+    patterns: [/\bCallLog\b/],
+    crossPatterns: [/\bCallLog\s*\.\s*(?:get|query)\b/],
+    depHint: /call-?log/i
+  },
+  {
+    permissions: [P("READ_MEDIA_IMAGES"), P("READ_MEDIA_VIDEO"), P("READ_MEDIA_VISUAL_USER_SELECTED"), P("READ_EXTERNAL_STORAGE")],
+    label: "photos and videos",
+    patterns: [/\bMediaStore\.(?:Images|Video|Files)\b/, /\bACTION_PICK\b/, /\bACTION_GET_CONTENT\b/, /\bEXTERNAL_CONTENT_URI\b/, /\bEnvironment\.getExternalStorage\w*\b/],
+    crossPatterns: [/\bPhotoManager\b/, /\bImageSource\.gallery\b/, /\bpickImage\s*\(/, /\bpickMultiImage\s*\(/, /\blaunchImageLibrary(?:Async)?\s*\(/, /\bMediaLibrary\s*\.\s*\w+/, /\bCameraRoll\b/, /\bFilePicker\b/, /\bPermission\.(?:photos|storage|videos)\b/],
+    depHint: /photo|image|gallery|media|picker|file|storage|video|camera-?roll/i
+  },
+  {
+    permissions: [P("READ_MEDIA_AUDIO")],
+    label: "audio files",
+    patterns: [/\bMediaStore\.Audio\b/],
+    crossPatterns: [/\bOnAudioQuery\b/, /\bPermission\.audio\b/, /\bMediaLibrary\s*\.\s*getAssetsAsync\b/],
+    depHint: /audio|music|media|player|song/i
+  },
+  {
+    permissions: [P("NEARBY_WIFI_DEVICES")],
+    label: "nearby Wi-Fi devices",
+    patterns: [/\bWifiManager\b/, /\bWifiP2pManager\b/, /\bWifiAwareManager\b/],
+    crossPatterns: [/\bPermission\.nearbyWifiDevices\b/, /\bWiFiForIoTPlugin\b/, /\bNetworkInfo\s*\(\s*\)\s*\.\s*getWifi\w*/],
+    depHint: /wifi|wi-fi|network_info|nearby|p2p|iot/i
+  },
+  {
+    permissions: [P("POST_NOTIFICATIONS")],
+    label: "notifications",
+    patterns: [/\bNotificationManager\w*\b/, /\bNotificationCompat\b/, /\bFirebaseMessagingService\b/],
+    crossPatterns: [/\bFlutterLocalNotificationsPlugin\b/, /\bFirebaseMessaging\b/, /\bNotifications\s*\.\s*\w+/, /\bnotifee\b/, /\bPushNotification\w*\b/, /\bPermission\.notification\b/, /\bmessaging\s*\(\s*\)\s*\.\s*requestPermission\b/],
+    depHint: /notif|messaging|push|onesignal|fcm|firebase-messaging|firebase_messaging|braze|airship|clevertap|alarm|reminder/i
+  }
+];
+var ANDROID_PERMISSION_USE_BY_NAME = new Map(
+  ANDROID_PERMISSION_USES.flatMap((u) => u.permissions.map((p) => [p, u]))
+);
+function requestsByName(text, permission) {
+  const short = permission.replace("android.permission.", "");
+  return text.match(new RegExp(`Manifest\\.permission\\.${short}\\b|["']android\\.permission\\.${short}["']|PermissionsAndroid\\.PERMISSIONS\\.${short}\\b|PERMISSIONS\\.ANDROID\\.${short}\\b`));
+}
 function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   const notAudited = [];
   const moduleDir = moduleDirArg ?? findAppModules(androidDir)[0];
   if (!moduleDir) throw new Error(`No Android application module (com.android.application) found in ${androidDir}`);
-  const gradleFile = ["build.gradle.kts", "build.gradle"].map((f) => join5(moduleDir, f)).find(exists);
+  const gradleFile = ["build.gradle.kts", "build.gradle"].map((f) => join6(moduleDir, f)).find(exists);
   const segments = withAppliedScripts(gradleFile, moduleDir);
   const gradle = segments.map((x) => x.text).join("\n");
   const where = (index) => {
@@ -14033,8 +14494,8 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   };
   const catalog = readCatalog(androidDir);
   const props = readGradleProps(androidDir);
-  const rootGradle = ["build.gradle.kts", "build.gradle"].map((f) => readText(join5(androidDir, f))).find(Boolean) ?? "";
-  const manifestPath = join5(moduleDir, "src", "main", "AndroidManifest.xml");
+  const rootGradle = ["build.gradle.kts", "build.gradle"].map((f) => readText(join6(androidDir, f))).find(Boolean) ?? "";
+  const manifestPath = join6(moduleDir, "src", "main", "AndroidManifest.xml");
   const manifestText = readText(manifestPath);
   const manifest = manifestText ? manifestFromTree(parseManifestXml(manifestText)) : { permissions: [], features: [], services: [], metaData: {}, launcherCategories: [] };
   if (!manifestText) notAudited.push("No src/main/AndroidManifest.xml found in the app module.");
@@ -14043,7 +14504,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   const localModules = collectLocalModules(gradle, androidDir);
   const moduleSegments = [];
   for (const mod of localModules) {
-    const libManifestPath = join5(mod, "src", "main", "AndroidManifest.xml");
+    const libManifestPath = join6(mod, "src", "main", "AndroidManifest.xml");
     const libText = readText(libManifestPath);
     if (libText) {
       const lib = manifestFromTree(parseManifestXml(libText));
@@ -14056,7 +14517,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
       manifest.features.push(...lib.features);
       manifest.metaData = { ...lib.metaData, ...manifest.metaData };
     }
-    const g = ["build.gradle.kts", "build.gradle"].map((f) => join5(mod, f)).find(exists);
+    const g = ["build.gradle.kts", "build.gradle"].map((f) => join6(mod, f)).find(exists);
     if (g) moduleSegments.push({ file: g, text: readText(g) ?? "", offset: 0 });
   }
   notAudited.push(
@@ -14087,14 +14548,20 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   }));
   linkedSdks.push(...crossPlatformSdks(root, root));
   const billing = deps.find((d) => d.coord === "com.android.billingclient:billing" || d.coord === "com.android.billingclient:billing-ktx");
-  const sources = [moduleDir, ...localModules].flatMap((m) => walk(join5(m, "src"), { exts: [".kt", ".java"] }));
+  const sources = [moduleDir, ...localModules].flatMap((m) => walk(join6(m, "src"), { exts: [".kt", ".java"] }));
   const startForegroundClasses = [];
   for (const f of sources) {
     const t = readText(f);
     if (t && /\bstartForeground\s*\(/.test(t)) startForegroundClasses.push(basename3(f).replace(/\.(kt|java)$/, ""));
   }
+  const code = collectAppCode(root, framework, { androidSrcDirs: [moduleDir, ...localModules].map((m) => join6(m, "src")) });
+  const texts = readSources(root, code.files);
+  const crossDeps = framework === "native" ? [] : crossPlatformDeps(root, root);
+  const allDeps = [...linkedSdks, ...crossDeps.filter((d) => !linkedSdks.some((l) => l.name === d.name))];
+  const signals = scanSignals(texts, allDeps, { searched: code.searched });
+  const permissionUsage = texts.length ? findPermissionUsage(manifest.permissions, texts, allDeps) : void 0;
   const nativeLibs = [];
-  const jni = join5(moduleDir, "src", "main", "jniLibs");
+  const jni = join6(moduleDir, "src", "main", "jniLibs");
   for (const so of exists(jni) ? walk(jni, { exts: [".so"], maxSize: 512 * 1024 * 1024 }) : []) {
     const abi = basename3(dirname2(so));
     let minAlign;
@@ -14108,6 +14575,8 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
     platform: "android",
     inputKind: "android-project",
     framework,
+    frameworkEvidence: frameworkEvidenceFor(root, framework),
+    signals,
     root,
     module: rel(root, moduleDir) || void 0,
     bundleId: resolveApplicationId(gradle) ?? gradle.match(/\bnamespace\s*=?\s*["']([^"']+)["']/)?.[1] ?? manifest.packageName,
@@ -14123,6 +14592,8 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
       formFactor: formFactorOf(manifest),
       permissions: manifest.permissions,
       linkedSdks,
+      allDependencies: allDeps.map((d) => d.name),
+      permissionUsage,
       playBillingVersion: billing?.version,
       playBillingEvidence: billing ? { ...billing.evidenceAt, detail: `${billing.coord}:${billing.version ?? "?"}` } : void 0,
       nativeLibs,
@@ -14134,7 +14605,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
 var APP_PLUGIN = /(com\.android\.application|plugins\.android\.application|android\.application)/;
 function isAppModule(dir) {
   for (const f of ["build.gradle.kts", "build.gradle"]) {
-    const t = readText(join5(dir, f));
+    const t = readText(join6(dir, f));
     if (!t) continue;
     for (const line of t.split("\n")) {
       if (APP_PLUGIN.test(line) && !/apply\s*\(?\s*false/.test(line) && !/^\s*\/\//.test(line)) return true;
@@ -14145,10 +14616,10 @@ function isAppModule(dir) {
 function findAppModules(androidDir) {
   if (isAppModule(androidDir)) return [androidDir];
   const dirs = /* @__PURE__ */ new Set();
-  const settings = ["settings.gradle.kts", "settings.gradle"].map((f) => readText(join5(androidDir, f))).find(Boolean) ?? "";
-  for (const m of settings.matchAll(/["']:([\w\-:.]+)["']/g)) dirs.add(join5(androidDir, ...m[1].split(":")));
+  const settings = ["settings.gradle.kts", "settings.gradle"].map((f) => readText(join6(androidDir, f))).find(Boolean) ?? "";
+  for (const m of settings.matchAll(/["']:([\w\-:.]+)["']/g)) dirs.add(join6(androidDir, ...m[1].split(":")));
   for (const name of safeList3(androidDir)) {
-    if (!name.startsWith(".") && name !== "build" && name !== "gradle") dirs.add(join5(androidDir, name));
+    if (!name.startsWith(".") && name !== "build" && name !== "gradle") dirs.add(join6(androidDir, name));
   }
   const apps = [...dirs].filter((d) => isDir3(d) && isAppModule(d));
   apps.sort((a, b) => basename3(a) === "app" ? -1 : basename3(b) === "app" ? 1 : a.localeCompare(b));
@@ -14160,10 +14631,10 @@ function collectLocalModules(appGradle, androidDir) {
   while (queue.length && found.size < 300) {
     const text = queue.shift();
     for (const m of text.matchAll(/project\s*\(\s*(?:path\s*[:=]\s*)?["']:([\w\-:.]+)["']\s*\)/g)) {
-      const dir = join5(androidDir, ...m[1].split(":"));
+      const dir = join6(androidDir, ...m[1].split(":"));
       if (found.has(dir) || !isDir3(dir)) continue;
       found.add(dir);
-      const g = ["build.gradle.kts", "build.gradle"].map((f) => readText(join5(dir, f))).find(Boolean);
+      const g = ["build.gradle.kts", "build.gradle"].map((f) => readText(join6(dir, f))).find(Boolean);
       if (g) queue.push(g);
     }
   }
@@ -14174,7 +14645,7 @@ function withAppliedScripts(gradleFile, moduleDir) {
   const segs = [{ file: gradleFile, text: main2, offset: 0 }];
   let offset = main2.length + 1;
   for (const m of main2.matchAll(/apply\s*\(?\s*from\s*[:=]\s*["']([^"']+\.gradle(?:\.kts)?)["']/g)) {
-    const file = join5(moduleDir, m[1]);
+    const file = join6(moduleDir, m[1]);
     const text = readText(file);
     if (!text) continue;
     segs.push({ file, text, offset });
@@ -14184,7 +14655,7 @@ function withAppliedScripts(gradleFile, moduleDir) {
 }
 function readCatalog(androidDir) {
   const out = { versions: {}, libraries: {} };
-  const text = readText(join5(androidDir, "gradle", "libs.versions.toml"));
+  const text = readText(join6(androidDir, "gradle", "libs.versions.toml"));
   if (!text) return out;
   let section = "";
   for (const rawLine of text.split("\n")) {
@@ -14222,7 +14693,7 @@ function readCatalog(androidDir) {
 var normAlias = (k) => k.replace(/[-_]/g, ".").toLowerCase();
 function readGradleProps(androidDir) {
   const out = {};
-  const text = readText(join5(androidDir, "gradle.properties")) ?? "";
+  const text = readText(join6(androidDir, "gradle.properties")) ?? "";
   for (const line of text.split("\n")) {
     const m = line.match(/^\s*([\w.]+)\s*=\s*(.+?)\s*$/);
     if (m) out[m[1]] = m[2];
@@ -14280,24 +14751,24 @@ function gradleDependencies(gradle, catalog) {
 }
 function crossPlatformSdks(root, projectDir) {
   const out = [];
-  const pkgText = readText(join5(projectDir, "package.json"));
+  const pkgText = readText(join6(projectDir, "package.json"));
   if (pkgText) {
     try {
       const pkg = JSON.parse(pkgText);
       for (const [name, version] of Object.entries(pkg.dependencies ?? {})) {
         const sig = findSignatureByNpm(name);
-        if (sig) out.push({ id: sig.id, name, via: "npm", version, evidence: { file: rel(root, join5(projectDir, "package.json")), detail: `${name}@${version}` }, filesAvailable: false });
+        if (sig) out.push({ id: sig.id, name, via: "npm", version, evidence: { file: rel(root, join6(projectDir, "package.json")), detail: `${name}@${version}` }, filesAvailable: false });
       }
     } catch {
     }
   }
-  const pub = readText(join5(projectDir, "pubspec.lock"));
+  const pub = readText(join6(projectDir, "pubspec.lock"));
   if (pub) {
     const re = /^ {2}([a-z0-9_]+):\n(?:\s{4}.*\n)*?\s{4}version: "([^"]+)"/gm;
     let m;
     while (m = re.exec(pub)) {
       const sig = findSignatureByPub(m[1]);
-      if (sig) out.push({ id: sig.id, name: m[1], via: "pub", version: m[2], evidence: { file: rel(root, join5(projectDir, "pubspec.lock")), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
+      if (sig) out.push({ id: sig.id, name: m[1], via: "pub", version: m[2], evidence: { file: rel(root, join6(projectDir, "pubspec.lock")), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
     }
   }
   return out;
@@ -14315,6 +14786,41 @@ function isDir3(p) {
   } catch {
     return false;
   }
+}
+function findPermissionUsage(permissions, texts, deps) {
+  const out = {};
+  const native = texts.filter((t) => /\.(kt|java)$/.test(t.file));
+  const cross = texts.filter((t) => /\.(dart|[jt]sx?|mjs)$/.test(t.file));
+  const codeOnly = texts.filter((t) => t.code);
+  const hit = (srcs, patterns) => {
+    for (const t of srcs) {
+      for (const re of patterns) {
+        const m = re.exec(t.text);
+        if (m) return { file: t.file, line: lineOf(t.text, m.index), detail: m[0].slice(0, 80) };
+      }
+    }
+    return void 0;
+  };
+  for (const p of permissions) {
+    const use = ANDROID_PERMISSION_USE_BY_NAME.get(p);
+    if (!use) continue;
+    let e = hit(native, use.patterns) ?? hit(cross, use.crossPatterns);
+    if (!e) {
+      for (const t of codeOnly) {
+        const m = requestsByName(t.text, p);
+        if (m) {
+          e = { file: t.file, line: lineOf(t.text, m.index ?? 0), detail: m[0] };
+          break;
+        }
+      }
+    }
+    if (!e) {
+      const dep = deps.find((d) => use.depHint.test(d.name));
+      if (dep) e = { ...dep.evidence, detail: `${dep.name} (may need ${use.label} access)` };
+    }
+    if (e) out[p] = e;
+  }
+  return out;
 }
 var ZipArchive = class _ZipArchive {
   constructor(buf) {
@@ -14465,10 +14971,44 @@ function parseIpa(path, zip = ZipArchive.fromFile(path)) {
   } else {
     notAudited.push("Main executable not found in the IPA; code usage was not scanned.");
   }
+  const jsBundle = zip.get(`${appDir}main.jsbundle`);
+  const expoMarker = [`${appDir}EXConstants.bundle/app.config`, `${appDir}Expo.plist`, `${appDir}EXUpdates.bundle/app.manifest`].find((n) => zip.has(n));
+  let framework = "native";
+  let frameworkEvidence;
+  if (fwNames.has("Flutter")) {
+    framework = "flutter";
+    frameworkEvidence = { file: `${appDir}Frameworks/Flutter.framework`, detail: "Flutter engine" };
+  } else if (expoMarker || bundleNames.has("EXConstants")) {
+    framework = "expo";
+    frameworkEvidence = { file: expoMarker ?? `${appDir}EXConstants.bundle`, detail: "Expo app config" };
+  } else if (jsBundle || bundleNames.has("hermes") || fwNames.has("hermes") || fwNames.has("hermesvm") || fwNames.has("React")) {
+    framework = "react-native";
+    frameworkEvidence = { file: jsBundle?.name ?? `${appDir}Frameworks/hermes.framework`, detail: "React Native" };
+  }
+  const texts = [];
+  const searched = [];
+  let budget = 96 * 1024 * 1024;
+  const addText = (name, label) => {
+    const e = zip.get(name);
+    if (!e || budget <= 0) return;
+    const t = printableStrings(zip.read(e), 6, budget);
+    budget -= t.length;
+    texts.push({ file: name, text: t, lines: false, code: false });
+    if (!searched.includes(label)) searched.push(label);
+  };
+  if (exeEntry) addText(exeEntry.name, "app binary strings");
+  if (jsBundle) addText(jsBundle.name, "JS bundle");
+  if (fwNames.has("App")) addText(`${appDir}Frameworks/App.framework/App`, "Dart AOT strings");
+  for (const e of zip.entries) {
+    if (e.name.startsWith(appDir) && /^[^/]+\.lproj\/[^/]+\.strings$/.test(e.name.slice(appDir.length))) addText(e.name, "UI strings");
+  }
+  const signals = scanSignals(texts, linkedSdks, { searched, entitlements, binary: true });
   return {
     platform: "ios",
     inputKind: "ipa",
-    framework: fwNames.has("Flutter") ? "flutter" : bundleNames.has("hermes") || fwNames.has("hermes") ? "react-native" : "native",
+    framework,
+    frameworkEvidence,
+    signals,
     root: path,
     bundleId: typeof infoPlist.CFBundleIdentifier === "string" ? infoPlist.CFBundleIdentifier : void 0,
     version: typeof infoPlist.CFBundleShortVersionString === "string" ? infoPlist.CFBundleShortVersionString : void 0,
@@ -14610,27 +15150,62 @@ function parseAxml(b) {
   return root;
 }
 var SIXTY_FOUR_BIT_ABIS = /* @__PURE__ */ new Set(["arm64-v8a", "x86_64"]);
-function parseApk(path, zip = ZipArchive.fromFile(path)) {
-  const notAudited = ["App source is not available in an APK; foreground-service usage is judged from the manifest only."];
-  if (!zip.has("AndroidManifest.xml")) throw new Error("Not an APK: AndroidManifest.xml missing");
-  const manifest = manifestFromTree(parseAxml(zip.read("AndroidManifest.xml")));
+var TEXT_BUDGET = 96 * 1024 * 1024;
+var APK_LAYOUT = {
+  kind: "apk",
+  manifestPath: "AndroidManifest.xml",
+  dexPrefix: "",
+  libPrefix: "lib/",
+  assetsPrefix: "assets/",
+  metaInfPrefix: "META-INF/",
+  resourceText: ["resources.arsc"]
+};
+var AAB_LAYOUT = {
+  kind: "aab",
+  manifestPath: "base/manifest/AndroidManifest.xml",
+  dexPrefix: "base/dex/",
+  libPrefix: "base/lib/",
+  assetsPrefix: "base/assets/",
+  metaInfPrefix: "base/root/META-INF/",
+  resourceText: ["base/resources.pb"]
+};
+function androidBinaryFacts(path, zip, manifest, layout, notAudited) {
   const linkedSdks = [];
+  const seen = /* @__PURE__ */ new Set();
   let playBillingVersion;
+  const metaRe = new RegExp(`^${escape(layout.metaInfPrefix)}([^/_]+)_([^/]+)\\.version$`);
   for (const e of zip.entries) {
-    const m = e.name.match(/^META-INF\/([^/_]+)_([^/]+)\.version$/);
+    const m = e.name.match(metaRe);
     if (!m) continue;
     const coord = `${m[1]}:${m[2]}`;
     const version = zip.read(e).toString("utf8").trim();
     const sig = findSignatureByGradle(coord);
     if (coord.startsWith("com.android.billingclient:billing")) playBillingVersion ??= version;
-    if (!sig) continue;
+    if (!sig || seen.has(sig.id)) continue;
+    seen.add(sig.id);
     linkedSdks.push({ id: sig.id, name: coord, via: "gradle", version, evidence: { file: e.name, detail: `${coord}:${version}` }, filesAvailable: true });
   }
   const billingMeta = manifest.metaData["com.google.android.play.billingclient.version"];
   if (billingMeta) playBillingVersion = billingMeta;
-  const nativeLibs = [];
+  const texts = [];
+  let budget = TEXT_BUDGET;
+  const dexRe = new RegExp(`^${escape(layout.dexPrefix)}classes\\d*\\.dex$`);
   for (const e of zip.entries) {
-    const m = e.name.match(/^lib\/([^/]+)\/[^/]+\.so$/);
+    if (!dexRe.test(e.name) || budget <= 0) continue;
+    const dex = zip.read(e);
+    for (const sig of findSignaturesInDex(dex)) {
+      if (seen.has(sig.id)) continue;
+      seen.add(sig.id);
+      linkedSdks.push({ id: sig.id, name: sig.name, via: "binary", evidence: { file: e.name, detail: `${sig.name} classes in DEX` }, filesAvailable: true });
+    }
+    const text = printableStrings(dex, 6, budget);
+    budget -= text.length;
+    texts.push({ file: e.name, text, lines: false, code: false });
+  }
+  const nativeLibs = [];
+  const libRe = new RegExp(`^${escape(layout.libPrefix)}([^/]+)/[^/]+\\.so$`);
+  for (const e of zip.entries) {
+    const m = e.name.match(libRe);
     if (!m) continue;
     const abi = m[1];
     const lib = { path: e.name, abi };
@@ -14639,14 +15214,57 @@ function parseApk(path, zip = ZipArchive.fromFile(path)) {
         lib.minLoadAlign = minLoadAlignment(zip.read(e));
       } catch {
       }
-      if (e.method === 0 && e.dataOffset % 16384 !== 0) lib.zipMisaligned16k = true;
+      if (layout.kind === "apk" && e.method === 0 && e.dataOffset % 16384 !== 0) lib.zipMisaligned16k = true;
     }
     nativeLibs.push(lib);
   }
+  const has = (n) => zip.has(n);
+  const libNamed = (re) => nativeLibs.find((l) => re.test(l.path));
+  let framework = "native";
+  let frameworkEvidence;
+  const flutterLib = libNamed(/\/libflutter\.so$/);
+  const jsBundle = `${layout.assetsPrefix}index.android.bundle`;
+  const expoConfig = [`${layout.assetsPrefix}app.config`, `${layout.assetsPrefix}app.manifest`].find(has);
+  if (flutterLib || has(`${layout.assetsPrefix}flutter_assets/AssetManifest.json`) || has(`${layout.assetsPrefix}flutter_assets/AssetManifest.bin`)) {
+    framework = "flutter";
+    frameworkEvidence = { file: flutterLib?.path ?? `${layout.assetsPrefix}flutter_assets/`, detail: "Flutter engine" };
+  } else if (expoConfig || Object.keys(manifest.metaData).some((k) => k.startsWith("expo.modules."))) {
+    framework = "expo";
+    frameworkEvidence = { file: expoConfig ?? layout.manifestPath, detail: "Expo app config" };
+  } else if (has(jsBundle) || libNamed(/\/lib(reactnative\w*|hermes\w*|jsc)\.so$/)) {
+    framework = "react-native";
+    frameworkEvidence = { file: has(jsBundle) ? jsBundle : libNamed(/\/lib(reactnative\w*|hermes\w*)\.so$/).path, detail: "React Native" };
+  }
+  const searched = ["DEX strings"];
+  if (has(jsBundle) && budget > 0) {
+    const t = printableStrings(zip.read(jsBundle), 6, budget);
+    budget -= t.length;
+    texts.push({ file: jsBundle, text: t, lines: false, code: false });
+    searched.push("JS bundle");
+  }
+  for (const l of nativeLibs.filter((l2) => /\/libapp\.so$/.test(l2.path) && l2.abi === "arm64-v8a").slice(0, 1)) {
+    if (budget <= 0) break;
+    const t = printableStrings(zip.read(l.path), 6, budget);
+    budget -= t.length;
+    texts.push({ file: l.path, text: t, lines: false, code: false });
+    searched.push("Dart AOT strings");
+  }
+  for (const r of layout.resourceText) {
+    if (!has(r) || budget <= 0) continue;
+    const buf = zip.read(r);
+    const t = printableStrings(buf, 6, budget) + "\n" + printableUtf16(buf, 6);
+    budget -= t.length;
+    texts.push({ file: r, text: t, lines: false, code: false });
+    searched.push("UI strings");
+  }
+  if (budget <= 0) notAudited.push("This build is very large; only part of its code text was searched for account, login and AI signals.");
+  const signals = scanSignals(texts, linkedSdks, { searched, binary: true });
   return {
     platform: "android",
-    inputKind: "apk",
-    framework: zip.has("assets/flutter_assets/AssetManifest.json") || nativeLibs.some((l) => l.path.endsWith("libflutter.so")) ? "flutter" : nativeLibs.some((l) => /libreactnative|libhermes/.test(l.path)) ? "react-native" : "native",
+    inputKind: layout.kind,
+    framework,
+    frameworkEvidence,
+    signals,
     root: path,
     bundleId: manifest.packageName,
     version: manifest.versionName,
@@ -14654,20 +15272,334 @@ function parseApk(path, zip = ZipArchive.fromFile(path)) {
     listing: [],
     android: {
       manifest,
-      manifestPath: "AndroidManifest.xml",
+      manifestPath: layout.manifestPath,
       targetSdk: manifest.usesSdk?.targetSdk,
-      targetSdkSource: { file: "AndroidManifest.xml", detail: "uses-sdk targetSdkVersion" },
+      targetSdkSource: { file: layout.manifestPath, detail: "uses-sdk targetSdkVersion" },
       minSdk: manifest.usesSdk?.minSdk,
       formFactor: formFactorOf(manifest),
       permissions: manifest.permissions,
       linkedSdks,
       playBillingVersion,
-      playBillingEvidence: playBillingVersion ? { file: "AndroidManifest.xml", detail: `com.google.android.play.billingclient.version = ${playBillingVersion}` } : void 0,
+      playBillingEvidence: playBillingVersion ? { file: layout.manifestPath, detail: `com.google.android.play.billingclient.version = ${playBillingVersion}` } : void 0,
       nativeLibs,
       startForegroundClasses: [],
       hasSource: false
     }
   };
+}
+function printableUtf16(buf, minLen = 6, maxOut = 8 * 1024 * 1024) {
+  const parts = [];
+  let start = -1;
+  let total = 0;
+  for (let i = 0; i + 1 <= buf.length; i += 2) {
+    const c2 = i + 1 < buf.length ? buf[i] : 0;
+    const hi = i + 1 < buf.length ? buf[i + 1] : 1;
+    const printable = hi === 0 && c2 >= 32 && c2 < 127;
+    if (printable) {
+      if (start < 0) start = i;
+    } else if (start >= 0) {
+      if ((i - start) / 2 >= minLen) {
+        parts.push(buf.toString("utf16le", start, i));
+        total += (i - start) / 2;
+        if (total > maxOut) break;
+      }
+      start = -1;
+    }
+  }
+  return parts.join("\n");
+}
+function escape(s) {
+  return s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+}
+function parseApk(path, zip = ZipArchive.fromFile(path)) {
+  const notAudited = ["App source is not available in an APK; foreground-service usage is judged from the manifest only."];
+  if (!zip.has("AndroidManifest.xml")) throw new Error("Not an APK: AndroidManifest.xml missing");
+  const manifest = manifestFromTree(parseAxml(zip.read("AndroidManifest.xml")));
+  return androidBinaryFacts(path, zip, manifest, APK_LAYOUT, notAudited);
+}
+function readVarint(b, pos) {
+  let result = 0n;
+  let shift = 0n;
+  while (pos < b.length) {
+    const byte = b[pos++];
+    result |= BigInt(byte & 127) << shift;
+    if (!(byte & 128)) return [result, pos];
+    shift += 7n;
+    if (shift > 70n) break;
+  }
+  throw new Error("Malformed protobuf varint");
+}
+function readFields(b) {
+  const out = [];
+  let pos = 0;
+  while (pos < b.length) {
+    const [key, p1] = readVarint(b, pos);
+    pos = p1;
+    const no = Number(key >> 3n);
+    const wire = Number(key & 7n);
+    if (wire === 0) {
+      const [v, p2] = readVarint(b, pos);
+      out.push({ no, wire, varint: v });
+      pos = p2;
+    } else if (wire === 2) {
+      const [len, p2] = readVarint(b, pos);
+      const end = p2 + Number(len);
+      if (end > b.length) throw new Error("Malformed protobuf: length past end");
+      out.push({ no, wire, bytes: b.subarray(p2, end) });
+      pos = end;
+    } else if (wire === 1) {
+      pos += 8;
+    } else if (wire === 5) {
+      pos += 4;
+    } else {
+      throw new Error(`Unsupported protobuf wire type ${wire}`);
+    }
+  }
+  return out;
+}
+var str3 = (f) => f?.bytes ? f.bytes.toString("utf8") : void 0;
+function attrValue(fields) {
+  const raw = str3(fields.find((f) => f.no === 3)) ?? "";
+  const item = fields.find((f) => f.no === 6)?.bytes;
+  if (item) {
+    const itemFields = readFields(item);
+    const prim = itemFields.find((f) => f.no === 7)?.bytes;
+    if (prim) {
+      for (const p of readFields(prim)) {
+        if (p.no === 6 && p.varint !== void 0) return Number(BigInt.asIntN(32, p.varint));
+        if (p.no === 7 && p.varint !== void 0) return Number(BigInt.asUintN(32, p.varint));
+        if (p.no === 8 && p.varint !== void 0) return p.varint !== 0n;
+      }
+    }
+    const s = itemFields.find((f) => f.no === 2 || f.no === 3)?.bytes;
+    if (s && !raw) return str3(readFields(s).find((f) => f.no === 1)) ?? "";
+  }
+  return raw;
+}
+function element(b, depth) {
+  if (depth > 64) throw new Error("Manifest nesting too deep");
+  const fields = readFields(b);
+  const node = { tag: str3(fields.find((f) => f.no === 3)) ?? "", attrs: {}, children: [] };
+  for (const f of fields) {
+    if (f.no === 4 && f.bytes) {
+      const af = readFields(f.bytes);
+      const name = str3(af.find((x) => x.no === 2));
+      if (name) node.attrs[name] = attrValue(af);
+    } else if (f.no === 5 && f.bytes) {
+      const child = xmlNode(f.bytes, depth + 1);
+      if (child) node.children.push(child);
+    }
+  }
+  return node;
+}
+function xmlNode(b, depth) {
+  const el = readFields(b).find((f) => f.no === 1)?.bytes;
+  return el ? element(el, depth) : void 0;
+}
+function parseProtoXml(buf) {
+  const root = xmlNode(buf, 0);
+  if (!root?.tag) throw new Error("Not a protobuf XML document");
+  return { tag: "#document", attrs: {}, children: [root] };
+}
+function parseAab(path, zip = ZipArchive.fromFile(path)) {
+  const notAudited = [
+    "App source is not available in an app bundle; foreground-service usage is judged from the manifest only.",
+    "Play builds the final APKs from this bundle: 16 KB zip alignment is handled by Play, so only native library ELF alignment is checked."
+  ];
+  if (!zip.has(AAB_LAYOUT.manifestPath)) {
+    throw new Error("This doesn't look like an Android App Bundle (no base/manifest/AndroidManifest.xml inside). Upload the .aab that Android Studio or `./gradlew bundleRelease` builds.");
+  }
+  const manifest = manifestFromTree(parseProtoXml(zip.read(AAB_LAYOUT.manifestPath)));
+  manifest.permissionEvidence = {};
+  for (const p of manifest.permissions) manifest.permissionEvidence[p] = { file: AAB_LAYOUT.manifestPath, detail: p };
+  for (const s of manifest.services) s.manifestFile = AAB_LAYOUT.manifestPath;
+  const features = zip.entries.map((e) => e.name.match(/^([^/]+)\/manifest\/AndroidManifest\.xml$/)?.[1]).filter((m) => !!m && m !== "base");
+  for (const mod of features) {
+    const file = `${mod}/manifest/AndroidManifest.xml`;
+    try {
+      const f = manifestFromTree(parseProtoXml(zip.read(file)));
+      for (const p of f.permissions) {
+        if (manifest.permissions.includes(p)) continue;
+        manifest.permissions.push(p);
+        manifest.permissionEvidence[p] = { file, detail: p };
+      }
+      for (const s of f.services) manifest.services.push({ ...s, manifestFile: file });
+    } catch {
+      notAudited.push(`Feature module manifest ${file} could not be read.`);
+    }
+  }
+  if (!manifest.usesSdk?.targetSdk) {
+    notAudited.push("The bundle's manifest has no targetSdkVersion (it's normally written by the Android Gradle plugin); targetSdk was not checked.");
+  }
+  return androidBinaryFacts(path, zip, manifest, AAB_LAYOUT, notAudited);
+}
+var EXPO_PLUGINS = {
+  "expo-camera": {
+    ios: { cameraPermission: ["NSCameraUsageDescription", "Allow $(PRODUCT_NAME) to access your camera"], microphonePermission: ["NSMicrophoneUsageDescription", "Allow $(PRODUCT_NAME) to access your microphone"] },
+    android: ["android.permission.CAMERA", "android.permission.RECORD_AUDIO"]
+  },
+  "expo-image-picker": {
+    ios: { photosPermission: ["NSPhotoLibraryUsageDescription", "Allow $(PRODUCT_NAME) to access your photos"], cameraPermission: ["NSCameraUsageDescription", "Allow $(PRODUCT_NAME) to access your camera"], microphonePermission: ["NSMicrophoneUsageDescription", "Allow $(PRODUCT_NAME) to access your microphone"] },
+    android: ["android.permission.CAMERA", "android.permission.RECORD_AUDIO"]
+  },
+  "expo-location": {
+    ios: { locationWhenInUsePermission: ["NSLocationWhenInUseUsageDescription", "Allow $(PRODUCT_NAME) to use your location"] },
+    android: ["android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION"]
+  },
+  "expo-contacts": { ios: { contactsPermission: ["NSContactsUsageDescription", "Allow $(PRODUCT_NAME) to access your contacts"] }, android: ["android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS"] },
+  "expo-calendar": { ios: { calendarPermission: ["NSCalendarsUsageDescription", "Allow $(PRODUCT_NAME) to access your calendar"], remindersPermission: ["NSRemindersUsageDescription", "Allow $(PRODUCT_NAME) to access your reminders"] }, android: ["android.permission.READ_CALENDAR", "android.permission.WRITE_CALENDAR"] },
+  "expo-media-library": { ios: { photosPermission: ["NSPhotoLibraryUsageDescription", "Allow $(PRODUCT_NAME) to access your photos"], savePhotosPermission: ["NSPhotoLibraryAddUsageDescription", "Allow $(PRODUCT_NAME) to save photos"] } },
+  "expo-tracking-transparency": { ios: { userTrackingPermission: ["NSUserTrackingUsageDescription", "Allow this app to collect app-related data that can be used for tracking you or your device."] } },
+  "expo-local-authentication": { ios: { faceIDPermission: ["NSFaceIDUsageDescription", "Allow $(PRODUCT_NAME) to use Face ID"] } },
+  "expo-audio": { ios: { microphonePermission: ["NSMicrophoneUsageDescription", "Allow $(PRODUCT_NAME) to access your microphone"] }, android: ["android.permission.RECORD_AUDIO"] },
+  "expo-av": { ios: { microphonePermission: ["NSMicrophoneUsageDescription", "Allow $(PRODUCT_NAME) to access your microphone"] }, android: ["android.permission.RECORD_AUDIO"] },
+  "expo-sensors": { ios: { motionPermission: ["NSMotionUsageDescription", "Allow $(PRODUCT_NAME) to access your device motion"] } }
+};
+function readExpoConfig(root) {
+  for (const name of [".shipcheck/expo-config.json", "app.json"]) {
+    const file = join7(root, name);
+    const text = readText(file);
+    if (!text) continue;
+    try {
+      const json = JSON.parse(text);
+      return { config: json.expo ?? json, file: name, text };
+    } catch {
+    }
+  }
+  return void 0;
+}
+function parseExpoProject(root, platforms) {
+  const read = readExpoConfig(root);
+  const cfg = read?.config ?? {};
+  const cfgFile = read?.file ?? "package.json";
+  const where = (needle) => ({ file: cfgFile, line: read && read.text.includes(needle) ? lineOf(read.text, read.text.indexOf(needle)) : void 0 });
+  const hasDynamicConfig = ["app.config.js", "app.config.ts", "app.config.mjs", "app.config.cjs"].find((f) => exists(join7(root, f)));
+  const baseNotes = [
+    "Expo managed project: native files are generated at prebuild. Results come from app.json, its config plugins, package.json and your JS/TS code; scan the built .ipa / .aab for the final word."
+  ];
+  const complete = !hasDynamicConfig || cfgFile === ".shipcheck/expo-config.json";
+  if (!complete) {
+    baseNotes.push(
+      `${hasDynamicConfig} is code, so ShipCheck doesn't run it: purpose strings, permissions and targetSdk weren't checked. Save the resolved config with \`npx expo config --json > .shipcheck/expo-config.json\` and scan again.`
+    );
+  }
+  const plugins = (cfg.plugins ?? []).map((p) => Array.isArray(p) ? { name: p[0], opts: p[1] ?? {} } : { name: p, opts: {} });
+  const deps = crossPlatformDeps(root, root);
+  const linked = deps.map((d) => ({ ...d, id: findSignatureByNpm(d.name)?.id ?? d.name }));
+  const code = collectAppCode(root, "expo", {});
+  const texts = readSources(root, code.files);
+  const out = [];
+  if (platforms.ios) {
+    const infoPlist = { ...cfg.ios?.infoPlist ?? {} };
+    const keyEvidence = {};
+    for (const k of Object.keys(infoPlist)) keyEvidence[k] = where(`"${k}"`);
+    for (const p of plugins) {
+      for (const [opt, [key, def]] of Object.entries(EXPO_PLUGINS[p.name]?.ios ?? {})) {
+        const v = p.opts[opt];
+        if (v === false || key in infoPlist) continue;
+        infoPlist[key] = typeof v === "string" ? v : def;
+        keyEvidence[key] = { ...where(typeof v === "string" ? `"${opt}"` : `"${p.name}"`), detail: typeof v === "string" ? `${p.name} ${opt}` : `${p.name} default ${key}` };
+      }
+    }
+    if (cfg.ios?.bundleIdentifier) infoPlist.CFBundleIdentifier = cfg.ios.bundleIdentifier;
+    if (typeof cfg.ios?.config?.usesNonExemptEncryption === "boolean" && !("ITSAppUsesNonExemptEncryption" in infoPlist)) {
+      infoPlist.ITSAppUsesNonExemptEncryption = cfg.ios.config.usesNonExemptEncryption;
+      keyEvidence.ITSAppUsesNonExemptEncryption = where('"usesNonExemptEncryption"');
+    }
+    const usesProtectedResources = scanPatterns(texts, Object.entries(IOS_RESOURCE_HINTS).map(([key, h]) => ({ key, patterns: h.crossPatterns })), "plugin");
+    for (const sdk of linked) {
+      for (const r of findSignatureByNpm(sdk.name)?.impliesResources ?? []) {
+        if (!usesProtectedResources.some((u) => u.key === r)) usesProtectedResources.push({ key: r, symbol: sdk.name, origin: "sdk", evidence: { ...sdk.evidence, detail: `${sdk.name} requests ${r} access` } });
+      }
+    }
+    const entitlements = { ...cfg.ios?.entitlements ?? {}, ...cfg.ios?.usesAppleSignIn ? { "com.apple.developer.applesignin": ["Default"] } : {} };
+    out.push({
+      platform: "ios",
+      inputKind: "expo-config",
+      framework: "expo",
+      frameworkEvidence: { file: cfgFile, detail: "Expo managed project" },
+      signals: scanSignals(texts, linked, { searched: code.searched, entitlements }),
+      root,
+      bundleId: cfg.ios?.bundleIdentifier,
+      version: cfg.version,
+      notAudited: [
+        ...baseNotes,
+        ...cfg.ios?.bundleIdentifier || !complete ? [] : [`${cfgFile} has no expo.ios.bundleIdentifier.`],
+        "Privacy manifests are assembled at prebuild (app.json ios.privacyManifests plus each module's own); IOS-PRIV-001/002/003 were not checked. Scan the .ipa to check them."
+      ],
+      listing: [],
+      ios: {
+        infoPlist,
+        // Unknown when the config is dynamic: rules that look for missing keys then stay silent.
+        infoPlistPath: complete ? cfgFile : void 0,
+        infoPlistKeyEvidence: keyEvidence,
+        privacyManifests: cfg.ios?.privacyManifests ? [{ path: cfgFile, owner: "app", data: cfg.ios.privacyManifests, inBuild: true }] : [],
+        linkedSdks: linked.filter((d) => findSignatureByNpm(d.name)),
+        allDependencies: deps.map((d) => d.name),
+        entitlements,
+        usesRequiredReasonApis: [],
+        usesProtectedResources
+      }
+    });
+  }
+  if (platforms.android) {
+    const permissions = /* @__PURE__ */ new Set();
+    const permissionEvidence = {};
+    const add = (p, e) => {
+      const full = p.includes(".") ? p : `android.permission.${p}`;
+      if (permissions.has(full)) return;
+      permissions.add(full);
+      permissionEvidence[full] = { ...e, detail: full };
+    };
+    for (const p of cfg.android?.permissions ?? []) add(p, where(`"${p}"`));
+    for (const p of plugins) for (const perm of EXPO_PLUGINS[p.name]?.android ?? []) add(perm, where(`"${p.name}"`));
+    for (const b of cfg.android?.blockedPermissions ?? []) permissions.delete(b.includes(".") ? b : `android.permission.${b}`);
+    const build = plugins.find((p) => p.name === "expo-build-properties")?.opts;
+    const targetSdk = typeof build?.android?.targetSdkVersion === "number" ? build.android.targetSdkVersion : void 0;
+    const manifest = {
+      packageName: cfg.android?.package,
+      versionName: cfg.version,
+      usesSdk: { targetSdk, minSdk: build?.android?.minSdkVersion },
+      permissions: [...permissions],
+      features: [],
+      services: [],
+      metaData: {},
+      launcherCategories: [],
+      permissionEvidence
+    };
+    out.push({
+      platform: "android",
+      inputKind: "expo-config",
+      framework: "expo",
+      frameworkEvidence: { file: cfgFile, detail: "Expo managed project" },
+      signals: scanSignals(texts, linked, { searched: code.searched }),
+      root,
+      bundleId: cfg.android?.package,
+      version: cfg.version,
+      notAudited: [
+        ...baseNotes,
+        ...targetSdk || !complete ? [] : ["targetSdk comes from your Expo SDK version unless expo-build-properties sets it; it wasn't checked. Scan the .aab to check it."],
+        "Permissions that Expo modules add by themselves at build time aren't all known here; scan the .aab for the merged manifest."
+      ],
+      listing: [],
+      android: {
+        manifest,
+        manifestPath: complete ? cfgFile : void 0,
+        targetSdk,
+        targetSdkSource: targetSdk ? { ...where('"targetSdkVersion"'), detail: `expo-build-properties targetSdkVersion ${targetSdk}` } : void 0,
+        minSdk: build?.android?.minSdkVersion,
+        formFactor: "phone",
+        permissions: manifest.permissions,
+        linkedSdks: linked.filter((d) => findSignatureByNpm(d.name)),
+        allDependencies: deps.map((d) => d.name),
+        permissionUsage: complete && texts.length ? findPermissionUsage(manifest.permissions, texts, deps) : void 0,
+        nativeLibs: [],
+        startForegroundClasses: [],
+        hasSource: false
+      }
+    });
+  }
+  return out;
 }
 function parseInput(input, opts = {}) {
   const path = resolve(input);
@@ -14677,8 +15609,8 @@ function parseInput(input, opts = {}) {
     const lower = path.toLowerCase();
     if (lower.endsWith(".ipa")) return [parseIpa(path)];
     if (lower.endsWith(".apk")) return [parseApk(path)];
-    if (lower.endsWith(".aab")) throw new Error(".aab support is coming in a later release. Build an APK (or universal APK via bundletool) and scan that for now.");
-    throw new Error(`Unsupported file type: ${input}. Pass a project folder, .ipa or .apk.`);
+    if (lower.endsWith(".aab")) return [parseAab(path)];
+    throw new Error(`Unsupported file type: ${input}. Pass a project folder, .ipa, .apk or .aab.`);
   }
   const framework = detectFramework(path);
   const results = [];
@@ -14690,30 +15622,45 @@ function parseInput(input, opts = {}) {
   if (wantAndroid && androidDir) {
     for (const mod of findAppModules(androidDir)) results.push(parseAndroidProject(path, androidDir, framework, mod));
   }
+  if (framework === "expo" && !iosDir && !androidDir) {
+    results.push(...parseExpoProject(path, { ios: wantIos, android: wantAndroid }));
+  }
   for (const f of results) attachDeclarationFiles(f, path);
   if (!results.length) {
     if (framework === "expo") {
-      throw new Error("This looks like an Expo managed project (no ios/ or android/ folder). Run `npx expo prebuild` first, or scan the built .ipa/.apk.");
+      throw new Error("This looks like an Expo project, but no app.json was found. Add app.json, run `npx expo prebuild`, or scan the built .ipa/.aab.");
     }
     throw new Error(`No iOS (.xcodeproj) or Android (com.android.application) project found in ${input}.`);
   }
   return results;
 }
 function detectFramework(dir) {
-  if (exists(join6(dir, "pubspec.yaml"))) return "flutter";
-  const pkg = readText(join6(dir, "package.json"));
-  if (pkg) {
-    if (/"expo"\s*:/.test(pkg)) return "expo";
-    if (/"react-native"\s*:/.test(pkg)) return "react-native";
+  const pubspec = readText(join8(dir, "pubspec.yaml"));
+  if (pubspec && /^\s+sdk:\s*flutter\b/m.test(pubspec)) return "flutter";
+  const pkgText = readText(join8(dir, "package.json"));
+  let deps = {};
+  if (pkgText) {
+    try {
+      const pkg = JSON.parse(pkgText);
+      deps = { ...pkg.devDependencies, ...pkg.dependencies };
+    } catch {
+      if (/"expo"\s*:/.test(pkgText)) return "expo";
+      if (/"react-native"\s*:/.test(pkgText)) return "react-native";
+    }
   }
+  if (deps.expo) return "expo";
+  const appJson = readText(join8(dir, "app.json"));
+  if (appJson && /^\s*\{\s*"expo"\s*:/.test(appJson) && (deps["react-native"] || readExpoConfig(dir))) return "expo";
+  if (deps["react-native"]) return "react-native";
+  if (pubspec) return "flutter";
   return "native";
 }
 function findIosDir(root) {
-  for (const dir of [root, join6(root, "ios"), join6(root, "iOS")]) {
+  for (const dir of [root, join8(root, "ios"), join8(root, "iOS")]) {
     if (hasXcodeproj(dir)) return dir;
   }
   for (const name of list(root)) {
-    const d = join6(root, name);
+    const d = join8(root, name);
     if (!name.startsWith(".") && name !== "node_modules" && name !== "Pods" && isDir4(d) && hasXcodeproj(d)) return d;
   }
   return void 0;
@@ -14722,8 +15669,8 @@ function hasXcodeproj(dir) {
   return list(dir).some((n) => n.endsWith(".xcodeproj") && n !== "Pods.xcodeproj");
 }
 function findAndroidDir(root) {
-  for (const dir of [root, join6(root, "android")]) {
-    if ((exists(join6(dir, "settings.gradle")) || exists(join6(dir, "settings.gradle.kts")) || exists(join6(dir, "build.gradle")) || exists(join6(dir, "build.gradle.kts"))) && findAppModules(dir).length) {
+  for (const dir of [root, join8(root, "android")]) {
+    if ((exists(join8(dir, "settings.gradle")) || exists(join8(dir, "settings.gradle.kts")) || exists(join8(dir, "build.gradle")) || exists(join8(dir, "build.gradle.kts"))) && findAppModules(dir).length) {
       return dir;
     }
   }
@@ -14744,6 +15691,12 @@ function isDir4(p) {
   }
 }
 var VERIFIED = "2026-11-22";
+var VERIFIED_P8 = "2026-11-23";
+function names(list2, max = 3) {
+  const u = [...new Set(list2)];
+  if (u.length <= max) return u.length > 1 ? `${u.slice(0, -1).join(", ")} and ${u[u.length - 1]}` : u[0] ?? "";
+  return `${u.slice(0, max).join(", ")} and ${u.length - max} more`;
+}
 function limit(arr, n = 5) {
   return arr.slice(0, n);
 }
@@ -14770,6 +15723,7 @@ var IOS_PERM_001 = {
     const ios = facts.ios;
     if (!ios) return [];
     if (facts.inputKind === "xcode-project" && !ios.infoPlistPath && !ios.pbxprojText) return [];
+    if (facts.inputKind === "expo-config" && !ios.infoPlistPath) return [];
     const out = [];
     for (const res of IOS_PROTECTED_RESOURCES) {
       const uses = ios.usesProtectedResources.filter((u) => u.key === res.id);
@@ -14778,11 +15732,13 @@ var IOS_PERM_001 = {
       if (!res.keys.some((k) => hasValue(ios.infoPlist[k]))) missingKeys.push(res.keys[0]);
       if (res.id === "location-always" && !hasValue(ios.infoPlist.NSLocationWhenInUseUsageDescription)) missingKeys.push("NSLocationWhenInUseUsageDescription");
       if (!missingKeys.length) continue;
+      if (facts.inputKind === "expo-config" && uses.every((u) => u.origin === "sdk")) continue;
       const fromCode = uses.some((u) => u.origin === "code");
       const fromBinary = uses.some((u) => u.origin === "binary");
-      const severity = fromCode || fromBinary ? "blocker" : "warning";
+      const fromPlugin = uses.some((u) => u.origin === "plugin");
+      const severity = fromCode || fromBinary || fromPlugin ? "blocker" : "warning";
       const confidence = fromCode ? "certain" : "likely";
-      const how = fromCode ? "App code requests" : fromBinary ? "The app binary references" : "A linked SDK requests";
+      const how = fromCode ? "App code requests" : fromPlugin ? `Your ${facts.framework === "flutter" ? "Dart" : "JavaScript"} code calls a plugin that requests` : fromBinary ? "The app binary references" : "A linked SDK requests";
       out.push({
         severity,
         confidence,
@@ -14813,6 +15769,7 @@ var IOS_PERM_002 = {
   check(facts) {
     const ios = facts.ios;
     if (!ios) return [];
+    if (facts.inputKind === "expo-config" && !ios.infoPlistPath) return [];
     const out = [];
     for (const [key, value] of Object.entries(ios.infoPlist)) {
       if (!/UsageDescription$/.test(key) && key !== "NFCReaderUsageDescription") continue;
@@ -14858,7 +15815,7 @@ var IOS_PRIV_001 = {
   lastVerified: VERIFIED,
   check(facts) {
     const ios = facts.ios;
-    if (!ios) return [];
+    if (!ios || facts.inputKind === "expo-config") return [];
     const appManifests = ios.privacyManifests.filter((m) => m.owner === "app");
     const usesRequired = ios.usesRequiredReasonApis.filter((u) => u.origin !== "sdk");
     const out = [];
@@ -14898,7 +15855,7 @@ var IOS_PRIV_002 = {
   lastVerified: VERIFIED,
   check(facts) {
     const ios = facts.ios;
-    if (!ios) return [];
+    if (!ios || facts.inputKind === "expo-config") return [];
     const declared = /* @__PURE__ */ new Map();
     for (const m of ios.privacyManifests.filter((x) => x.owner === "app")) {
       for (const t of m.data.NSPrivacyAccessedAPITypes ?? []) {
@@ -15068,7 +16025,7 @@ var IOS_PRIV_003 = {
   lastVerified: VERIFIED,
   check(facts) {
     const ios = facts.ios;
-    if (!ios) return [];
+    if (!ios || facts.inputKind === "expo-config") return [];
     const out = [];
     const unverifiable = [];
     for (const sdk of ios.linkedSdks) {
@@ -15096,7 +16053,7 @@ var IOS_PRIV_003 = {
     return out;
   }
 };
-var sigById = new Map(SDK_SIGNATURES.map((s) => [s.id, s]));
+var sigById2 = new Map(SDK_SIGNATURES.map((s) => [s.id, s]));
 var IOS_RESOURCE_TYPES = {
   location: ["PreciseLocation"],
   "location-always": ["PreciseLocation"],
@@ -15132,7 +16089,7 @@ function appleDataUse(facts) {
     });
   }
   for (const sdk of ios.linkedSdks) {
-    const sig = sigById.get(sdk.id);
+    const sig = sigById2.get(sdk.id);
     if (!sig?.collects.length) continue;
     if (sdk.filesAvailable && withManifest.has(sdk.name.toLowerCase())) continue;
     sources.push({
@@ -15155,7 +16112,7 @@ function playDataUse(facts) {
   const a = facts.android;
   const sources = [];
   for (const sdk of a.linkedSdks) {
-    const sig = sigById.get(sdk.id);
+    const sig = sigById2.get(sdk.id);
     if (!sig) continue;
     const types = sig.playCollects ?? uniq(sig.collects.flatMap((k) => playTypesForApple(k)));
     if (!types.length) continue;
@@ -15216,22 +16173,22 @@ function compareDeclaration(use, decl) {
   return out.sort((a, b) => sev[a.severity] - sev[b.severity] || (a.confidence === b.confidence ? 0 : a.confidence === "certain" ? -1 : 1) || a.label.localeCompare(b.label));
 }
 var listJoin = (a) => a.length <= 1 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
-var verb = (names, one, many) => names.length > 1 ? many : one;
+var verb = (names2, one, many) => names2.length > 1 ? many : one;
 function mismatchMessage(m, decl) {
   const where = m.store === "app_store" ? "App Store privacy label" : "Google Play Data safety form";
   const it = decl.collectsData ? "it" : `"${m.label}"`;
   const lead = decl.collectsData ? `"${m.label}" isn't in your ${where}` : `Your ${where} says the app collects no data`;
-  const names = (kind, verified2) => m.sources.filter((s) => s.kind === kind && (verified2 === void 0 || !!s.verified === verified2)).map((s) => s.name);
+  const names2 = (kind, verified2) => m.sources.filter((s) => s.kind === kind && (verified2 === void 0 || !!s.verified === verified2)).map((s) => s.name);
   const parts = [];
   if (m.sources.some((s) => s.kind === "app-manifest")) parts.push(`your app's own privacy manifest lists ${it}`);
-  const manifests = names("sdk-manifest");
+  const manifests = names2("sdk-manifest");
   if (manifests.length) parts.push(`${listJoin(manifests)} ${verb(manifests, "lists", "list")} ${it} in ${verb(manifests, "its", "their")} privacy manifest`);
-  const verified = names("sdk", true);
+  const verified = names2("sdk", true);
   if (verified.length) parts.push(`${listJoin(verified)} ${verb(verified, "collects", "collect")} ${it} by default (per ${verb(verified, "its", "their")} own docs)`);
-  const typical = names("sdk", false);
+  const typical = names2("sdk", false);
   if (typical.length) parts.push(`${listJoin(typical)} typically ${verb(typical, "collects", "collect")} ${it}`);
   if (parts.length) return `${lead}, but ${parts.join("; ")}.`;
-  const perms = names("permission");
+  const perms = names2("permission");
   return `${lead}, but the app can read ${decl.collectsData ? "this data" : `"${m.label}"`} through the ${listJoin(perms)} permission${perms.length > 1 ? "s" : ""}. If it ever leaves the device (sent to your server or an SDK), declare it; if it stays on the device, you can ignore this.`;
 }
 function mismatchFinding(m, decl) {
@@ -15271,6 +16228,7 @@ var IOS_EXP_001 = {
     const ios = facts.ios;
     if (!ios) return [];
     if (facts.inputKind === "xcode-project" && !ios.infoPlistPath && !ios.pbxprojText) return [];
+    if (facts.inputKind === "expo-config" && !ios.infoPlistPath) return [];
     if ("ITSAppUsesNonExemptEncryption" in ios.infoPlist) return [];
     return [{
       severity: "info",
@@ -15555,22 +16513,230 @@ var AND_DS_001 = {
     return compareDeclaration(use, decl).map((m) => mismatchFinding(m, decl));
   }
 };
+var LEGACY = {
+  NSLocationAlwaysUsageDescription: ["location-always", "location"],
+  NSLocationUsageDescription: ["location", "location-always"]
+};
+var IOS_PERM_003 = {
+  id: "IOS-PERM-003",
+  platform: "apple",
+  title: "Purpose string for a resource the app doesn't seem to use",
+  guideline: "Apple 5.1.1(iii) Data Minimization",
+  severity: "info",
+  confidence: "likely",
+  fix: "If no feature uses this resource, delete the purpose string (for Expo, set the plugin option to false, e.g. microphonePermission: false). Reviewers ask about permissions that don't match a feature. If an SDK or plugin does use it, keep the key and make sure its text explains that feature.",
+  sourceUrl: "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage",
+  lastVerified: VERIFIED_P8,
+  check(facts) {
+    const ios = facts.ios;
+    if (!ios) return [];
+    if (facts.inputKind !== "xcode-project" && facts.inputKind !== "expo-config") return [];
+    if (!facts.signals?.codeScanned) return [];
+    if (facts.inputKind === "expo-config" && !ios.infoPlistPath) return [];
+    const deps = ios.allDependencies ?? ios.linkedSdks.map((s) => s.name);
+    const trackingSdk = ios.linkedSdks.some((s) => SDK_SIGNATURES.find((g) => g.id === s.id)?.tracking);
+    const out = [];
+    for (const [key, value] of Object.entries(ios.infoPlist)) {
+      if (!/UsageDescription$/.test(key) || typeof value !== "string" || !value.trim()) continue;
+      const ids = LEGACY[key] ?? IOS_PROTECTED_RESOURCES.filter((r) => r.keys.includes(key)).map((r) => r.id);
+      if (key === "NSLocationWhenInUseUsageDescription") ids.push("location-always");
+      if (!ids.length) continue;
+      const used = ios.usesProtectedResources.some((u) => ids.includes(u.key)) || deps.some((d) => ids.some((id) => IOS_RESOURCE_HINTS[id]?.depHint.test(d))) || ids.includes("tracking") && trackingSdk;
+      if (used) continue;
+      const label = IOS_PROTECTED_RESOURCES.find((r) => r.id === ids[0])?.label ?? key;
+      const at = ios.infoPlistKeyEvidence?.[key] ?? { file: ios.infoPlistPath };
+      out.push({
+        severity: "info",
+        confidence: "likely",
+        message: `${key} is set, but no ${label} access was found in your ${facts.signals.searched.filter((s) => s !== "UI strings").join("/") || "app"} code or in dependency names. Apple asks apps to request only the data they need; remove the key if nothing uses it.`,
+        evidence: [{ ...at, detail: `${key} = "${value.slice(0, 100)}"` }]
+      });
+    }
+    return out;
+  }
+};
+var IOS_PRIV_004 = {
+  id: "IOS-PRIV-004",
+  platform: "apple",
+  title: "Tracking SDK without App Tracking Transparency set up",
+  guideline: "Apple 5.1.2(i) / App Tracking Transparency",
+  severity: "warning",
+  confidence: "likely",
+  fix: "If the app uses these SDKs for personalised ads, ad measurement or sharing data with data brokers, add NSUserTrackingUsageDescription, call ATTrackingManager.requestTrackingAuthorization before tracking, and set NSPrivacyTracking = true with NSPrivacyTrackingDomains in PrivacyInfo.xcprivacy. If you only use them without tracking (e.g. non-personalised ads, deep links), turn tracking off in the SDK and you can ignore this.",
+  sourceUrl: "https://developer.apple.com/app-store/user-privacy-and-data-use/",
+  lastVerified: VERIFIED_P8,
+  check(facts) {
+    const ios = facts.ios;
+    if (!ios) return [];
+    if (facts.inputKind === "expo-config" && !ios.infoPlistPath) return [];
+    const trackers = ios.linkedSdks.filter((s) => SDK_SIGNATURES.find((g) => g.id === s.id)?.tracking);
+    if (!trackers.length) return [];
+    const sdkNames = names(trackers.map((t) => SDK_SIGNATURES.find((g) => g.id === t.id).name));
+    const attKey = typeof ios.infoPlist.NSUserTrackingUsageDescription === "string" && ios.infoPlist.NSUserTrackingUsageDescription.trim().length > 0;
+    const out = [];
+    if (!attKey) {
+      out.push({
+        severity: "warning",
+        confidence: "likely",
+        message: `${sdkNames} can track people across apps and websites (ads / attribution), but Info.plist has no NSUserTrackingUsageDescription. If the app tracks, Apple requires the App Tracking Transparency prompt first; Apple counts an SDK that combines your users' data with other companies' data as tracking even if you don't use it for that.`,
+        evidence: limit(trackers.map((t) => t.evidence), 3)
+      });
+      return out;
+    }
+    const manifests = ios.privacyManifests.filter((m) => m.inBuild !== false);
+    const declared = manifests.some((m) => m.data.NSPrivacyTracking === true);
+    const canSeeSdkManifests = trackers.every((t) => t.filesAvailable);
+    const appManifest = manifests.find((m) => m.owner === "app");
+    if (!declared && appManifest && canSeeSdkManifests) {
+      out.push({
+        severity: "warning",
+        confidence: "likely",
+        message: `The app asks for tracking permission and links ${sdkNames}, but no privacy manifest sets NSPrivacyTracking to true. If the app tracks, declare it (with NSPrivacyTrackingDomains) so iOS can block those domains when people say no.`,
+        evidence: [{ file: appManifest.path, detail: `NSPrivacyTracking = ${String(appManifest.data.NSPrivacyTracking ?? "not set")}` }]
+      });
+    }
+    return out;
+  }
+};
+var IOS_ACCT_001 = {
+  id: "IOS-ACCT-001",
+  platform: "apple",
+  title: "Account creation without in-app account deletion",
+  guideline: "Apple 5.1.1(v)",
+  severity: "warning",
+  confidence: "likely",
+  fix: 'Add a clear "Delete account" option in the app (usually in Settings or Profile) that deletes the account and its personal data, not just deactivates it. You may link straight to a web page that finishes the deletion. If people sign in with Apple, also revoke their tokens with the Sign in with Apple REST API.',
+  sourceUrl: "https://developer.apple.com/support/offering-account-deletion-in-your-app/",
+  lastVerified: VERIFIED_P8,
+  check(facts) {
+    const s = facts.signals;
+    if (!s?.codeScanned) return [];
+    const creation = [...s.accountCreation, ...s.thirdPartyLogin, ...s.privacyLogin];
+    if (!creation.length || s.accountDeletion.length) return [];
+    const siwa = s.privacyLogin.length > 0;
+    return [{
+      severity: "warning",
+      confidence: "likely",
+      message: `The app appears to let people create an account (${names(creation.map((c2) => c2.name))}), but no in-app account deletion was found in ${names(s.searched)}. Apps that support account creation must let people start deleting their account inside the app.${siwa ? " With Sign in with Apple, deletion should also revoke the user's Apple tokens." : ""}`,
+      evidence: limit(creation.map((c2) => c2.evidence), 3)
+    }];
+  }
+};
+var IOS_LOGIN_001 = {
+  id: "IOS-LOGIN-001",
+  platform: "apple",
+  title: "Social login without an equivalent privacy-focused login",
+  guideline: "Apple 4.8 Login Services",
+  severity: "warning",
+  confidence: "likely",
+  fix: "Offer Sign in with Apple (or another login that only collects name and email, lets people hide their email, and doesn't track for ads without consent) next to the social login buttons. Not needed if the app only uses your own accounts, is an education/enterprise app using existing org accounts, uses a government ID, or is a client for that third-party service.",
+  sourceUrl: "https://developer.apple.com/app-store/review/guidelines/#login-services",
+  lastVerified: VERIFIED_P8,
+  check(facts) {
+    const s = facts.signals;
+    if (!s || !s.thirdPartyLogin.length || s.privacyLogin.length) return [];
+    return [{
+      severity: "warning",
+      confidence: "likely",
+      message: `${names(s.thirdPartyLogin.map((l) => l.name))} is used for sign-in, but no Sign in with Apple was found. If it sets up the user's main account, Apple requires an equivalent login option that limits data to name and email, lets people keep their email private, and doesn't collect interactions for advertising without consent.`,
+      evidence: limit(s.thirdPartyLogin.map((l) => l.evidence), 3)
+    }];
+  }
+};
+var IOS_AI_001 = {
+  id: "IOS-AI-001",
+  platform: "apple",
+  title: "Data sent to a third-party AI without a consent screen",
+  guideline: "Apple 5.1.2(i)",
+  severity: "warning",
+  confidence: "likely",
+  fix: "Before the first request, show a screen that names the AI provider, says what is sent (text, photos, voice\u2026), and asks people to agree; remember their answer and let them change it. Mention the provider in your privacy policy and privacy label. Calling the provider from your own server also keeps the API key out of the app.",
+  sourceUrl: "https://developer.apple.com/app-store/review/guidelines/#data-use-and-sharing",
+  lastVerified: VERIFIED_P8,
+  check(facts) {
+    const s = facts.signals;
+    if (!s?.codeScanned || !s.aiProviders.length || s.aiConsent.length) return [];
+    return [{
+      severity: "warning",
+      confidence: "likely",
+      message: `The app uses ${names(s.aiProviders.map((p) => p.name))}, but no text asking permission to share data with an AI service was found in ${names(s.searched)}. Apple requires apps to clearly say when personal data is shared with third parties, including third-party AI, and to get explicit permission first.`,
+      evidence: limit(s.aiProviders.map((p) => p.evidence), 3)
+    }];
+  }
+};
+var AND_PERM_002 = {
+  id: "AND-PERM-002",
+  platform: "android",
+  title: "Permission declared but not used",
+  guideline: "Play: Permissions and APIs that access sensitive information",
+  severity: "info",
+  confidence: "likely",
+  fix: "Remove the uses-permission line from AndroidManifest.xml if no current feature needs it (for Expo, remove it from android.permissions or add it to android.blockedPermissions). Play only allows sensitive permissions that current features need. Check first that an SDK doesn't rely on it.",
+  sourceUrl: "https://support.google.com/googleplay/android-developer/answer/9888170",
+  lastVerified: VERIFIED_P8,
+  check(facts) {
+    const a = facts.android;
+    if (!a?.permissionUsage) return [];
+    const out = [];
+    const where = facts.signals?.searched.filter((s) => s !== "UI strings").join("/") || "app";
+    for (const use of ANDROID_PERMISSION_USES) {
+      const declared = use.permissions.filter((p) => a.permissions.includes(p));
+      if (!declared.length || declared.some((p) => a.permissionUsage[p])) continue;
+      const short = declared.map((p) => p.replace("android.permission.", ""));
+      out.push({
+        severity: "info",
+        confidence: "likely",
+        message: `${names(short)} ${declared.length > 1 ? "are" : "is"} declared, but no ${use.label} use was found in your ${where} code or dependency names. Remove unused permissions: Play only allows the ones current features need.`,
+        evidence: declared.map((p) => a.manifest.permissionEvidence?.[p] ?? { file: a.manifestPath, detail: p })
+      });
+    }
+    return out;
+  }
+};
+var AND_AI_001 = {
+  id: "AND-AI-001",
+  platform: "android",
+  title: "Generative AI without an in-app way to report content",
+  guideline: "Play: AI-Generated Content",
+  severity: "warning",
+  confidence: "likely",
+  fix: 'Add a "Report" or flag button on AI responses / generated images that sends the report to you without leaving the app, and use the reports to improve filtering. Not needed if AI only summarizes non-AI content or improves an existing feature (e.g. suggested email drafts).',
+  sourceUrl: "https://support.google.com/googleplay/android-developer/answer/13985936",
+  lastVerified: VERIFIED_P8,
+  check(facts) {
+    const s = facts.signals;
+    if (!facts.android || !s?.codeScanned || !s.aiProviders.length || s.aiReporting.length) return [];
+    return [{
+      severity: "warning",
+      confidence: "likely",
+      message: `The app uses ${names(s.aiProviders.map((p) => p.name))}, but no way to report or flag AI-generated content was found in ${names(s.searched)}. If the app generates content (chatbots, AI images, voice or video), Google Play requires in-app reporting of offensive content without leaving the app.`,
+      evidence: limit(s.aiProviders.map((p) => p.evidence), 3)
+    }];
+  }
+};
 var BUILTIN_RULES = [
   IOS_PERM_001,
   IOS_PERM_002,
+  IOS_PERM_003,
   IOS_PRIV_001,
   IOS_PRIV_002,
   IOS_PRIV_003,
+  IOS_PRIV_004,
   IOS_PRIV_005,
+  IOS_ACCT_001,
+  IOS_LOGIN_001,
+  IOS_AI_001,
   IOS_EXP_001,
   IOS_META_001,
   AND_SDK_001,
   AND_SDK_002,
   AND_FGS_001,
   AND_PERM_001,
+  AND_PERM_002,
   AND_BILL_001,
   AND_16KB_001,
-  AND_DS_001
+  AND_DS_001,
+  AND_AI_001
 ];
 var policy_default = {
   version: "2026-11-22",
@@ -15776,10 +16942,13 @@ function escProp(s) {
   return escData(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
 }
 var LEVEL2 = { blocker: "error", warning: "warning", info: "notice" };
+function isBuiltFile(r) {
+  return r.facts.inputKind === "ipa" || r.facts.inputKind === "apk" || r.facts.inputKind === "aab";
+}
 function annotations(reports, max = 50) {
   const out = [];
   for (const r of reports) {
-    const isArchive = r.facts.inputKind === "ipa" || r.facts.inputKind === "apk";
+    const isArchive = isBuiltFile(r);
     for (const f of r.findings) {
       const e = f.evidence.find((x) => x.file);
       if (!e?.file || isArchive) continue;
@@ -15795,7 +16964,7 @@ function rebaseEvidence(reports, prefix) {
   if (!prefix || prefix === ".") return reports;
   const p = prefix.replace(/\/+$/, "");
   return reports.map((r) => {
-    if (r.facts.inputKind === "ipa" || r.facts.inputKind === "apk") return r;
+    if (isBuiltFile(r)) return r;
     return {
       ...r,
       findings: r.findings.map((f) => ({ ...f, evidence: f.evidence.map((e) => e.file ? { ...e, file: `${p}/${e.file}` } : e) }))
@@ -15881,7 +17050,7 @@ async function main() {
   const key = `${inputPath}${platform ? `:${platform}` : ""}`;
   const marker = `<!-- shipcheck-report:${key} -->`;
   let markdown = toMarkdown(reports).replace("<!-- shipcheck-report -->", marker);
-  const sarifFile = join7(env("RUNNER_TEMP", workspace), `shipcheck-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
+  const sarifFile = join9(env("RUNNER_TEMP", workspace), `shipcheck-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
   writeFileSync(sarifFile, JSON.stringify(toSarif(reports), null, 2));
   const summaryFile = env("GITHUB_STEP_SUMMARY");
   if (summaryFile) appendFileSync(summaryFile, markdown.replace(marker, "") + "\n");

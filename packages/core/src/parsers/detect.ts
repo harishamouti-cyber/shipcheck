@@ -7,6 +7,8 @@ import { parseIosProject } from "./ios-project.js";
 import { parseAndroidProject, findAppModules } from "./android-project.js";
 import { parseIpa } from "./ipa.js";
 import { parseApk } from "./apk.js";
+import { parseAab } from "./aab.js";
+import { parseExpoProject, readExpoConfig } from "./expo-config.js";
 
 export type DetectOptions = { platform?: Platform };
 
@@ -23,8 +25,8 @@ export function parseInput(input: string, opts: DetectOptions = {}): AppFacts[] 
     const lower = path.toLowerCase();
     if (lower.endsWith(".ipa")) return [parseIpa(path)];
     if (lower.endsWith(".apk")) return [parseApk(path)];
-    if (lower.endsWith(".aab")) throw new Error(".aab support is coming in a later release. Build an APK (or universal APK via bundletool) and scan that for now.");
-    throw new Error(`Unsupported file type: ${input}. Pass a project folder, .ipa or .apk.`);
+    if (lower.endsWith(".aab")) return [parseAab(path)];
+    throw new Error(`Unsupported file type: ${input}. Pass a project folder, .ipa, .apk or .aab.`);
   }
 
   const framework = detectFramework(path);
@@ -40,24 +42,46 @@ export function parseInput(input: string, opts: DetectOptions = {}): AppFacts[] 
     for (const mod of findAppModules(androidDir)) results.push(parseAndroidProject(path, androidDir, framework, mod));
   }
 
+  // Expo managed project: no native folders yet, so read app.json instead.
+  if (framework === "expo" && !iosDir && !androidDir) {
+    results.push(...parseExpoProject(path, { ios: wantIos, android: wantAndroid }));
+  }
+
   for (const f of results) attachDeclarationFiles(f, path);
 
   if (!results.length) {
     if (framework === "expo") {
-      throw new Error("This looks like an Expo managed project (no ios/ or android/ folder). Run `npx expo prebuild` first, or scan the built .ipa/.apk.");
+      throw new Error("This looks like an Expo project, but no app.json was found. Add app.json, run `npx expo prebuild`, or scan the built .ipa/.aab.");
     }
     throw new Error(`No iOS (.xcodeproj) or Android (com.android.application) project found in ${input}.`);
   }
   return results;
 }
 
+/**
+ * Which framework a project folder uses. Flutter: pubspec.yaml that depends on the Flutter SDK.
+ * Expo: an `expo` dependency, or app.json with an "expo" key. React Native: a `react-native` dependency.
+ */
 export function detectFramework(dir: string): Framework {
-  if (exists(join(dir, "pubspec.yaml"))) return "flutter";
-  const pkg = readText(join(dir, "package.json"));
-  if (pkg) {
-    if (/"expo"\s*:/.test(pkg)) return "expo";
-    if (/"react-native"\s*:/.test(pkg)) return "react-native";
+  const pubspec = readText(join(dir, "pubspec.yaml"));
+  if (pubspec && /^\s+sdk:\s*flutter\b/m.test(pubspec)) return "flutter";
+  const pkgText = readText(join(dir, "package.json"));
+  let deps: Record<string, string> = {};
+  if (pkgText) {
+    try {
+      const pkg = JSON.parse(pkgText) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+      deps = { ...pkg.devDependencies, ...pkg.dependencies };
+    } catch {
+      /* fall back to text checks */
+      if (/"expo"\s*:/.test(pkgText)) return "expo";
+      if (/"react-native"\s*:/.test(pkgText)) return "react-native";
+    }
   }
+  if (deps.expo) return "expo";
+  const appJson = readText(join(dir, "app.json"));
+  if (appJson && /^\s*\{\s*"expo"\s*:/.test(appJson) && (deps["react-native"] || readExpoConfig(dir))) return "expo";
+  if (deps["react-native"]) return "react-native";
+  if (pubspec) return "flutter";
   return "native";
 }
 

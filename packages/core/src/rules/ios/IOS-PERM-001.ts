@@ -18,6 +18,8 @@ export const IOS_PERM_001: Rule = {
     if (!ios) return [];
     // If we couldn't read any Info.plist or build settings, we can't judge.
     if (facts.inputKind === "xcode-project" && !ios.infoPlistPath && !ios.pbxprojText) return [];
+    // Expo project whose config couldn't be read (dynamic app.config.js): we don't know its Info.plist.
+    if (facts.inputKind === "expo-config" && !ios.infoPlistPath) return [];
     const out: F[] = [];
     for (const res of IOS_PROTECTED_RESOURCES) {
       const uses = ios.usesProtectedResources.filter((u) => u.key === res.id);
@@ -26,12 +28,15 @@ export const IOS_PERM_001: Rule = {
       if (!res.keys.some((k) => hasValue(ios.infoPlist[k]))) missingKeys.push(res.keys[0]!);
       if (res.id === "location-always" && !hasValue(ios.infoPlist.NSLocationWhenInUseUsageDescription)) missingKeys.push("NSLocationWhenInUseUsageDescription");
       if (!missingKeys.length) continue;
+      // Expo modules can add their own purpose strings at prebuild; an SDK-only hint isn't enough there.
+      if (facts.inputKind === "expo-config" && uses.every((u) => u.origin === "sdk")) continue;
 
       const fromCode = uses.some((u) => u.origin === "code");
       const fromBinary = uses.some((u) => u.origin === "binary");
-      const severity = fromCode || fromBinary ? "blocker" : "warning";
+      const fromPlugin = uses.some((u) => u.origin === "plugin");
+      const severity = fromCode || fromBinary || fromPlugin ? "blocker" : "warning";
       const confidence = fromCode ? "certain" : "likely";
-      const how = fromCode ? "App code requests" : fromBinary ? "The app binary references" : "A linked SDK requests";
+      const how = fromCode ? "App code requests" : fromPlugin ? `Your ${facts.framework === "flutter" ? "Dart" : "JavaScript"} code calls a plugin that requests` : fromBinary ? "The app binary references" : "A linked SDK requests";
       out.push({
         severity,
         confidence,

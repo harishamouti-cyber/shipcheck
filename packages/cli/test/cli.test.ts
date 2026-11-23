@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { buildProtoXml, buildZip } from "../../core/test/builders";
 
 const CLI = join(__dirname, "..", "dist", "index.js");
 const FIX = join(__dirname, "..", "..", "..", "fixtures");
@@ -37,5 +40,22 @@ describe("shipcheck CLI", () => {
     expect(r.status).toBe(2);
     expect(r.stderr).toContain("Path not found");
     expect(run("--format", "pdf").status).toBe(2);
+  });
+
+  it("scans an .aab and lists the new rules", () => {
+    const aab = join(mkdtempSync(join(tmpdir(), "shipcheck-cli-")), "app-release.aab");
+    writeFileSync(aab, buildZip([
+      {
+        name: "base/manifest/AndroidManifest.xml",
+        data: buildProtoXml({ tag: "manifest", attrs: { package: "com.example.cli", versionName: "1.0" }, children: [{ tag: "uses-sdk", attrs: { targetSdkVersion: 36 } }, { tag: "application" }] }),
+      },
+      { name: "base/dex/classes.dex", data: Buffer.from("dex\n035\0\0https://api.openai.com/v1/chat/completions\0", "latin1") },
+    ]));
+    const res = run(aab);
+    expect(res.status).toBe(0); // AND-AI-001 is a warning
+    expect(res.stdout).toContain("AND-AI-001");
+    expect(res.stdout).toContain("com.example.cli");
+    const rules = run("--rules").stdout;
+    for (const id of ["IOS-PERM-003", "IOS-PRIV-004", "IOS-ACCT-001", "IOS-LOGIN-001", "IOS-AI-001", "AND-PERM-002", "AND-AI-001"]) expect(rules).toContain(id);
   });
 });

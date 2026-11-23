@@ -127,7 +127,7 @@ export function ReviewForm({ item, rules, hasSpec }: { item: Item; rules: RuleOp
             <Field id="spec_title" label="Rule title">
               <Input id="spec_title" name="spec_title" maxLength={200} placeholder="Camera purpose string names no feature" />
             </Field>
-            <Field id="spec_rule_id" label="Proposed rule ID (optional)" hint="e.g. IOS-PERM-003">
+            <Field id="spec_rule_id" label="Proposed rule ID (optional)" hint="e.g. IOS-PERM-004">
               <Input id="spec_rule_id" name="spec_rule_id" maxLength={40} className="font-mono text-[14px] uppercase" />
             </Field>
             <Field id="spec_platform" label="Runs on">

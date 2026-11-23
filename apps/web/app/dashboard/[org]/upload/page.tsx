@@ -10,7 +10,7 @@ export default async function UploadPage({ params }: { params: Promise<{ org: st
   return (
     <main className="mx-auto max-w-[760px] px-4 py-10 sm:px-6">
       <h1 className="font-display text-[34px] font-extrabold leading-none tracking-[-0.03em]">Upload a build</h1>
-      <p className="mt-3 text-[15.5px] text-ink-2">Scan a built .ipa or .apk without setting up the CLI.</p>
+      <p className="mt-3 text-[15.5px] text-ink-2">Scan a built .ipa, .apk or .aab without setting up the CLI.</p>
       <div className="mt-10 px-6">
         <UploadDrop orgId={org.id} />
       </div>

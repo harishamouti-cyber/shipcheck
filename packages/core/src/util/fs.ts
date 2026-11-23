@@ -68,9 +68,11 @@ export function rel(root: string, file: string): string {
   return relative(root, file).split(sep).join("/");
 }
 
+/** Read a text file, with Windows line endings normalised so line-based parsing works. */
 export function readText(file: string): string | undefined {
   try {
-    return readFileSync(file, "utf8");
+    const t = readFileSync(file, "utf8");
+    return t.includes("\r") ? t.replace(/\r\n?/g, "\n") : t;
   } catch {
     return undefined;
   }

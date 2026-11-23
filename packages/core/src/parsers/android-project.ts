@@ -6,6 +6,9 @@ import { minLoadAlignment } from "../util/elf.js";
 import { readFileSync } from "node:fs";
 import { formFactorOf, locateManifestLines, manifestFromTree, parseManifestXml } from "./android-manifest.js";
 import { findSignatureByGradle, findSignatureByNpm, findSignatureByPub } from "../sdk-signatures.js";
+import { collectAppCode, crossPlatformDeps, readSources, scanSignals, type TextSource } from "./app-code.js";
+import { ANDROID_PERMISSION_USE_BY_NAME, requestsByName } from "../knowledge/android-permissions.js";
+import { frameworkEvidenceFor } from "./ios-project.js";
 
 /** Parse an Android Gradle project (native, or the android/ folder of a Flutter / React Native app). */
 export function parseAndroidProject(root: string, androidDir: string, framework: Framework, moduleDirArg?: string): AppFacts {
@@ -109,6 +112,14 @@ export function parseAndroidProject(root: string, androidDir: string, framework:
     if (t && /\bstartForeground\s*\(/.test(t)) startForegroundClasses.push(basename(f).replace(/\.(kt|java)$/, ""));
   }
 
+  // ---- app code in the framework's language (Kotlin/Java, plus Dart or JS/TS for Flutter / React Native)
+  const code = collectAppCode(root, framework, { androidSrcDirs: [moduleDir, ...localModules].map((m) => join(m, "src")) });
+  const texts = readSources(root, code.files);
+  const crossDeps = framework === "native" ? [] : crossPlatformDeps(root, root);
+  const allDeps = [...linkedSdks, ...crossDeps.filter((d) => !linkedSdks.some((l) => l.name === d.name))];
+  const signals = scanSignals(texts, allDeps, { searched: code.searched });
+  const permissionUsage = texts.length ? findPermissionUsage(manifest.permissions, texts, allDeps) : undefined;
+
   // ---- native libs in jniLibs
   const nativeLibs: NativeLib[] = [];
   const jni = join(moduleDir, "src", "main", "jniLibs");
@@ -127,6 +138,8 @@ export function parseAndroidProject(root: string, androidDir: string, framework:
     platform: "android",
     inputKind: "android-project",
     framework,
+    frameworkEvidence: frameworkEvidenceFor(root, framework),
+    signals,
     root,
     module: rel(root, moduleDir) || undefined,
     bundleId: resolveApplicationId(gradle) ?? gradle.match(/\bnamespace\s*=?\s*["']([^"']+)["']/)?.[1] ?? manifest.packageName,
@@ -142,6 +155,8 @@ export function parseAndroidProject(root: string, androidDir: string, framework:
       formFactor: formFactorOf(manifest),
       permissions: manifest.permissions,
       linkedSdks,
+      allDependencies: allDeps.map((d) => d.name),
+      permissionUsage,
       playBillingVersion: billing?.version,
       playBillingEvidence: billing ? { ...billing.evidenceAt, detail: `${billing.coord}:${billing.version ?? "?"}` } : undefined,
       nativeLibs,
@@ -374,4 +389,41 @@ function isDir(p: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** For each declared runtime permission, the first place the app (or a dependency) shows it uses it. */
+export function findPermissionUsage(permissions: string[], texts: TextSource[], deps: DetectedSdk[]): Record<string, Evidence> {
+  const out: Record<string, Evidence> = {};
+  const native = texts.filter((t) => /\.(kt|java)$/.test(t.file));
+  const cross = texts.filter((t) => /\.(dart|[jt]sx?|mjs)$/.test(t.file));
+  const codeOnly = texts.filter((t) => t.code);
+  const hit = (srcs: TextSource[], patterns: RegExp[]): Evidence | undefined => {
+    for (const t of srcs) {
+      for (const re of patterns) {
+        const m = re.exec(t.text);
+        if (m) return { file: t.file, line: lineOf(t.text, m.index), detail: m[0].slice(0, 80) };
+      }
+    }
+    return undefined;
+  };
+  for (const p of permissions) {
+    const use = ANDROID_PERMISSION_USE_BY_NAME.get(p);
+    if (!use) continue;
+    let e = hit(native, use.patterns) ?? hit(cross, use.crossPatterns);
+    if (!e) {
+      for (const t of codeOnly) {
+        const m = requestsByName(t.text, p);
+        if (m) {
+          e = { file: t.file, line: lineOf(t.text, m.index ?? 0), detail: m[0] };
+          break;
+        }
+      }
+    }
+    if (!e) {
+      const dep = deps.find((d) => use.depHint.test(d.name));
+      if (dep) e = { ...dep.evidence, detail: `${dep.name} (may need ${use.label} access)` };
+    }
+    if (e) out[p] = e;
+  }
+  return out;
 }

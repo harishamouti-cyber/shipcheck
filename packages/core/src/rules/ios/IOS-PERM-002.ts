@@ -19,6 +19,8 @@ export const IOS_PERM_002: Rule = {
   check(facts) {
     const ios = facts.ios;
     if (!ios) return [];
+    // Expo project whose config couldn't be read (dynamic app.config.js): we don't know its Info.plist.
+    if (facts.inputKind === "expo-config" && !ios.infoPlistPath) return [];
     const out: F[] = [];
     for (const [key, value] of Object.entries(ios.infoPlist)) {
       if (!/UsageDescription$/.test(key) && key !== "NFCReaderUsageDescription") continue;
