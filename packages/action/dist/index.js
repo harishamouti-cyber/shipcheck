@@ -4801,9 +4801,9 @@ var require_parse = __commonJS({
         doc.documentElement.nodeName === "plist",
         "malformed document. First element should be <plist>"
       );
-      var plist2 = parsePlistXML(doc.documentElement);
-      if (plist2.length == 1) plist2 = plist2[0];
-      return plist2;
+      var plist3 = parsePlistXML(doc.documentElement);
+      if (plist3.length == 1) plist3 = plist3[0];
+      return plist3;
     }
     function parsePlistXML(node) {
       var i, new_obj, key, val, new_arr, res, counter, type;
@@ -12553,7 +12553,8 @@ import { readdirSync as readdirSync5, statSync as statSync4 } from "fs";
 import { basename as basename4, dirname as dirname2, join as join9 } from "path";
 import { readFileSync as readFileSync6 } from "fs";
 import { join as join10 } from "path";
-import { basename as basename5 } from "path";
+var import_plist2 = __toESM(require_plist(), 1);
+import { basename as basename6 } from "path";
 var BUILT_INPUT_KINDS = ["ipa", "apk", "aab", "mac-app", "pkg"];
 function isBuiltInput(kind) {
   return BUILT_INPUT_KINDS.includes(kind);
@@ -14653,8 +14654,8 @@ function parseMacApp(fs, app, opts) {
     const m = f.match(/^(.+\.(app|xpc|appex|systemextension))\/Contents\/Info\.plist$/);
     if (!m || m[1] === app) continue;
     const b = m[1];
-    const plist2 = parsePlist(fs.read(f) ?? Buffer.alloc(0)) ?? {};
-    const e = str(plist2.CFBundleExecutable);
+    const plist3 = parsePlist(fs.read(f) ?? Buffer.alloc(0)) ?? {};
+    const e = str(plist3.CFBundleExecutable);
     const p = e ? `${b}/Contents/MacOS/${e}` : void 0;
     if (!p || !has.has(p)) continue;
     const inner = b.slice(C.length);
@@ -14663,7 +14664,7 @@ function parseMacApp(fs, app, opts) {
     if (!bin) continue;
     nestedExes.add(p);
     binaries.set(p, bin);
-    addCode(p, role, bin, str(plist2.CFBundleIdentifier));
+    addCode(p, role, bin, str(plist3.CFBundleIdentifier));
   }
   let machoCount = 0;
   for (const f of files) {
@@ -18698,15 +18699,15 @@ var IOS_SDK_001 = {
   lastVerified: VERIFIED_P10,
   check(facts, ctx) {
     const min = ctx.policy.apple;
-    const plist2 = facts.ios?.infoPlist;
-    if (!min || !plist2 || facts.inputKind !== "ipa" || ctx.now < new Date(min.minSdkEffectiveDate)) return [];
-    const sdkName = typeof plist2.DTSDKName === "string" ? plist2.DTSDKName : void 0;
+    const plist3 = facts.ios?.infoPlist;
+    if (!min || !plist3 || facts.inputKind !== "ipa" || ctx.now < new Date(min.minSdkEffectiveDate)) return [];
+    const sdkName = typeof plist3.DTSDKName === "string" ? plist3.DTSDKName : void 0;
     const m = sdkName?.match(/^([a-z]+?)(\d+)(?:\.\d+)*$/);
     if (!m) return [];
     const need = min.minSdk[m[1]];
     const have = Number(m[2]);
     if (!need || have >= need) return [];
-    const xcode = typeof plist2.DTXcode === "string" ? ` with Xcode ${plist2.DTXcode.replace(/^0*(\d+)(\d)(\d)$/, "$1.$2")}` : "";
+    const xcode = typeof plist3.DTXcode === "string" ? ` with Xcode ${plist3.DTXcode.replace(/^0*(\d+)(\d)(\d)$/, "$1.$2")}` : "";
     return [{
       severity: "blocker",
       confidence: "certain",
@@ -19165,7 +19166,7 @@ function toSarif(reports) {
 function toUploadPayload(reports, meta) {
   const clean = Object.fromEntries(Object.entries(meta).filter(([, v]) => v !== void 0 && v !== ""));
   return {
-    reports: reports.map((r) => ({ ...r, facts: { ...r.facts, root: basename5(r.facts.root) } })),
+    reports: reports.map((r) => ({ ...r, facts: { ...r.facts, root: basename6(r.facts.root) } })),
     meta: clean
   };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { buildProtoXml, buildZip } from "../../core/test/builders";
 
@@ -72,5 +72,19 @@ describe("shipcheck CLI", () => {
     expect(run(join(FIX, "macos-pass"), "--distribution", "nope").stderr).toMatch(/Unknown --distribution/);
     expect(run(join(FIX, "macos-pass"), "-p", "macos").status).toBe(0);
     expect(run("--rules").stdout).toMatch(/MAC-SBX-001/);
+  });
+
+  it("fix: previews by default, writes with --write, then the privacy blockers are gone", () => {
+    const dir = mkdtempSync(join(tmpdir(), "sc-fix-"));
+    cpSync(join(FIX, "ios-fail"), dir, { recursive: true });
+    const preview = run("fix", dir);
+    expect(preview.stdout).toMatch(/Can fix \(run again with --write\)/);
+    expect(preview.stdout).toMatch(/Needs you:[\s\S]*IOS-PERM-001/);
+    expect(preview.status).toBe(1); // blockers still need a person
+    expect(existsSync(join(dir, "Demo", "PrivacyInfo.xcprivacy"))).toBe(false);
+    run("fix", dir, "--write");
+    expect(existsSync(join(dir, "Demo", "PrivacyInfo.xcprivacy"))).toBe(true);
+    const ids = JSON.parse(run(dir, "-f", "json").stdout).findings.map((f: { ruleId: string }) => f.ruleId);
+    expect(ids).not.toContain("IOS-PRIV-002");
   });
 });
