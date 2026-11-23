@@ -16,7 +16,7 @@ import {
   type MacDistribution,
   type ScanReport,
 } from "../src/index.js";
-import { buildCpio, buildMachO, buildXar, buildZip, plistDict, type MachOSpec, type ZipFile } from "./builders.js";
+import { buildAsar, buildCpio, buildMachO, buildXar, buildZip, plistDict, type MachOSpec, type ZipFile } from "./builders.js";
 
 const FIX = join(__dirname, "..", "..", "..", "fixtures");
 const NOW = new Date("2026-11-23T00:00:00Z");
@@ -411,5 +411,46 @@ describe("built macOS apps", () => {
     expect(toMarkdown([r!])).toMatch(/macOS · Mac App Store/);
     const sarif = toSarif([r!]) as { runs: { results: { locations: unknown[] }[] }[] };
     expect(sarif.runs[0]!.results.every((x) => x.locations.length === 0)).toBe(true);
+  });
+});
+
+describe("Electron and Mac Catalyst", () => {
+  it("searches an Electron app's own JavaScript in app.asar and reads its npm dependencies", () => {
+    const app: AppSpec = {
+      ...STORE_APP,
+      frameworks: [{ name: "Electron Framework", spec: { teamId: "ABCDE12345", authority: DIST } }],
+      files: {
+        "Resources/app.asar": buildAsar({
+          "package.json": JSON.stringify({ name: "notes", dependencies: { "electron-updater": "6.3.0", openai: "4.0.0" } }),
+          "dist/main.js": "const { app } = require('electron');\nconst cp = require('child_process');\ncp.execFile('/bin/bash', ['-c', script]);\napp.setLoginItemSettings({ openAtLogin: true });\n",
+          "node_modules/left-pad/index.js": "module.exports = () => require('child_process').spawn('/bin/sh')",
+          "node_modules/left-pad/package.json": "{}",
+        }),
+      },
+    };
+    const [f] = parseInput(writeApp(app), { distribution: "app-store" });
+    expect(f!.framework).toBe("unknown");
+    expect(f!.signals!.searched).toContain("Electron JavaScript (app.asar)");
+    expect(f!.ios!.linkedSdks.map((s) => s.name)).toEqual(expect.arrayContaining(["electron-updater", "openai", "left-pad"]));
+    const r = runRules(f!, { now: NOW });
+    expect(byRule(r, "MAC-UPD-001")[0]!.message).toMatch(/Squirrel/);
+    const exec = byRule(r, "MAC-CODE-001")[0]!;
+    expect(exec.evidence.some((e) => e.file?.endsWith("app.asar:dist/main.js"))).toBe(true);
+    // node_modules code isn't the app's own: it isn't searched.
+    expect(exec.evidence.some((e) => e.file?.includes("node_modules"))).toBe(false);
+    expect(byRule(r, "MAC-LOGIN-001").map((x) => x.message).join()).toMatch(/consent/);
+  });
+
+  it("an iPad app with Mac Catalyst gets an iOS and a macOS report, using the [sdk=macosx*] entitlements", () => {
+    const reports = scan(join(FIX, "ios-catalyst"));
+    expect(reports.map((r) => r.facts.platform)).toEqual(["ios", "macos"]);
+    for (const r of reports) expect(r.findings).toEqual([]); // iOS purpose-string keys are right for Catalyst
+    const dir = tmp();
+    cpSync(join(FIX, "ios-catalyst"), dir, { recursive: true });
+    const pbx = join(dir, "FieldNotes.xcodeproj", "project.pbxproj");
+    writeFileSync(pbx, readFileSync(pbx, "utf8").replace(/^.*CODE_SIGN_ENTITLEMENTS\[sdk=macosx\*\].*\n/m, ""));
+    const mac = scan(dir).find((r) => r.facts.platform === "macos")!;
+    expect(byRule(mac, "MAC-SBX-001")[0]!.severity).toBe("blocker");
+    rmSync(dir, { recursive: true, force: true });
   });
 });

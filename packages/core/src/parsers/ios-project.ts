@@ -135,6 +135,7 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
     : undefined;
   if (mac) entitlements = mac.entitlements;
   if (mac?.macos.distribution === "direct") notAudited.push(DIRECT_PROJECT_NOTE);
+  if (mac?.macos.catalyst) notAudited.push("This is the Mac Catalyst build of an iPad app target; Mac App Store rules were run on its Mac settings (`[sdk=macosx*]` overrides).");
 
   return {
     platform: isMac ? "macos" : "ios",

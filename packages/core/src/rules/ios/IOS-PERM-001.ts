@@ -23,12 +23,13 @@ export const IOS_PERM_001: Rule = {
     // Expo project whose config couldn't be read (dynamic app.config.js): we don't know its Info.plist.
     if (facts.inputKind === "expo-config" && !ios.infoPlistPath) return [];
     const out: F[] = [];
-    for (const res of protectedResourcesFor(facts.platform)) {
+    // Mac Catalyst apps keep the iOS purpose-string keys.
+    for (const res of protectedResourcesFor(facts.macos?.catalyst ? "ios" : facts.platform)) {
       const uses = ios.usesProtectedResources.filter((u) => u.key === res.id);
       if (!uses.length) continue;
       const missingKeys: string[] = [];
       if (!res.keys.some((k) => hasValue(ios.infoPlist[k]))) missingKeys.push(res.keys[0]!);
-      if (res.id === "location-always" && facts.platform === "ios" && !hasValue(ios.infoPlist.NSLocationWhenInUseUsageDescription)) missingKeys.push("NSLocationWhenInUseUsageDescription");
+      if (res.id === "location-always" && (facts.platform === "ios" || facts.macos?.catalyst) && !hasValue(ios.infoPlist.NSLocationWhenInUseUsageDescription)) missingKeys.push("NSLocationWhenInUseUsageDescription");
       if (!missingKeys.length) continue;
       // Expo modules can add their own purpose strings at prebuild; an SDK-only hint isn't enough there.
       if (facts.inputKind === "expo-config" && uses.every((u) => u.origin === "sdk")) continue;

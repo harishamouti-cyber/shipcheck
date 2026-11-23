@@ -185,6 +185,8 @@ export type MacCode = {
   entitlementsBinaryPlist?: boolean;
   /** Linked SDK version (LC_BUILD_VERSION). */
   sdk?: string;
+  /** Build platform from LC_BUILD_VERSION ("macos", "maccatalyst"…). */
+  platform?: string;
   minOS?: string;
 };
 
@@ -194,6 +196,8 @@ export type MacFacts = {
   distributionSource: "option" | "signature" | "default";
   /** True when signatures were read from built code (not an Xcode project). */
   builtBinary: boolean;
+  /** A Mac Catalyst build of an iPad app: it uses the iOS Info.plist keys. */
+  catalyst?: boolean;
   /** Main app has com.apple.security.app-sandbox = true. Undefined when its entitlements can't be read (unsigned). */
   sandboxEnabled?: boolean;
   temporaryExceptionEntitlements: { key: string; path: string; evidence: Evidence }[];

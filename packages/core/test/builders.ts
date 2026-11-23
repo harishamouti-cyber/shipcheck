@@ -307,3 +307,29 @@ export function buildXar(entries: XarEntry[], opts: { cert?: string; timestamp?:
   h.writeBigUInt64BE(BigInt(z.length), 8); h.writeBigUInt64BE(BigInt(toc.length), 16); h.writeUInt32BE(1, 24);
   return Buffer.concat([h, z, ...heap]);
 }
+
+/** Electron app.asar: pickle header + JSON tree + file data. */
+export function buildAsar(files: Record<string, string>): Buffer {
+  const tree: { files: Record<string, unknown> } = { files: {} };
+  const data: Buffer[] = [];
+  let off = 0;
+  for (const [path, text] of Object.entries(files)) {
+    const b = Buffer.from(text);
+    let node = tree;
+    const parts = path.split("/");
+    parts.slice(0, -1).forEach((p) => {
+      node.files[p] ??= { files: {} };
+      node = node.files[p] as typeof tree;
+    });
+    node.files[parts[parts.length - 1]!] = { offset: String(off), size: b.length };
+    data.push(b);
+    off += b.length;
+  }
+  const json = Buffer.from(JSON.stringify(tree));
+  const padded = (json.length + 3) & ~3;
+  const pickle = Buffer.alloc(8 + padded);
+  pickle.writeUInt32LE(4 + padded, 0); pickle.writeUInt32LE(json.length, 4); json.copy(pickle, 8);
+  const head = Buffer.alloc(8);
+  head.writeUInt32LE(4, 0); head.writeUInt32LE(pickle.length, 4);
+  return Buffer.concat([head, pickle, ...data]);
+}

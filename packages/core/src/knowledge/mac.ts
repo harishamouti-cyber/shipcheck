@@ -100,7 +100,7 @@ export const AUTO_UPDATERS: { id: string; name: string; frameworks: RegExp; deps
     binary: ["SPUStandardUpdaterController", "SPUUpdater", "SUUpdater"],
     plistKeys: ["SUFeedURL", "SUPublicEDKey", "SUPublicDSAKeyFile", "SUEnableAutomaticChecks"],
   },
-  { id: "squirrel", name: "Squirrel.Mac (Electron autoUpdater)", frameworks: /^Squirrel$/, deps: /^(Squirrel|squirrel\.mac|Squirrel\/Squirrel\.Mac|electron-updater|update-electron-app)$/i, code: [/\bSQRLUpdater\b/], binary: ["SQRLUpdater"], plistKeys: [] },
+  { id: "squirrel", name: "Squirrel.Mac (Electron autoUpdater)", frameworks: /^Squirrel$/, deps: /^(Squirrel|squirrel\.mac|Squirrel\/Squirrel\.Mac|electron-updater|update-electron-app)$/i, code: [/\bSQRLUpdater\b/, /\bautoUpdater\s*\.\s*(?:checkForUpdates(?:AndNotify)?|setFeedURL)\s*\(/], binary: ["SQRLUpdater"], plistKeys: [] },
   { id: "devmate", name: "DevMate", frameworks: /^DevMateKit$/, deps: /^DevMateKit$/i, code: [/\bDM_SUUpdater\b|\bDevMateKit\b/], binary: ["DM_SUUpdater"], plistKeys: [] },
 ];
 
@@ -108,6 +108,7 @@ export const AUTO_UPDATERS: { id: string; name: string; frameworks: RegExp; deps
 export const LOGIN_APIS: (MacPattern & { approved: boolean; deprecated?: boolean })[] = [
   { id: "SMAppService", name: "SMAppService", approved: true, code: [/\bSMAppService\b/], binary: ["SMAppService"] },
   { id: "LaunchAtLogin", name: "LaunchAtLogin package (uses SMAppService)", approved: true, code: [/\bLaunchAtLogin\s*\.\s*(?:isEnabled|Toggle)\b/], binary: [] },
+  { id: "electron-login", name: "Electron app.setLoginItemSettings (uses SMAppService)", approved: true, code: [/\bsetLoginItemSettings\s*\(\s*\{[^}]*\bopenAtLogin\s*:\s*true/], binary: [] },
   { id: "SMLoginItemSetEnabled", name: "SMLoginItemSetEnabled", approved: true, deprecated: true, code: [/\bSMLoginItemSetEnabled\s*\(/], binary: ["_SMLoginItemSetEnabled"] },
   { id: "LSSharedFileList", name: "LSSharedFileList login items", approved: false, code: [/\bkLSSharedFileListSessionLoginItems\b/, /\bLSSharedFileListInsertItemURL\b/], binary: ["_kLSSharedFileListSessionLoginItems", "_LSSharedFileListInsertItemURL"] },
   { id: "LaunchAgent file", name: "a hand-written LaunchAgents plist", approved: false, code: [/Library\/LaunchAgents\//, /\blaunchctl\b[^\n]{0,40}\b(?:load|bootstrap)\b/], binary: ["Library/LaunchAgents/", "launchctl load", "launchctl bootstrap"] },
@@ -135,6 +136,6 @@ export const CODE_EXECUTION: MacPattern[] = [
 ];
 /** A shell or interpreter launched as a child process. Only counted next to a process API. */
 export const SHELL_PATHS = /["'](?:\/bin\/(?:ba|z|c|tc)?sh|\/usr\/bin\/(?:env|python3?|ruby|perl|osascript|curl))["']/;
-export const PROCESS_API = /\bProcess\s*\(\s*\)|\bNSTask\b|\bposix_spawn\w*\s*\(|\bsystem\s*\(\s*"|\bpopen\s*\(/;
+export const PROCESS_API = /\bProcess\s*\(\s*\)|\bNSTask\b|\bposix_spawn\w*\s*\(|\bsystem\s*\(\s*"|\bpopen\s*\(|\bchild_process\b|\bexecSync\s*\(|\bspawn(?:Sync)?\s*\(/;
 export const SHELL_BINARY = ["/bin/bash", "/bin/zsh", "/bin/sh", "/usr/bin/python3", "/usr/bin/osascript", "/usr/bin/ruby", "/usr/bin/perl", "/usr/bin/env"];
 export const PROCESS_BINARY = ["NSTask", "_posix_spawn", "_system"];
