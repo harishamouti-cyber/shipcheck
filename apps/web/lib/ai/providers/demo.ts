@@ -398,6 +398,94 @@ const EXPLAIN: Record<string, Template> = {
     code: { language: "bash", fileHint: "Terminal", snippet: "xcrun notarytool submit MyApp.zip --keychain-profile notary --wait\nxcrun stapler staple MyApp.app" },
     caveats: "An unstapled ticket still works online; stapling helps users who are offline.",
   },
+  "IOS-SDK-001": {
+    summary: "This build was made with an Xcode/SDK that App Store Connect no longer accepts.",
+    why: "Since April 28, 2026, uploads must be built with Xcode 26 or later and the iOS 26 SDK. Older builds fail with ITMS-90725.",
+    steps: [
+      "Install Xcode 26 (or later) and select it: sudo xcode-select -s /Applications/Xcode.app.",
+      "In CI, pin a runner image that ships Xcode 26 (e.g. macos-15 with xcode-version 26).",
+      "Archive again; your deployment target (lowest supported iOS) doesn't need to change.",
+    ],
+    code: { language: "yaml", fileHint: ".github/workflows/release.yml", snippet: "- uses: maxim-lobanov/setup-xcode@v1\n  with:\n    xcode-version: '26'" },
+    caveats: "Third-party prebuilt frameworks don't need rebuilding unless their vendor says so.",
+  },
+  "IOS-DEMO-001": {
+    summary: "Reviewers can't get past the sign-in screen, because no demo account was provided.",
+    why: "Guideline 2.1: apps with account-based features must give App Review an active demo account or a full demo mode, with the backend running.",
+    steps: [
+      "Create a review account with realistic sample data.",
+      "Add it in App Store Connect > App Review Information > Sign-in required (or fastlane review_information).",
+      "Keep the account active and the server up until review is done.",
+    ],
+    code: { language: "text", fileHint: "fastlane/metadata/review_information/demo_user.txt", snippet: "review@yourapp.com" },
+    caveats: "If the app can't offer a demo account for legal reasons, ask Apple about a built-in demo mode first.",
+  },
+  "IOS-PRIV-006": {
+    summary: "The privacy policy link is missing from the App Store listing or from inside the app.",
+    why: "Guideline 5.1.1(i): every app needs a privacy policy link in App Store Connect and an easy-to-find link inside the app.",
+    steps: [
+      "Publish a privacy policy page that says what data you collect, why, and who you share it with.",
+      "Add its URL in App Store Connect (or fastlane privacy_url.txt).",
+      "Link to it from Settings or the sign-up screen.",
+    ],
+    code: { language: "swift", fileHint: "SettingsView.swift", snippet: "Link(\"Privacy Policy\", destination: URL(string: \"https://yourapp.com/privacy\")!)" },
+    caveats: "If the link only loads from your server at runtime, ShipCheck can't see it; this finding is then safe to ignore.",
+  },
+  "IOS-IAP-001": {
+    summary: "People can buy subscriptions or unlocks, but there's no way to restore them on a new device.",
+    why: "Guideline 3.1.1 asks for a restore mechanism for restorable in-app purchases; a missing \"Restore Purchases\" button is a frequent rejection.",
+    steps: [
+      "Add a \"Restore Purchases\" button to the paywall and Settings.",
+      "Call AppStore.sync() (StoreKit 2) or your SDK's restore method.",
+      "Refresh the user's entitlements after it finishes.",
+    ],
+    code: { language: "swift", fileHint: "PaywallView.swift", snippet: "Button(\"Restore Purchases\") {\n    Task { try? await AppStore.sync() }\n}" },
+    caveats: "Not needed if you only sell consumables (coins, credits).",
+  },
+  "IOS-BG-001": {
+    summary: "Info.plist asks for a background mode the app doesn't seem to use.",
+    why: "Guideline 2.5.4: background services may only be used for their intended purpose. Unused modes are a common rejection.",
+    steps: [
+      "Open the target > Signing & Capabilities > Background Modes.",
+      "Untick modes no feature needs.",
+      "For the ones you keep, describe the feature in review notes.",
+    ],
+    code: { language: "xml", fileHint: "Info.plist", snippet: "<key>UIBackgroundModes</key>\n<array>\n    <string>audio</string>\n</array>" },
+    caveats: "A plugin or SDK can be the one using the mode; keep it if so, and say which feature needs it.",
+  },
+  "IOS-UGC-001": {
+    summary: "People can post or chat, but the app is missing reporting or blocking tools.",
+    why: "Guideline 1.2: apps with user-generated content must filter objectionable material, let people report content, block abusive users, and publish contact details.",
+    steps: [
+      "Add \"Report\" to the menu of every post, comment, message and profile.",
+      "Add \"Block user\" so blocked people's content is hidden.",
+      "Review reports quickly and publish a contact address.",
+    ],
+    code: { language: "swift", fileHint: "PostMenu.swift", snippet: "Menu {\n    Button(\"Report post\", role: .destructive) { report(post) }\n    Button(\"Block user\") { block(post.author) }\n} label: { Image(systemName: \"ellipsis\") }" },
+    caveats: "If your report and block actions use other wording, ShipCheck may miss them; check the app yourself.",
+  },
+  "AND-UGC-001": {
+    summary: "People can post or chat, but the app is missing reporting or blocking tools.",
+    why: "Google Play's User Generated Content policy requires terms of use, in-app reporting of objectionable content, and a way to block users.",
+    steps: [
+      "Add an in-app \"Report\" action on posts, comments and profiles.",
+      "Add \"Block user\".",
+      "Publish terms of use and moderate reported content.",
+    ],
+    code: { language: "kotlin", fileHint: "PostMenu.kt", snippet: "DropdownMenuItem(text = { Text(\"Report post\") }, onClick = { viewModel.report(post.id) })\nDropdownMenuItem(text = { Text(\"Block user\") }, onClick = { viewModel.block(post.authorId) })" },
+    caveats: "Wording varies; check the app if your actions are named differently.",
+  },
+  "AND-ACCT-001": {
+    summary: "People can create an account, but there's no way to delete it inside the app.",
+    why: "Google Play's User Data policy requires an in-app account deletion path and a web link where people can request deletion.",
+    steps: [
+      "Add \"Delete account\" in Settings that deletes the account and its data.",
+      "Publish a web page for deletion requests.",
+      "Enter that link in Play Console > App content > Data safety.",
+    ],
+    code: { language: "kotlin", fileHint: "SettingsScreen.kt", snippet: "TextButton(onClick = { viewModel.deleteAccount() }) {\n    Text(\"Delete account\", color = MaterialTheme.colorScheme.error)\n}" },
+    caveats: "Temporarily disabling an account doesn't count as deletion.",
+  },
 };
 
 const GENERIC: Template = {

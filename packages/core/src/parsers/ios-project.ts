@@ -9,7 +9,7 @@ import { collectAppCode, crossPlatformDeps, readSources, scanPatterns, scanSigna
 import { REQUIRED_REASON_CATEGORIES } from "../knowledge/required-reason.js";
 import { findSignatureByNpm, findSignatureByPod, findSignatureByPub, findSignatureBySpm } from "../sdk-signatures.js";
 import { scanSources } from "./scan-code.js";
-import { readAppleListing } from "./listing.js";
+import { readAppleListing, readAppleReviewInfo } from "./listing.js";
 import { mainTargetSettings } from "./pbxproj.js";
 
 const SOURCE_EXTS = [".swift", ".m", ".mm", ".h", ".c", ".cpp"];
@@ -149,6 +149,7 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
     version,
     notAudited,
     listing: readAppleListing(root, [iosDir, root]),
+    reviewInfo: readAppleReviewInfo(root, [iosDir, root]),
     ios: {
       infoPlist,
       infoPlistPath: chosen ? rel(root, chosen) : undefined,

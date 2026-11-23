@@ -112,7 +112,8 @@ export function macProjectFacts(args: {
       bundleId: t.resolve(t.settings.PRODUCT_BUNDLE_IDENTIFIER),
       executable,
       evidence,
-      teamId: t.resolve(t.settings.DEVELOPMENT_TEAM) || undefined,
+      // "$(DEVELOPMENT_TEAM)" left unresolved means it comes from an xcconfig we can't see: unknown, not different.
+      teamId: (t.resolve(t.settings.DEVELOPMENT_TEAM) || undefined)?.replace(/^.*\$[({].*$/, "") || undefined,
       hardenedRuntime: /^YES$/i.test(t.resolve(t.settings.ENABLE_HARDENED_RUNTIME) ?? "") || /(--options[= ]|-o\s*)\S*runtime/.test(flags),
       entitlements,
     });
