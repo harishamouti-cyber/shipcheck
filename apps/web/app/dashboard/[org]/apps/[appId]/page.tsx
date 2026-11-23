@@ -6,6 +6,10 @@ import { PLATFORM_LABEL, SOURCE_LABEL, fullDate, timeAgo } from "@/lib/format";
 import { VerdictTag, scoreColor } from "@/components/proof/marks";
 import { Counts, Score } from "@/components/dashboard/score";
 import { CopyCommand } from "@/components/copy-command";
+import { DeclarationPanel } from "@/components/dashboard/declaration-panel";
+import { getFindingLevels, getLatestDeclaration, getScanDataUse, getStoreConnections } from "@/lib/store/data";
+import { rowToDeclaration } from "@/lib/store/declarations";
+import { compareDeclaration, summarize } from "@shipcheck/core";
 
 export const metadata: Metadata = { title: "Scan history" };
 
@@ -13,7 +17,20 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
   const { org: slug, appId } = await params;
   const org = await getOrg(slug);
   const { app, scans } = await getApp(org.id, appId);
+  const [declaration, connections] = await Promise.all([
+    getLatestDeclaration(app.id, app.platform === "android" ? "google_play" : "app_store"),
+    getStoreConnections(org.id),
+  ]);
+  const latestUse = scans[0] && declaration ? await getScanDataUse(scans[0].id) : null;
+  const latestMismatches = latestUse && declaration ? compareDeclaration(latestUse, rowToDeclaration(declaration)) : null;
   const latest = scans[0];
+  // The latest scan re-scored with its declaration mismatches, exactly like the scan page does.
+  const shown =
+    latest && latestMismatches?.length
+      ? summarize(
+          [...(await getFindingLevels(latest.id)), ...latestMismatches].map((f) => ({ ruleId: "", severity: f.severity, confidence: f.confidence, message: "", evidence: [] })),
+        )
+      : latest && { score: latest.score, verdict: latest.verdict, blocker: latest.blocker_count, warning: latest.warning_count, info: latest.info_count };
   const history = scans.slice(0, 30).reverse();
 
   return (
@@ -35,11 +52,11 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
           <div className="flex items-center gap-6 rounded-[6px] border border-rule bg-sheet px-5 py-3">
             <div>
               <p className="font-mono text-[10.5px] font-semibold tracking-[0.1em] text-ink-3">LATEST SHIP SCORE</p>
-              <Score value={latest.score} className="text-[44px] leading-none" />
+              <Score value={shown!.score} className="text-[44px] leading-none" />
             </div>
             <div className="space-y-1.5">
-              <VerdictTag verdict={latest.verdict} />
-              <Counts blocker={latest.blocker_count} warning={latest.warning_count} info={latest.info_count} />
+              <VerdictTag verdict={shown!.verdict} />
+              <Counts blocker={shown!.blocker} warning={shown!.warning} info={shown!.info} />
             </div>
           </div>
         )}
@@ -64,6 +81,14 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
           </div>
         </figure>
       )}
+
+      <DeclarationPanel org={org} app={app} declaration={declaration} asc={connections.find((c) => c.type === "asc")}
+        latest={
+          latestMismatches
+            ? { scanId: scans[0]!.id, missing: latestMismatches.length, blockers: latestMismatches.filter((m) => m.severity === "blocker").length }
+            : null
+        }
+      />
 
       <h2 className="mt-10 text-[18px] font-bold">Scan history</h2>
       {scans.length === 0 ? (

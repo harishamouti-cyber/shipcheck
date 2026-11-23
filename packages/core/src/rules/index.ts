@@ -4,6 +4,7 @@ import { IOS_PERM_002 } from "./ios/IOS-PERM-002.js";
 import { IOS_PRIV_001 } from "./ios/IOS-PRIV-001.js";
 import { IOS_PRIV_002 } from "./ios/IOS-PRIV-002.js";
 import { IOS_PRIV_003 } from "./ios/IOS-PRIV-003.js";
+import { IOS_PRIV_005 } from "./ios/IOS-PRIV-005.js";
 import { IOS_EXP_001 } from "./ios/IOS-EXP-001.js";
 import { IOS_META_001 } from "./ios/IOS-META-001.js";
 import { AND_SDK_001 } from "./android/AND-SDK-001.js";
@@ -12,8 +13,9 @@ import { AND_FGS_001 } from "./android/AND-FGS-001.js";
 import { AND_PERM_001 } from "./android/AND-PERM-001.js";
 import { AND_BILL_001 } from "./android/AND-BILL-001.js";
 import { AND_16KB_001 } from "./android/AND-16KB-001.js";
+import { AND_DS_001 } from "./android/AND-DS-001.js";
 
 export const BUILTIN_RULES: Rule[] = [
-  IOS_PERM_001, IOS_PERM_002, IOS_PRIV_001, IOS_PRIV_002, IOS_PRIV_003, IOS_EXP_001, IOS_META_001,
-  AND_SDK_001, AND_SDK_002, AND_FGS_001, AND_PERM_001, AND_BILL_001, AND_16KB_001,
+  IOS_PERM_001, IOS_PERM_002, IOS_PRIV_001, IOS_PRIV_002, IOS_PRIV_003, IOS_PRIV_005, IOS_EXP_001, IOS_META_001,
+  AND_SDK_001, AND_SDK_002, AND_FGS_001, AND_PERM_001, AND_BILL_001, AND_16KB_001, AND_DS_001,
 ];

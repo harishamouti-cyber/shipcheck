@@ -10904,22 +10904,23 @@ var require_bplistParser = __commonJS({
 
 // src/index.ts
 import { appendFileSync, readFileSync as readFileSync4, writeFileSync } from "fs";
-import { join as join6, relative as relative2, resolve as resolve2 } from "path";
+import { join as join7, relative as relative2, resolve as resolve2 } from "path";
 
 // ../core/dist/index.js
 var import_plist = __toESM(require_plist(), 1);
 var import_bplist_parser = __toESM(require_bplistParser(), 1);
 import { readdirSync as readdirSync5, statSync as statSync5 } from "fs";
-import { join as join5, resolve } from "path";
+import { join as join2 } from "path";
 import { readdirSync, statSync, readFileSync, existsSync } from "fs";
 import { join, relative, sep } from "path";
+import { join as join6, resolve } from "path";
 import { readdirSync as readdirSync3, statSync as statSync3 } from "fs";
-import { basename as basename2, dirname, join as join3 } from "path";
+import { basename as basename2, dirname, join as join4 } from "path";
 import { readdirSync as readdirSync2, statSync as statSync2 } from "fs";
-import { join as join2 } from "path";
+import { join as join3 } from "path";
 import { basename } from "path";
 import { readdirSync as readdirSync4, statSync as statSync4 } from "fs";
-import { basename as basename3, dirname as dirname2, join as join4 } from "path";
+import { basename as basename3, dirname as dirname2, join as join5 } from "path";
 import { readFileSync as readFileSync2 } from "fs";
 
 // ../../node_modules/.pnpm/fast-xml-parser@5.2.5/node_modules/fast-xml-parser/src/util.js
@@ -12616,6 +12617,341 @@ function isCommentLine(text, index) {
   const prefix = text.slice(start, index).trimStart();
   return prefix.startsWith("//") || prefix.startsWith("*") || prefix.startsWith("/*") || prefix.startsWith("#");
 }
+function parseCsv(text, maxRows = 2e4) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  let i = text.charCodeAt(0) === 65279 ? 1 : 0;
+  const n = text.length;
+  const endRow = () => {
+    row.push(field);
+    field = "";
+    if (!(row.length === 1 && row[0] === "")) rows.push(row);
+    row = [];
+    if (rows.length > maxRows) throw new Error(`CSV has more than ${maxRows} rows`);
+  };
+  for (; i < n; i++) {
+    const c2 = text[i];
+    if (quoted) {
+      if (c2 === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else quoted = false;
+      } else field += c2;
+    } else if (c2 === '"' && field === "") quoted = true;
+    else if (c2 === ",") {
+      row.push(field);
+      field = "";
+    } else if (c2 === "\n") endRow();
+    else if (c2 === "\r") {
+      if (text[i + 1] === "\n") i++;
+      endRow();
+    } else field += c2;
+  }
+  if (quoted) throw new Error("CSV has an unclosed quote");
+  if (field !== "" || row.length) endRow();
+  return rows;
+}
+var APPLE_DATA_TYPES = [
+  { key: "Name", label: "Name", category: "Contact Info" },
+  { key: "EmailAddress", label: "Email Address", category: "Contact Info" },
+  { key: "PhoneNumber", label: "Phone Number", category: "Contact Info" },
+  { key: "PhysicalAddress", label: "Physical Address", category: "Contact Info" },
+  { key: "OtherUserContactInfo", label: "Other User Contact Info", category: "Contact Info" },
+  { key: "Health", label: "Health", category: "Health & Fitness" },
+  { key: "Fitness", label: "Fitness", category: "Health & Fitness" },
+  { key: "PaymentInfo", label: "Payment Info", category: "Financial Info" },
+  { key: "CreditInfo", label: "Credit Info", category: "Financial Info" },
+  { key: "OtherFinancialInfo", label: "Other Financial Info", category: "Financial Info" },
+  { key: "PreciseLocation", label: "Precise Location", category: "Location" },
+  { key: "CoarseLocation", label: "Coarse Location", category: "Location" },
+  { key: "SensitiveInfo", label: "Sensitive Info", category: "Sensitive Info" },
+  { key: "Contacts", label: "Contacts", category: "Contacts" },
+  { key: "EmailsOrTextMessages", label: "Emails or Text Messages", category: "User Content" },
+  { key: "PhotosOrVideos", label: "Photos or Videos", category: "User Content" },
+  { key: "AudioData", label: "Audio Data", category: "User Content" },
+  { key: "GameplayContent", label: "Gameplay Content", category: "User Content" },
+  { key: "CustomerSupport", label: "Customer Support", category: "User Content" },
+  { key: "OtherUserContent", label: "Other User Content", category: "User Content" },
+  { key: "BrowsingHistory", label: "Browsing History", category: "Browsing History" },
+  { key: "SearchHistory", label: "Search History", category: "Search History" },
+  { key: "UserID", label: "User ID", category: "Identifiers" },
+  { key: "DeviceID", label: "Device ID", category: "Identifiers" },
+  { key: "PurchaseHistory", label: "Purchase History", category: "Purchases" },
+  { key: "ProductInteraction", label: "Product Interaction", category: "Usage Data" },
+  { key: "AdvertisingData", label: "Advertising Data", category: "Usage Data" },
+  { key: "OtherUsageData", label: "Other Usage Data", category: "Usage Data" },
+  { key: "CrashData", label: "Crash Data", category: "Diagnostics" },
+  { key: "PerformanceData", label: "Performance Data", category: "Diagnostics" },
+  { key: "OtherDiagnosticData", label: "Other Diagnostic Data", category: "Diagnostics" },
+  { key: "EnvironmentScanning", label: "Environment Scanning", category: "Surroundings" },
+  { key: "Hands", label: "Hands", category: "Body" },
+  { key: "Head", label: "Head", category: "Body" },
+  { key: "OtherDataTypes", label: "Other Data Types", category: "Other Data" }
+];
+var BY_KEY = new Map(APPLE_DATA_TYPES.map((t) => [t.key.toLowerCase(), t]));
+var BY_LABEL = new Map(APPLE_DATA_TYPES.map((t) => [t.label.toLowerCase(), t]));
+function appleDataType(raw) {
+  if (typeof raw !== "string") return void 0;
+  const s = raw.trim().replace(/^NSPrivacyCollectedDataType/, "").toLowerCase();
+  return BY_KEY.get(s) ?? BY_LABEL.get(s) ?? BY_KEY.get(s.replace(/[\s_-]+/g, ""));
+}
+function appleLabel(key) {
+  return BY_KEY.get(key.toLowerCase())?.label ?? key;
+}
+var T = (question, category, rows) => rows.map(([key, label]) => ({ key, label, category, question }));
+var PLAY_DATA_TYPES = [
+  ...T("PSL_DATA_TYPES_PERSONAL", "Personal info", [
+    ["PSL_NAME", "Name"],
+    ["PSL_EMAIL", "Email address"],
+    ["PSL_USER_ACCOUNT", "User IDs"],
+    ["PSL_ADDRESS", "Address"],
+    ["PSL_PHONE", "Phone number"],
+    ["PSL_RACE_ETHNICITY", "Race and ethnicity"],
+    ["PSL_POLITICAL_RELIGIOUS", "Political or religious beliefs"],
+    ["PSL_SEXUAL_ORIENTATION_GENDER_IDENTITY", "Sexual orientation"],
+    ["PSL_OTHER_PERSONAL", "Other info"]
+  ]),
+  ...T("PSL_DATA_TYPES_FINANCIAL", "Financial info", [
+    ["PSL_CREDIT_DEBIT_BANK_ACCOUNT_NUMBER", "User payment info"],
+    ["PSL_PURCHASE_HISTORY", "Purchase history"],
+    ["PSL_CREDIT_SCORE", "Credit score"],
+    ["PSL_OTHER", "Other financial info"]
+  ]),
+  ...T("PSL_DATA_TYPES_HEALTH_AND_FITNESS", "Health and fitness", [
+    ["PSL_HEALTH", "Health info"],
+    ["PSL_FITNESS", "Fitness info"]
+  ]),
+  ...T("PSL_DATA_TYPES_EMAIL_AND_TEXT", "Messages", [
+    ["PSL_EMAILS", "Emails"],
+    ["PSL_SMS_CALL_LOG", "SMS or MMS"],
+    ["PSL_OTHER_MESSAGES", "Other in-app messages"]
+  ]),
+  ...T("PSL_DATA_TYPES_PHOTOS_AND_VIDEOS", "Photos and videos", [
+    ["PSL_PHOTOS", "Photos"],
+    ["PSL_VIDEOS", "Videos"]
+  ]),
+  ...T("PSL_DATA_TYPES_AUDIO", "Audio files", [
+    ["PSL_AUDIO", "Voice or sound recordings"],
+    ["PSL_MUSIC", "Music files"],
+    ["PSL_OTHER_AUDIO", "Other audio files"]
+  ]),
+  ...T("PSL_DATA_TYPES_FILES_AND_DOCS", "Files and docs", [["PSL_FILES_AND_DOCS", "Files and docs"]]),
+  ...T("PSL_DATA_TYPES_CALENDAR", "Calendar", [["PSL_CALENDAR", "Calendar events"]]),
+  ...T("PSL_DATA_TYPES_CONTACTS", "Contacts", [["PSL_CONTACTS", "Contacts"]]),
+  ...T("PSL_DATA_TYPES_APP_ACTIVITY", "App activity", [
+    ["PSL_USER_INTERACTION", "App interactions"],
+    ["PSL_IN_APP_SEARCH_HISTORY", "In-app search history"],
+    ["PSL_APPS_ON_DEVICE", "Installed apps"],
+    ["PSL_USER_GENERATED_CONTENT", "Other user-generated content"],
+    ["PSL_OTHER_APP_ACTIVITY", "Other actions"]
+  ]),
+  ...T("PSL_DATA_TYPES_SEARCH_AND_BROWSING", "Web browsing", [["PSL_WEB_BROWSING_HISTORY", "Web browsing history"]]),
+  ...T("PSL_DATA_TYPES_APP_PERFORMANCE", "App info and performance", [
+    ["PSL_CRASH_LOGS", "Crash logs"],
+    ["PSL_PERFORMANCE_DIAGNOSTICS", "Diagnostics"],
+    ["PSL_OTHER_PERFORMANCE", "Other app performance data"]
+  ]),
+  ...T("PSL_DATA_TYPES_IDENTIFIERS", "Device or other IDs", [["PSL_DEVICE_ID", "Device or other IDs"]]),
+  ...T("PSL_DATA_TYPES_LOCATION", "Location", [
+    ["PSL_APPROX_LOCATION", "Approximate location"],
+    ["PSL_PRECISE_LOCATION", "Precise location"]
+  ])
+];
+var BY_KEY2 = new Map(PLAY_DATA_TYPES.map((t) => [t.key, t]));
+var playDataType = (key) => BY_KEY2.get(key);
+var playLabel = (key) => {
+  const t = BY_KEY2.get(key);
+  return t ? t.category === t.label ? t.label : `${t.category}: ${t.label}` : key;
+};
+var APPLE_TO_PLAY = {
+  Name: "PSL_NAME",
+  EmailAddress: "PSL_EMAIL",
+  PhoneNumber: "PSL_PHONE",
+  PhysicalAddress: "PSL_ADDRESS",
+  OtherUserContactInfo: "PSL_OTHER_PERSONAL",
+  Health: "PSL_HEALTH",
+  Fitness: "PSL_FITNESS",
+  PaymentInfo: "PSL_CREDIT_DEBIT_BANK_ACCOUNT_NUMBER",
+  CreditInfo: "PSL_CREDIT_SCORE",
+  OtherFinancialInfo: "PSL_OTHER",
+  PreciseLocation: "PSL_PRECISE_LOCATION",
+  CoarseLocation: "PSL_APPROX_LOCATION",
+  Contacts: "PSL_CONTACTS",
+  EmailsOrTextMessages: "PSL_OTHER_MESSAGES",
+  PhotosOrVideos: "PSL_PHOTOS",
+  AudioData: "PSL_AUDIO",
+  GameplayContent: "PSL_USER_GENERATED_CONTENT",
+  CustomerSupport: "PSL_USER_GENERATED_CONTENT",
+  OtherUserContent: "PSL_USER_GENERATED_CONTENT",
+  BrowsingHistory: "PSL_WEB_BROWSING_HISTORY",
+  SearchHistory: "PSL_IN_APP_SEARCH_HISTORY",
+  UserID: "PSL_USER_ACCOUNT",
+  DeviceID: "PSL_DEVICE_ID",
+  PurchaseHistory: "PSL_PURCHASE_HISTORY",
+  ProductInteraction: "PSL_USER_INTERACTION",
+  AdvertisingData: "PSL_USER_INTERACTION",
+  OtherUsageData: "PSL_OTHER_APP_ACTIVITY",
+  CrashData: "PSL_CRASH_LOGS",
+  PerformanceData: "PSL_PERFORMANCE_DIAGNOSTICS",
+  OtherDiagnosticData: "PSL_OTHER_PERFORMANCE"
+};
+function playTypesForApple(appleKey) {
+  const k = APPLE_TO_PLAY[appleKey];
+  return k ? [k] : [];
+}
+var PLAY_EQUIVALENT = [
+  ["PSL_PHOTOS", "PSL_VIDEOS"],
+  ["PSL_EMAILS", "PSL_SMS_CALL_LOG", "PSL_OTHER_MESSAGES"]
+];
+var PLAY_PERMISSION_TYPES = {
+  "android.permission.ACCESS_FINE_LOCATION": ["PSL_PRECISE_LOCATION"],
+  "android.permission.ACCESS_COARSE_LOCATION": ["PSL_APPROX_LOCATION"],
+  "android.permission.ACCESS_BACKGROUND_LOCATION": ["PSL_PRECISE_LOCATION"],
+  "android.permission.READ_CONTACTS": ["PSL_CONTACTS"],
+  "android.permission.READ_CALENDAR": ["PSL_CALENDAR"],
+  "android.permission.READ_SMS": ["PSL_SMS_CALL_LOG"],
+  "android.permission.RECEIVE_SMS": ["PSL_SMS_CALL_LOG"],
+  "android.permission.READ_CALL_LOG": ["PSL_SMS_CALL_LOG"],
+  "android.permission.RECORD_AUDIO": ["PSL_AUDIO"],
+  "android.permission.READ_MEDIA_IMAGES": ["PSL_PHOTOS"],
+  "android.permission.READ_MEDIA_VIDEO": ["PSL_VIDEOS"],
+  "android.permission.READ_MEDIA_AUDIO": ["PSL_MUSIC"],
+  "android.permission.BODY_SENSORS": ["PSL_HEALTH"],
+  "android.permission.ACTIVITY_RECOGNITION": ["PSL_FITNESS"],
+  "android.permission.QUERY_ALL_PACKAGES": ["PSL_APPS_ON_DEVICE"]
+};
+var TRUE = (v) => (v ?? "").trim().toLowerCase() === "true";
+var norm = (h) => h.trim().toLowerCase().replace(/\s+/g, " ");
+function parseDataSafetyCsv(text, file) {
+  if (text.length > 2e6) return { ok: false, error: "That file is larger than 2 MB. A Data safety export is usually under 200 KB." };
+  let rows;
+  try {
+    rows = parseCsv(text);
+  } catch (e) {
+    return { ok: false, error: `That file isn't valid CSV (${e.message}).` };
+  }
+  const header = (rows[0] ?? []).map(norm);
+  const qCol = header.findIndex((h) => h.startsWith("question id"));
+  const rCol = header.findIndex((h) => h.startsWith("response id") || h === "response (machine readable)");
+  const vCol = header.findIndex((h) => h.startsWith("response value"));
+  if (qCol < 0 || rCol < 0 || vCol < 0)
+    return {
+      ok: false,
+      error: "This doesn't look like a Data safety export. In Play Console open App content \u2192 Data safety, choose Export to CSV, and upload that file unchanged."
+    };
+  const warnings = [];
+  let collectsFlag;
+  const types = [];
+  const shared = [];
+  const unknown = [];
+  let pslRows = 0;
+  for (const r of rows.slice(1)) {
+    const q = (r[qCol] ?? "").trim();
+    const resp = (r[rCol] ?? "").trim();
+    const val = r[vCol];
+    if (q.startsWith("PSL_") || q.startsWith("DATA_USAGE_")) pslRows++;
+    if (q === "PSL_DATA_COLLECTION_COLLECTS_PERSONAL_DATA") {
+      if ((val ?? "").trim() !== "") collectsFlag = TRUE(val);
+    } else if (q.startsWith("PSL_DATA_TYPES_") && TRUE(val)) {
+      if (!/^PSL_[A-Z0-9_]+$/.test(resp)) continue;
+      if (!playDataType(resp)) unknown.push(resp);
+      if (!types.includes(resp)) types.push(resp);
+    } else if (q.startsWith("PSL_DATA_USAGE_RESPONSES:") && q.endsWith(":PSL_DATA_USAGE_COLLECTION_AND_SHARING")) {
+      const t = q.split(":")[1] ?? "";
+      if (resp === "PSL_DATA_USAGE_ONLY_SHARED" && TRUE(val) && !shared.includes(t)) shared.push(t);
+    }
+  }
+  if (pslRows === 0) return { ok: false, error: "The file has the right columns but no Data safety answers. Export it again from Play Console." };
+  if (collectsFlag === void 0)
+    warnings.push(`The export doesn't answer "Does your app collect or share any of the required user data types?", so we went by the data types ticked.`);
+  if (collectsFlag === false && types.length)
+    warnings.push("The form says the app collects no data but also ticks data types. Play Console won't accept that; we compared using the ticked types.");
+  if (collectsFlag === true && !types.length) warnings.push("The form says the app collects data but no data types are ticked yet.");
+  if (unknown.length) warnings.push(`Unrecognised data types kept as-is: ${unknown.join(", ")}.`);
+  if (types.length > 80) return { ok: false, error: "Too many data types in this file." };
+  return {
+    ok: true,
+    declaration: {
+      source: "csv",
+      collectsData: types.length > 0 || collectsFlag === true,
+      dataTypes: types,
+      shared: shared.filter((t) => types.includes(t)),
+      file
+    },
+    warnings
+  };
+}
+var FASTLANE_ALIASES = {
+  PAYMENT_INFORMATION: "PaymentInfo",
+  CREDIT_INFORMATION: "CreditInfo",
+  OTHER_CONTACT_INFO: "OtherUserContactInfo",
+  AUDIO: "AudioData",
+  OTHER_DATA: "OtherDataTypes"
+};
+function parseAppPrivacy(input, file) {
+  let raw = input;
+  if (typeof raw === "string") {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      return { ok: false, error: "That file isn't valid JSON." };
+    }
+  }
+  let names = [];
+  let collectsFlag;
+  if (Array.isArray(raw)) {
+    for (const e of raw) {
+      const entry = e;
+      const protections = Array.isArray(entry?.data_protections) ? entry.data_protections : [];
+      if (protections.includes("DATA_NOT_COLLECTED")) collectsFlag = false;
+      else if (entry?.category) names.push(entry.category);
+    }
+  } else if (raw && typeof raw === "object") {
+    const o = raw;
+    if (o.dataTypes !== void 0 && !Array.isArray(o.dataTypes)) return { ok: false, error: '"dataTypes" must be a list.' };
+    names = o.dataTypes ?? [];
+    if (typeof o.collectsData === "boolean") collectsFlag = o.collectsData;
+  } else {
+    return { ok: false, error: `Expected an object with "dataTypes", or fastlane's app privacy details list.` };
+  }
+  if (names.length > 80) return { ok: false, error: "Too many data types." };
+  const types = [];
+  const unknown = [];
+  for (const n of names) {
+    const s = typeof n === "string" ? n : "";
+    const t = appleDataType(FASTLANE_ALIASES[s] ?? s.replace(/_/g, ""));
+    if (!t) unknown.push(String(n));
+    else if (!types.includes(t.key)) types.push(t.key);
+  }
+  if (unknown.length) return { ok: false, error: `Unknown App Store data types: ${unknown.slice(0, 5).join(", ")}. Use the names shown in App Store Connect, e.g. "Device ID".` };
+  const warnings = [];
+  if (collectsFlag === false && types.length) warnings.push("The label says Data Not Collected but also lists data types; we compared using the listed types.");
+  return { ok: true, declaration: { source: "file", collectsData: types.length > 0 || collectsFlag === true, dataTypes: types, file }, warnings };
+}
+var APP_PRIVACY_FILE = ".shipcheck/app-privacy.json";
+var DATA_SAFETY_FILE = ".shipcheck/data-safety.csv";
+function attachDeclarationFiles(facts, root) {
+  if (facts.ios) {
+    const path = join2(root, APP_PRIVACY_FILE);
+    if (exists(path)) {
+      const r = parseAppPrivacy(readText(path) ?? "", APP_PRIVACY_FILE);
+      if (r.ok) facts.storeDeclarations = { ...facts.storeDeclarations, appStore: r.declaration };
+      else facts.notAudited.push(`${APP_PRIVACY_FILE} couldn't be read, so the privacy label wasn't compared: ${r.error}`);
+    }
+  }
+  if (facts.android) {
+    const path = join2(root, DATA_SAFETY_FILE);
+    if (exists(path)) {
+      const r = parseDataSafetyCsv(readText(path) ?? "", DATA_SAFETY_FILE);
+      if (r.ok) facts.storeDeclarations = { ...facts.storeDeclarations, googlePlay: r.declaration };
+      else facts.notAudited.push(`${DATA_SAFETY_FILE} couldn't be read, so the Data safety form wasn't compared: ${r.error}`);
+    }
+  }
+  return facts;
+}
 function parsePlist(buf) {
   try {
     if (buf.subarray(0, 6).toString("ascii") === "bplist") {
@@ -12871,8 +13207,12 @@ var SDK_SIGNATURES = [
     android: { gradle: ["com.google.firebase:firebase-analytics"] },
     npm: ["@react-native-firebase/analytics"],
     pub: ["firebase_analytics"],
-    collects: ["DeviceID", "ProductInteraction", "OtherUsageData", "CoarseLocation"],
-    privacyDocs: "https://firebase.google.com/docs/ios/app-store-data-collection"
+    // Google Analytics for Firebase ships no privacy manifest; defaults per https://support.google.com/analytics/answer/10285841
+    collects: ["DeviceID", "CoarseLocation", "PurchaseHistory", "ProductInteraction"],
+    playCollects: ["PSL_DEVICE_ID", "PSL_APPROX_LOCATION", "PSL_PURCHASE_HISTORY", "PSL_USER_INTERACTION"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
+    privacyDocs: "https://support.google.com/analytics/answer/10285841",
+    playDocs: "https://support.google.com/analytics/answer/11582702"
   },
   {
     id: "firebase-crashlytics",
@@ -12883,8 +13223,11 @@ var SDK_SIGNATURES = [
     android: { gradle: ["com.google.firebase:firebase-crashlytics"] },
     npm: ["@react-native-firebase/crashlytics"],
     pub: ["firebase_crashlytics"],
-    collects: ["CrashData", "DeviceID"],
-    privacyDocs: "https://firebase.google.com/docs/ios/app-store-data-collection"
+    collects: ["CrashData", "OtherDiagnosticData"],
+    playCollects: ["PSL_CRASH_LOGS", "PSL_PERFORMANCE_DIAGNOSTICS", "PSL_DEVICE_ID"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
+    privacyDocs: "https://firebase.google.com/docs/ios/app-store-data-collection",
+    playDocs: "https://firebase.google.com/docs/android/play-data-disclosure"
   },
   {
     id: "firebase-messaging",
@@ -12895,7 +13238,11 @@ var SDK_SIGNATURES = [
     android: { gradle: ["com.google.firebase:firebase-messaging"] },
     npm: ["@react-native-firebase/messaging"],
     pub: ["firebase_messaging"],
-    collects: ["DeviceID"]
+    collects: ["DeviceID", "OtherDiagnosticData", "OtherDataTypes"],
+    playCollects: ["PSL_DEVICE_ID"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
+    privacyDocs: "https://firebase.google.com/docs/ios/app-store-data-collection",
+    playDocs: "https://firebase.google.com/docs/android/play-data-disclosure"
   },
   {
     id: "google-mobile-ads",
@@ -12907,7 +13254,10 @@ var SDK_SIGNATURES = [
     npm: ["react-native-google-mobile-ads"],
     pub: ["google_mobile_ads"],
     collects: ["DeviceID", "AdvertisingData", "ProductInteraction", "CoarseLocation", "CrashData", "PerformanceData"],
-    privacyDocs: "https://developers.google.com/admob/ios/privacy/data-disclosure"
+    playCollects: ["PSL_APPROX_LOCATION", "PSL_USER_INTERACTION", "PSL_PERFORMANCE_DIAGNOSTICS", "PSL_DEVICE_ID"],
+    verified: { apple: "2026-11-23", play: "2026-11-23" },
+    privacyDocs: "https://developers.google.com/admob/ios/privacy/data-disclosure",
+    playDocs: "https://developers.google.com/admob/android/privacy/play-data-disclosure"
   },
   {
     id: "facebook-sdk",
@@ -13158,16 +13508,16 @@ var APPLE_FIELDS = /* @__PURE__ */ new Set([
 function readAppleListing(root, searchDirs) {
   const out = [];
   for (const dir of searchDirs) {
-    const meta = join2(dir, "fastlane", "metadata");
+    const meta = join3(dir, "fastlane", "metadata");
     if (!exists(meta)) continue;
     for (const locale of safeList(meta)) {
-      const ldir = join2(meta, locale);
+      const ldir = join3(meta, locale);
       if (locale === "android" || locale === "review_information" || !isDir(ldir)) continue;
       for (const f of safeList(ldir)) {
         const field = f.replace(/\.txt$/, "");
         if (!f.endsWith(".txt") || !APPLE_FIELDS.has(field)) continue;
-        const text = readText(join2(ldir, f));
-        if (text !== void 0) out.push({ locale, field, text, file: rel(root, join2(ldir, f)) });
+        const text = readText(join3(ldir, f));
+        if (text !== void 0) out.push({ locale, field, text, file: rel(root, join3(ldir, f)) });
       }
     }
     if (out.length) break;
@@ -13347,6 +13697,13 @@ function parseIosProject(root, iosDir, framework) {
     entitlements = { ...entitlements, ...raw && parsePlist(Buffer.from(raw)) || {} };
   }
   const linkedSdks = detectIosSdks(root, iosDir);
+  for (const sdk of linkedSdks) {
+    if (sdk.via !== "pod" || !sdk.filesAvailable || !sdk.hasPrivacyManifest) continue;
+    for (const p of walk(join4(iosDir, "Pods", sdk.name), { exts: [".xcprivacy"], skipDirs: /* @__PURE__ */ new Set() })) {
+      const data = parsePlist(Buffer.from(readText(p) ?? "")) ?? {};
+      privacyManifests.push({ path: rel(root, p), owner: sdk.name, data, inBuild: true });
+    }
+  }
   const sources = walk(iosDir, { exts: SOURCE_EXTS });
   const usesProtectedResources = scanSources(root, sources, IOS_PROTECTED_RESOURCES.map((r) => ({ key: r.id, patterns: r.patterns })));
   const usesRequiredReasonApis = scanSources(root, sources, REQUIRED_REASON_CATEGORIES.map((c2) => ({ key: c2.key, patterns: c2.patterns })));
@@ -13391,7 +13748,7 @@ function findPbxproj(dir) {
   const candidates = [];
   for (const name of safeList2(dir)) {
     if (name.endsWith(".xcodeproj") && name !== "Pods.xcodeproj") {
-      const p = join3(dir, name, "project.pbxproj");
+      const p = join4(dir, name, "project.pbxproj");
       if (exists(p)) candidates.push(p);
     }
   }
@@ -13426,8 +13783,8 @@ function detectIosSdks(root, iosDir) {
     seen.add(k);
     sdks.push(s);
   };
-  const podLock = join3(iosDir, "Podfile.lock");
-  const podsDir = join3(iosDir, "Pods");
+  const podLock = join4(iosDir, "Podfile.lock");
+  const podsDir = join4(iosDir, "Pods");
   const lockText = readText(podLock);
   if (lockText) {
     const podsSection = lockText.split(/\n(?=[A-Z ]+:\n)/)[0] ?? "";
@@ -13439,7 +13796,7 @@ function detectIosSdks(root, iosDir) {
       if (!rootNames.has(rootName)) rootNames.set(rootName, m[2]);
     }
     for (const [name, version] of rootNames) {
-      const podDir = join3(podsDir, name);
+      const podDir = join4(podsDir, name);
       const filesAvailable = exists(podDir) && isDir2(podDir);
       add({
         id: findSignatureByPod(name)?.id ?? name,
@@ -13474,7 +13831,7 @@ function detectIosSdks(root, iosDir) {
     } catch {
     }
   }
-  const pkgJson = join3(dirname(iosDir), "package.json");
+  const pkgJson = join4(dirname(iosDir), "package.json");
   const pkgText = iosDir !== root || exists(pkgJson) ? readText(pkgJson) : void 0;
   if (pkgText) {
     try {
@@ -13487,7 +13844,7 @@ function detectIosSdks(root, iosDir) {
     } catch {
     }
   }
-  const pubLock = join3(dirname(iosDir), "pubspec.lock");
+  const pubLock = join4(dirname(iosDir), "pubspec.lock");
   const pubText = readText(pubLock);
   if (pubText) {
     const re = /^ {2}([a-z0-9_]+):\n(?:\s{4}.*\n)*?\s{4}version: "([^"]+)"/gm;
@@ -13501,15 +13858,15 @@ function detectIosSdks(root, iosDir) {
 }
 function findPackageResolved(iosDir) {
   const out = [];
-  const direct = join3(iosDir, "Package.resolved");
+  const direct = join4(iosDir, "Package.resolved");
   if (exists(direct)) out.push(direct);
   for (const name of safeList2(iosDir)) {
     if (name.endsWith(".xcworkspace")) {
-      const p = join3(iosDir, name, "xcshareddata", "swiftpm", "Package.resolved");
+      const p = join4(iosDir, name, "xcshareddata", "swiftpm", "Package.resolved");
       if (exists(p)) out.push(p);
     }
     if (name.endsWith(".xcodeproj")) {
-      const p = join3(iosDir, name, "project.xcworkspace", "xcshareddata", "swiftpm", "Package.resolved");
+      const p = join4(iosDir, name, "project.xcworkspace", "xcshareddata", "swiftpm", "Package.resolved");
       if (exists(p)) out.push(p);
     }
   }
@@ -13665,7 +14022,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   const notAudited = [];
   const moduleDir = moduleDirArg ?? findAppModules(androidDir)[0];
   if (!moduleDir) throw new Error(`No Android application module (com.android.application) found in ${androidDir}`);
-  const gradleFile = ["build.gradle.kts", "build.gradle"].map((f) => join4(moduleDir, f)).find(exists);
+  const gradleFile = ["build.gradle.kts", "build.gradle"].map((f) => join5(moduleDir, f)).find(exists);
   const segments = withAppliedScripts(gradleFile, moduleDir);
   const gradle = segments.map((x) => x.text).join("\n");
   const where = (index) => {
@@ -13676,8 +14033,8 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   };
   const catalog = readCatalog(androidDir);
   const props = readGradleProps(androidDir);
-  const rootGradle = ["build.gradle.kts", "build.gradle"].map((f) => readText(join4(androidDir, f))).find(Boolean) ?? "";
-  const manifestPath = join4(moduleDir, "src", "main", "AndroidManifest.xml");
+  const rootGradle = ["build.gradle.kts", "build.gradle"].map((f) => readText(join5(androidDir, f))).find(Boolean) ?? "";
+  const manifestPath = join5(moduleDir, "src", "main", "AndroidManifest.xml");
   const manifestText = readText(manifestPath);
   const manifest = manifestText ? manifestFromTree(parseManifestXml(manifestText)) : { permissions: [], features: [], services: [], metaData: {}, launcherCategories: [] };
   if (!manifestText) notAudited.push("No src/main/AndroidManifest.xml found in the app module.");
@@ -13686,7 +14043,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   const localModules = collectLocalModules(gradle, androidDir);
   const moduleSegments = [];
   for (const mod of localModules) {
-    const libManifestPath = join4(mod, "src", "main", "AndroidManifest.xml");
+    const libManifestPath = join5(mod, "src", "main", "AndroidManifest.xml");
     const libText = readText(libManifestPath);
     if (libText) {
       const lib = manifestFromTree(parseManifestXml(libText));
@@ -13699,7 +14056,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
       manifest.features.push(...lib.features);
       manifest.metaData = { ...lib.metaData, ...manifest.metaData };
     }
-    const g = ["build.gradle.kts", "build.gradle"].map((f) => join4(mod, f)).find(exists);
+    const g = ["build.gradle.kts", "build.gradle"].map((f) => join5(mod, f)).find(exists);
     if (g) moduleSegments.push({ file: g, text: readText(g) ?? "", offset: 0 });
   }
   notAudited.push(
@@ -13730,14 +14087,14 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   }));
   linkedSdks.push(...crossPlatformSdks(root, root));
   const billing = deps.find((d) => d.coord === "com.android.billingclient:billing" || d.coord === "com.android.billingclient:billing-ktx");
-  const sources = [moduleDir, ...localModules].flatMap((m) => walk(join4(m, "src"), { exts: [".kt", ".java"] }));
+  const sources = [moduleDir, ...localModules].flatMap((m) => walk(join5(m, "src"), { exts: [".kt", ".java"] }));
   const startForegroundClasses = [];
   for (const f of sources) {
     const t = readText(f);
     if (t && /\bstartForeground\s*\(/.test(t)) startForegroundClasses.push(basename3(f).replace(/\.(kt|java)$/, ""));
   }
   const nativeLibs = [];
-  const jni = join4(moduleDir, "src", "main", "jniLibs");
+  const jni = join5(moduleDir, "src", "main", "jniLibs");
   for (const so of exists(jni) ? walk(jni, { exts: [".so"], maxSize: 512 * 1024 * 1024 }) : []) {
     const abi = basename3(dirname2(so));
     let minAlign;
@@ -13777,7 +14134,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
 var APP_PLUGIN = /(com\.android\.application|plugins\.android\.application|android\.application)/;
 function isAppModule(dir) {
   for (const f of ["build.gradle.kts", "build.gradle"]) {
-    const t = readText(join4(dir, f));
+    const t = readText(join5(dir, f));
     if (!t) continue;
     for (const line of t.split("\n")) {
       if (APP_PLUGIN.test(line) && !/apply\s*\(?\s*false/.test(line) && !/^\s*\/\//.test(line)) return true;
@@ -13788,10 +14145,10 @@ function isAppModule(dir) {
 function findAppModules(androidDir) {
   if (isAppModule(androidDir)) return [androidDir];
   const dirs = /* @__PURE__ */ new Set();
-  const settings = ["settings.gradle.kts", "settings.gradle"].map((f) => readText(join4(androidDir, f))).find(Boolean) ?? "";
-  for (const m of settings.matchAll(/["']:([\w\-:.]+)["']/g)) dirs.add(join4(androidDir, ...m[1].split(":")));
+  const settings = ["settings.gradle.kts", "settings.gradle"].map((f) => readText(join5(androidDir, f))).find(Boolean) ?? "";
+  for (const m of settings.matchAll(/["']:([\w\-:.]+)["']/g)) dirs.add(join5(androidDir, ...m[1].split(":")));
   for (const name of safeList3(androidDir)) {
-    if (!name.startsWith(".") && name !== "build" && name !== "gradle") dirs.add(join4(androidDir, name));
+    if (!name.startsWith(".") && name !== "build" && name !== "gradle") dirs.add(join5(androidDir, name));
   }
   const apps = [...dirs].filter((d) => isDir3(d) && isAppModule(d));
   apps.sort((a, b) => basename3(a) === "app" ? -1 : basename3(b) === "app" ? 1 : a.localeCompare(b));
@@ -13803,10 +14160,10 @@ function collectLocalModules(appGradle, androidDir) {
   while (queue.length && found.size < 300) {
     const text = queue.shift();
     for (const m of text.matchAll(/project\s*\(\s*(?:path\s*[:=]\s*)?["']:([\w\-:.]+)["']\s*\)/g)) {
-      const dir = join4(androidDir, ...m[1].split(":"));
+      const dir = join5(androidDir, ...m[1].split(":"));
       if (found.has(dir) || !isDir3(dir)) continue;
       found.add(dir);
-      const g = ["build.gradle.kts", "build.gradle"].map((f) => readText(join4(dir, f))).find(Boolean);
+      const g = ["build.gradle.kts", "build.gradle"].map((f) => readText(join5(dir, f))).find(Boolean);
       if (g) queue.push(g);
     }
   }
@@ -13817,7 +14174,7 @@ function withAppliedScripts(gradleFile, moduleDir) {
   const segs = [{ file: gradleFile, text: main2, offset: 0 }];
   let offset = main2.length + 1;
   for (const m of main2.matchAll(/apply\s*\(?\s*from\s*[:=]\s*["']([^"']+\.gradle(?:\.kts)?)["']/g)) {
-    const file = join4(moduleDir, m[1]);
+    const file = join5(moduleDir, m[1]);
     const text = readText(file);
     if (!text) continue;
     segs.push({ file, text, offset });
@@ -13827,7 +14184,7 @@ function withAppliedScripts(gradleFile, moduleDir) {
 }
 function readCatalog(androidDir) {
   const out = { versions: {}, libraries: {} };
-  const text = readText(join4(androidDir, "gradle", "libs.versions.toml"));
+  const text = readText(join5(androidDir, "gradle", "libs.versions.toml"));
   if (!text) return out;
   let section = "";
   for (const rawLine of text.split("\n")) {
@@ -13865,7 +14222,7 @@ function readCatalog(androidDir) {
 var normAlias = (k) => k.replace(/[-_]/g, ".").toLowerCase();
 function readGradleProps(androidDir) {
   const out = {};
-  const text = readText(join4(androidDir, "gradle.properties")) ?? "";
+  const text = readText(join5(androidDir, "gradle.properties")) ?? "";
   for (const line of text.split("\n")) {
     const m = line.match(/^\s*([\w.]+)\s*=\s*(.+?)\s*$/);
     if (m) out[m[1]] = m[2];
@@ -13923,24 +14280,24 @@ function gradleDependencies(gradle, catalog) {
 }
 function crossPlatformSdks(root, projectDir) {
   const out = [];
-  const pkgText = readText(join4(projectDir, "package.json"));
+  const pkgText = readText(join5(projectDir, "package.json"));
   if (pkgText) {
     try {
       const pkg = JSON.parse(pkgText);
       for (const [name, version] of Object.entries(pkg.dependencies ?? {})) {
         const sig = findSignatureByNpm(name);
-        if (sig) out.push({ id: sig.id, name, via: "npm", version, evidence: { file: rel(root, join4(projectDir, "package.json")), detail: `${name}@${version}` }, filesAvailable: false });
+        if (sig) out.push({ id: sig.id, name, via: "npm", version, evidence: { file: rel(root, join5(projectDir, "package.json")), detail: `${name}@${version}` }, filesAvailable: false });
       }
     } catch {
     }
   }
-  const pub = readText(join4(projectDir, "pubspec.lock"));
+  const pub = readText(join5(projectDir, "pubspec.lock"));
   if (pub) {
     const re = /^ {2}([a-z0-9_]+):\n(?:\s{4}.*\n)*?\s{4}version: "([^"]+)"/gm;
     let m;
     while (m = re.exec(pub)) {
       const sig = findSignatureByPub(m[1]);
-      if (sig) out.push({ id: sig.id, name: m[1], via: "pub", version: m[2], evidence: { file: rel(root, join4(projectDir, "pubspec.lock")), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
+      if (sig) out.push({ id: sig.id, name: m[1], via: "pub", version: m[2], evidence: { file: rel(root, join5(projectDir, "pubspec.lock")), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
     }
   }
   return out;
@@ -14333,6 +14690,7 @@ function parseInput(input, opts = {}) {
   if (wantAndroid && androidDir) {
     for (const mod of findAppModules(androidDir)) results.push(parseAndroidProject(path, androidDir, framework, mod));
   }
+  for (const f of results) attachDeclarationFiles(f, path);
   if (!results.length) {
     if (framework === "expo") {
       throw new Error("This looks like an Expo managed project (no ios/ or android/ folder). Run `npx expo prebuild` first, or scan the built .ipa/.apk.");
@@ -14342,8 +14700,8 @@ function parseInput(input, opts = {}) {
   return results;
 }
 function detectFramework(dir) {
-  if (exists(join5(dir, "pubspec.yaml"))) return "flutter";
-  const pkg = readText(join5(dir, "package.json"));
+  if (exists(join6(dir, "pubspec.yaml"))) return "flutter";
+  const pkg = readText(join6(dir, "package.json"));
   if (pkg) {
     if (/"expo"\s*:/.test(pkg)) return "expo";
     if (/"react-native"\s*:/.test(pkg)) return "react-native";
@@ -14351,11 +14709,11 @@ function detectFramework(dir) {
   return "native";
 }
 function findIosDir(root) {
-  for (const dir of [root, join5(root, "ios"), join5(root, "iOS")]) {
+  for (const dir of [root, join6(root, "ios"), join6(root, "iOS")]) {
     if (hasXcodeproj(dir)) return dir;
   }
   for (const name of list(root)) {
-    const d = join5(root, name);
+    const d = join6(root, name);
     if (!name.startsWith(".") && name !== "node_modules" && name !== "Pods" && isDir4(d) && hasXcodeproj(d)) return d;
   }
   return void 0;
@@ -14364,8 +14722,8 @@ function hasXcodeproj(dir) {
   return list(dir).some((n) => n.endsWith(".xcodeproj") && n !== "Pods.xcodeproj");
 }
 function findAndroidDir(root) {
-  for (const dir of [root, join5(root, "android")]) {
-    if ((exists(join5(dir, "settings.gradle")) || exists(join5(dir, "settings.gradle.kts")) || exists(join5(dir, "build.gradle")) || exists(join5(dir, "build.gradle.kts"))) && findAppModules(dir).length) {
+  for (const dir of [root, join6(root, "android")]) {
+    if ((exists(join6(dir, "settings.gradle")) || exists(join6(dir, "settings.gradle.kts")) || exists(join6(dir, "build.gradle")) || exists(join6(dir, "build.gradle.kts"))) && findAppModules(dir).length) {
       return dir;
     }
   }
@@ -14738,6 +15096,167 @@ var IOS_PRIV_003 = {
     return out;
   }
 };
+var sigById = new Map(SDK_SIGNATURES.map((s) => [s.id, s]));
+var IOS_RESOURCE_TYPES = {
+  location: ["PreciseLocation"],
+  "location-always": ["PreciseLocation"],
+  contacts: ["Contacts"],
+  photos: ["PhotosOrVideos"],
+  microphone: ["AudioData"],
+  health: ["Health", "Fitness"]
+};
+function uniq(a) {
+  return [...new Set(a)];
+}
+function buildDataUse(facts) {
+  if (facts.ios) return appleDataUse(facts);
+  if (facts.android) return playDataUse(facts);
+  return void 0;
+}
+function appleDataUse(facts) {
+  const ios = facts.ios;
+  const sources = [];
+  const withManifest = /* @__PURE__ */ new Set();
+  for (const m of ios.privacyManifests) {
+    if (m.inBuild === false) continue;
+    const types = uniq(
+      (m.data.NSPrivacyCollectedDataTypes ?? []).map((t) => appleDataType(t?.NSPrivacyCollectedDataType)?.key).filter((k) => !!k)
+    );
+    if (m.owner !== "app") withManifest.add(m.owner.toLowerCase());
+    if (!types.length) continue;
+    sources.push({
+      kind: m.owner === "app" ? "app-manifest" : "sdk-manifest",
+      name: m.owner === "app" ? "Your app's privacy manifest" : m.owner,
+      dataTypes: types,
+      evidence: { file: m.path, detail: "NSPrivacyCollectedDataTypes" }
+    });
+  }
+  for (const sdk of ios.linkedSdks) {
+    const sig = sigById.get(sdk.id);
+    if (!sig?.collects.length) continue;
+    if (sdk.filesAvailable && withManifest.has(sdk.name.toLowerCase())) continue;
+    sources.push({
+      kind: "sdk",
+      name: sig.name,
+      dataTypes: uniq(sig.collects.filter((k) => appleDataType(k))),
+      evidence: sdk.evidence,
+      verified: !!sig.verified?.apple,
+      docs: sig.privacyDocs
+    });
+  }
+  const byResource = /* @__PURE__ */ new Map();
+  for (const u of ios.usesProtectedResources) if (IOS_RESOURCE_TYPES[u.key] && !byResource.has(u.key)) byResource.set(u.key, u.evidence);
+  for (const [key, evidence] of byResource) {
+    sources.push({ kind: "permission", name: key, dataTypes: IOS_RESOURCE_TYPES[key], evidence });
+  }
+  return { store: "app_store", sources };
+}
+function playDataUse(facts) {
+  const a = facts.android;
+  const sources = [];
+  for (const sdk of a.linkedSdks) {
+    const sig = sigById.get(sdk.id);
+    if (!sig) continue;
+    const types = sig.playCollects ?? uniq(sig.collects.flatMap((k) => playTypesForApple(k)));
+    if (!types.length) continue;
+    sources.push({
+      kind: "sdk",
+      name: sig.name,
+      dataTypes: types,
+      evidence: sdk.evidence,
+      verified: !!(sig.playCollects && sig.verified?.play),
+      docs: sig.playDocs ?? sig.privacyDocs
+    });
+  }
+  const seen = /* @__PURE__ */ new Set();
+  for (const p of a.permissions) {
+    const types = PLAY_PERMISSION_TYPES[p];
+    if (!types || seen.has(p)) continue;
+    seen.add(p);
+    sources.push({
+      kind: "permission",
+      name: p.replace("android.permission.", ""),
+      dataTypes: types,
+      evidence: a.manifest.permissionEvidence?.[p] ?? { file: a.manifestPath, detail: p }
+    });
+  }
+  return { store: "google_play", sources };
+}
+var RANK = { "sdk-manifest": 0, "app-manifest": 0, sdk: 1, permission: 2 };
+function strength(sources) {
+  if (sources.some((s) => s.kind === "sdk-manifest" || s.kind === "app-manifest")) return { severity: "blocker", confidence: "certain" };
+  if (sources.some((s) => s.kind === "sdk" && s.verified)) return { severity: "blocker", confidence: "likely" };
+  return { severity: "warning", confidence: "likely" };
+}
+function covered(store, type, declared) {
+  if (declared.has(type)) return true;
+  if (store === "google_play") return PLAY_EQUIVALENT.some((g) => g.includes(type) && g.some((t) => declared.has(t)));
+  return false;
+}
+function compareDeclaration(use, decl) {
+  const declared = new Set(decl.collectsData ? decl.dataTypes : []);
+  const missing = /* @__PURE__ */ new Map();
+  for (const src of use.sources) {
+    for (const t of src.dataTypes) {
+      if (covered(use.store, t, declared)) continue;
+      const list2 = missing.get(t) ?? [];
+      list2.push(src);
+      missing.set(t, list2);
+    }
+  }
+  const label = use.store === "app_store" ? appleLabel : playLabel;
+  const out = [...missing].map(([dataType, sources]) => ({
+    store: use.store,
+    dataType,
+    label: label(dataType),
+    ...strength(sources),
+    sources: [...sources].sort((a, b) => RANK[a.kind] - RANK[b.kind])
+  }));
+  const sev = { blocker: 0, warning: 1, info: 2 };
+  return out.sort((a, b) => sev[a.severity] - sev[b.severity] || (a.confidence === b.confidence ? 0 : a.confidence === "certain" ? -1 : 1) || a.label.localeCompare(b.label));
+}
+var listJoin = (a) => a.length <= 1 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+var verb = (names, one, many) => names.length > 1 ? many : one;
+function mismatchMessage(m, decl) {
+  const where = m.store === "app_store" ? "App Store privacy label" : "Google Play Data safety form";
+  const it = decl.collectsData ? "it" : `"${m.label}"`;
+  const lead = decl.collectsData ? `"${m.label}" isn't in your ${where}` : `Your ${where} says the app collects no data`;
+  const names = (kind, verified2) => m.sources.filter((s) => s.kind === kind && (verified2 === void 0 || !!s.verified === verified2)).map((s) => s.name);
+  const parts = [];
+  if (m.sources.some((s) => s.kind === "app-manifest")) parts.push(`your app's own privacy manifest lists ${it}`);
+  const manifests = names("sdk-manifest");
+  if (manifests.length) parts.push(`${listJoin(manifests)} ${verb(manifests, "lists", "list")} ${it} in ${verb(manifests, "its", "their")} privacy manifest`);
+  const verified = names("sdk", true);
+  if (verified.length) parts.push(`${listJoin(verified)} ${verb(verified, "collects", "collect")} ${it} by default (per ${verb(verified, "its", "their")} own docs)`);
+  const typical = names("sdk", false);
+  if (typical.length) parts.push(`${listJoin(typical)} typically ${verb(typical, "collects", "collect")} ${it}`);
+  if (parts.length) return `${lead}, but ${parts.join("; ")}.`;
+  const perms = names("permission");
+  return `${lead}, but the app can read ${decl.collectsData ? "this data" : `"${m.label}"`} through the ${listJoin(perms)} permission${perms.length > 1 ? "s" : ""}. If it ever leaves the device (sent to your server or an SDK), declare it; if it stays on the device, you can ignore this.`;
+}
+function mismatchFinding(m, decl) {
+  const evidence = m.sources.slice(0, 5).map((s) => ({ ...s.evidence, detail: s.evidence.detail ?? s.name }));
+  if (decl.file) evidence.push({ file: decl.file, detail: `declared: ${decl.collectsData ? decl.dataTypes.length + " data types" : "no data collected"}` });
+  return { severity: m.severity, confidence: m.confidence, message: mismatchMessage(m, decl), evidence };
+}
+var IOS_PRIV_005 = {
+  id: "IOS-PRIV-005",
+  platform: "apple",
+  title: "Data the build collects is missing from the App Store privacy label",
+  guideline: "Apple 5.1.2 / App Privacy details",
+  severity: "blocker",
+  confidence: "certain",
+  fix: "In App Store Connect open your app \u2192 App Privacy, add each missing data type with its purpose (and whether it's linked to the user or used for tracking), then publish the label. If an SDK collects it, check the SDK's privacy manifest or docs for the right answers. Or stop collecting it.",
+  sourceUrl: "https://developer.apple.com/app-store/app-privacy-details/",
+  lastVerified: "2026-11-23",
+  check(facts) {
+    const decl = facts.storeDeclarations?.appStore;
+    if (!decl || !facts.ios) return [];
+    const use = buildDataUse(facts);
+    if (!use) return [];
+    return compareDeclaration(use, decl).map((m) => mismatchFinding(m, decl));
+  }
+};
 var IOS_EXP_001 = {
   id: "IOS-EXP-001",
   platform: "apple",
@@ -15018,12 +15537,31 @@ var AND_16KB_001 = {
     }];
   }
 };
+var AND_DS_001 = {
+  id: "AND-DS-001",
+  platform: "android",
+  title: "Data the build collects is missing from the Google Play Data safety form",
+  guideline: "Play: User Data policy (Data safety section)",
+  severity: "blocker",
+  confidence: "certain",
+  fix: "In Play Console open App content \u2192 Data safety, add each missing data type (collected and/or shared, with its purposes), and submit the form. For SDKs, use the vendor's Data safety guidance. Or remove the SDK or permission.",
+  sourceUrl: "https://support.google.com/googleplay/android-developer/answer/10787469",
+  lastVerified: "2026-11-23",
+  check(facts) {
+    const decl = facts.storeDeclarations?.googlePlay;
+    if (!decl || !facts.android) return [];
+    const use = buildDataUse(facts);
+    if (!use) return [];
+    return compareDeclaration(use, decl).map((m) => mismatchFinding(m, decl));
+  }
+};
 var BUILTIN_RULES = [
   IOS_PERM_001,
   IOS_PERM_002,
   IOS_PRIV_001,
   IOS_PRIV_002,
   IOS_PRIV_003,
+  IOS_PRIV_005,
   IOS_EXP_001,
   IOS_META_001,
   AND_SDK_001,
@@ -15031,7 +15569,8 @@ var BUILTIN_RULES = [
   AND_FGS_001,
   AND_PERM_001,
   AND_BILL_001,
-  AND_16KB_001
+  AND_16KB_001,
+  AND_DS_001
 ];
 var policy_default = {
   version: "2026-11-22",
@@ -15059,6 +15598,10 @@ var policy_default = {
 };
 var VERSION = "0.1.0";
 var DEFAULT_POLICY = policy_default;
+var NO_DECLARATION = {
+  app_store: "App Store privacy label wasn't compared (IOS-PRIV-005): add .shipcheck/app-privacy.json, or add the label in the dashboard.",
+  google_play: "Google Play Data safety form wasn't compared (AND-DS-001): add .shipcheck/data-safety.csv (Play Console export), or upload it in the dashboard."
+};
 var SEV_ORDER = { blocker: 0, warning: 1, info: 2 };
 function ruleApplies(rule, facts) {
   if (rule.platform === "all") return true;
@@ -15069,6 +15612,11 @@ function runRules(facts, opts = {}) {
   const rules = (opts.rules ?? BUILTIN_RULES).filter((r) => ruleApplies(r, facts) && !opts.disabled?.includes(r.id));
   const ctx = { policy: opts.policy ?? DEFAULT_POLICY, now: opts.now ?? /* @__PURE__ */ new Date() };
   const findings = [];
+  const dataUse = buildDataUse(facts);
+  if (dataUse?.sources.length) {
+    const declared = dataUse.store === "app_store" ? facts.storeDeclarations?.appStore : facts.storeDeclarations?.googlePlay;
+    if (!declared) facts.notAudited.push(NO_DECLARATION[dataUse.store]);
+  }
   for (const rule of rules) {
     let results = [];
     try {
@@ -15096,6 +15644,7 @@ function runRules(facts, opts = {}) {
       root: facts.root
     },
     findings,
+    dataUse,
     summary: summarize(findings)
   };
 }
@@ -15332,7 +15881,7 @@ async function main() {
   const key = `${inputPath}${platform ? `:${platform}` : ""}`;
   const marker = `<!-- shipcheck-report:${key} -->`;
   let markdown = toMarkdown(reports).replace("<!-- shipcheck-report -->", marker);
-  const sarifFile = join6(env("RUNNER_TEMP", workspace), `shipcheck-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
+  const sarifFile = join7(env("RUNNER_TEMP", workspace), `shipcheck-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
   writeFileSync(sarifFile, JSON.stringify(toSarif(reports), null, 2));
   const summaryFile = env("GITHUB_STEP_SUMMARY");
   if (summaryFile) appendFileSync(summaryFile, markdown.replace(marker, "") + "\n");

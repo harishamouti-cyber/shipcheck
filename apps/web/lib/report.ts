@@ -1,4 +1,5 @@
 import type { ScanReport, UploadMeta } from "@shipcheck/core";
+import { sanitizeDataUse } from "./store/declarations";
 
 /** Check that untrusted JSON is shaped like a ShipCheck ScanReport before it reaches the database. */
 
@@ -53,6 +54,12 @@ export function validateReport(input: unknown, where = "report"): Result<ScanRep
       if (f.rule.storeCodes !== undefined && (!Array.isArray(f.rule.storeCodes) || !f.rule.storeCodes.every((s) => isStr(s, 100))))
         return bad(`${at}.rule.storeCodes must be strings`);
     }
+  }
+  // The build's data use (SDK and data-type names) is kept only in a clean, bounded shape.
+  if ("dataUse" in input) {
+    const clean = sanitizeDataUse(input.dataUse);
+    if (clean) input.dataUse = clean;
+    else delete input.dataUse;
   }
   return { ok: true, value: input as unknown as ScanReport };
 }

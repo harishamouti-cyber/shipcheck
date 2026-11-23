@@ -89,6 +89,34 @@ export type NativeLib = {
   zipMisaligned16k?: boolean;
 };
 
+/** What the developer declared to the store (App Store privacy label / Play Data safety form). */
+export type StoreDeclaration = {
+  /** Where it came from: a file in the repo, the dashboard checklist, or a Play Console CSV export. */
+  source: "file" | "manual" | "csv" | "asc";
+  /** False when the developer declared that the app collects no data at all. */
+  collectsData: boolean;
+  /** Store vocabulary: Apple keys (DeviceID…) or Play response IDs (PSL_DEVICE_ID…). */
+  dataTypes: string[];
+  /** Play only: types marked "Shared" (subset of dataTypes). */
+  shared?: string[];
+  file?: string;
+};
+export type StoreDeclarations = { appStore?: StoreDeclaration; googlePlay?: StoreDeclaration };
+
+/** One reason the build handles a data type. */
+export type DataUseSource = {
+  /** manifest: a PrivacyInfo.xcprivacy lists it. sdk: our SDK table. permission: the app can read it. */
+  kind: "app-manifest" | "sdk-manifest" | "sdk" | "permission";
+  name: string;
+  dataTypes: string[];
+  evidence: Evidence;
+  /** sdk only: the vendor's own disclosure page confirms these are collected by default. */
+  verified?: boolean;
+  docs?: string;
+};
+/** What the build handles, in the target store's vocabulary. Uploaded with results (SDK and type names only). */
+export type DataUse = { store: "app_store" | "google_play"; sources: DataUseSource[] };
+
 export type AppFacts = {
   platform: Platform;
   inputKind: InputKind;
@@ -102,6 +130,8 @@ export type AppFacts = {
   /** Things the parser could not determine. Shown in the report so silence is never mistaken for a pass. */
   notAudited: string[];
   listing: ListingField[];
+  /** From .shipcheck/app-privacy.json / .shipcheck/data-safety.csv, or supplied by the dashboard. */
+  storeDeclarations?: StoreDeclarations;
   ios?: {
     infoPlist: Record<string, unknown>;
     infoPlistPath?: string;
@@ -195,6 +225,8 @@ export type ScanReport = {
     root: string;
   };
   findings: (Finding & { rule: Omit<Rule, "check"> })[];
+  /** The build's data use, so the dashboard can compare it with a store declaration later. */
+  dataUse?: DataUse;
   summary: {
     blocker: number;
     warning: number;

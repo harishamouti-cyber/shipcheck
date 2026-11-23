@@ -10,6 +10,7 @@ export function OrgNav({ slug }: { slug: string }) {
     { href: base, label: "Apps", active: path === base || path.startsWith(`${base}/apps`) || path.startsWith(`${base}/scans`) },
     { href: `${base}/upload`, label: "Upload a build", active: path.startsWith(`${base}/upload`) },
     { href: `${base}/rejections`, label: "Rejections", active: path.startsWith(`${base}/rejections`) },
+    { href: `${base}/stores`, label: "Store accounts", active: path.startsWith(`${base}/stores`) },
     { href: `${base}/rules`, label: "Rules", active: path.startsWith(`${base}/rules`) },
     { href: `${base}/settings`, label: "Tokens & team", active: path.startsWith(`${base}/settings`) },
   ];

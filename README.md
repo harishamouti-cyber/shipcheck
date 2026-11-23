@@ -39,6 +39,7 @@ See [packages/action](packages/action/README.md).
 | IOS-PRIV-001 | No app privacy manifest (PrivacyInfo.xcprivacy), or it isn't in the build | blocker |
 | IOS-PRIV-002 | Required-reason API used (UserDefaults, file timestamps, boot time, disk space, keyboards) but not declared (ITMS-91053) | blocker |
 | IOS-PRIV-003 | SDK on Apple's list ships no privacy manifest (ITMS-91061) | blocker |
+| IOS-PRIV-005 | Data the build collects (privacy manifests, known SDKs) is missing from the App Store privacy label | blocker |
 | IOS-EXP-001 | `ITSAppUsesNonExemptEncryption` missing | info |
 | IOS-META-001 | Listing mentions Android, placeholder text, over-length fields, bad URLs | warning |
 | AND-SDK-001 | targetSdk below Play's requirement for the form factor | blocker |
@@ -46,6 +47,17 @@ See [packages/action](packages/action/README.md).
 | AND-PERM-001 | Sensitive permission needs a Play Console declaration | warning |
 | AND-BILL-001 | Play Billing Library older than the required version | blocker |
 | AND-16KB-001 | 64-bit native libraries not 16 KB page aligned | warning → blocker on 2027-02-01 |
+| AND-DS-001 | Data the build collects (known SDKs, permissions) is missing from the Play Data safety form | blocker |
+
+IOS-PRIV-005 and AND-DS-001 compare the build with what you declared to the store. Neither store has an
+API that can read these declarations, so keep a copy next to your project (or add it in the dashboard):
+
+- `.shipcheck/app-privacy.json`: your App Store privacy label, e.g. `{ "collectsData": true, "dataTypes": ["Device ID", "Crash Data"] }`
+  (names as shown in App Store Connect), or the JSON fastlane's `download_app_privacy_details_from_app_store` writes.
+- `.shipcheck/data-safety.csv`: Play Console → App content → Data safety → Export to CSV, unchanged.
+
+A type listed in an SDK's own privacy manifest is a certain blocker; one we know from the SDK vendor's docs is
+a likely blocker; one implied only by a permission is a warning (on-device use doesn't count as collection).
 
 Run `npx shipcheck --rules` for the full list. Deadlines and API levels live in
 `packages/core/src/config/policy.json`, not in rule code.
