@@ -137,8 +137,7 @@ function findPbx(dir: string): string | undefined {
 }
 
 /** A .zip holding a macOS .app (Finder "Compress", or `ditto -c -k --keepParent`), or an .ipa renamed to .zip. */
-function parseZip(path: string, distribution?: MacDistribution): AppFacts {
-  const zip = ZipArchive.fromFile(path);
+export function parseZip(path: string, distribution?: MacDistribution, zip = ZipArchive.fromFile(path)): AppFacts {
   const fs = new ZipBundleFS(zip);
   const app = findAppBundles(fs)[0];
   if (app) return parseMacApp(fs, app, { root: path, inputKind: "mac-app", distribution });

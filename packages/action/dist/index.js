@@ -14981,7 +14981,7 @@ function parseCpio(buf) {
   return out.filter((e) => e.path);
 }
 function parsePkg(path, opts = {}) {
-  const xar = new XarArchive(readFileSync5(path));
+  const xar = new XarArchive(opts.buf ?? readFileSync5(path));
   const payloads = xar.files.filter((f) => /(^|\/)Payload$/.test(f.path) && f.type === "file").map((f) => f.path);
   if (!payloads.length) throw new Error("This .pkg has no Payload (it may be a metapackage or a receipt-only package)");
   const hasScripts = xar.files.some((f) => /(^|\/)Scripts$/.test(f.path));
@@ -17088,8 +17088,7 @@ function findPbx(dir) {
   }
   return void 0;
 }
-function parseZip(path, distribution) {
-  const zip = ZipArchive.fromFile(path);
+function parseZip(path, distribution, zip = ZipArchive.fromFile(path)) {
   const fs = new ZipBundleFS(zip);
   const app = findAppBundles(fs)[0];
   if (app) return parseMacApp(fs, app, { root: path, inputKind: "mac-app", distribution });

@@ -214,7 +214,7 @@ export default async function Landing() {
               <h3 className="text-[19px] font-bold">Team dashboard</h3>
               <p className="mt-2 text-[15px] leading-[1.55] text-white/70">Scan history for every app and client, or drop in an .ipa, .apk or .aab to scan it here.</p>
               <ul className="mt-6 space-y-2.5 text-[15px]">
-                {["Organizations with owner, admin and member roles", "API tokens for CI uploads", "Binaries deleted right after the scan"].map((t) => (
+                {["Organizations with owner, admin and member roles", "API tokens for CI uploads", "Builds scanned in your browser, never uploaded"].map((t) => (
                   <li key={t} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-cyan" />{t}</li>
                 ))}
               </ul>
@@ -222,7 +222,7 @@ export default async function Landing() {
           </div>
           <p className="mt-10 max-w-[44rem] text-[17px] leading-[1.6] text-white/75">
             <span className="font-bold text-white">Results, never your code.</span> The CLI and Action upload nothing unless you turn uploads
-            on, and then only the findings. Uploaded builds are deleted as soon as they are scanned.
+            on, and then only the findings. Builds you drop into the dashboard are checked inside your browser and never leave your computer.
           </p>
         </div>
       </section>

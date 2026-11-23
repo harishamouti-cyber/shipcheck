@@ -16,7 +16,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm --dts --clean",
+    "build": "tsup src/index.ts --format esm --dts --clean && node build-browser.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
@@ -27,7 +27,10 @@
   },
   "devDependencies": {
     "@types/plist": "3.0.5",
-    "tsup": "8.5.0"
+    "tsup": "8.5.0",
+    "fflate": "0.8.2",
+    "buffer": "6.0.3",
+    "esbuild": "0.28.2"
   },
   "private": true
 }
