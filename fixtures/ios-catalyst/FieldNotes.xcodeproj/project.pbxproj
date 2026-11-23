@@ -1,0 +1,57 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	objectVersion = 77;
+	objects = {
+		0000000000000000A0000004 /* FieldNotes */ = {isa = PBXFileSystemSynchronizedRootGroup; path = FieldNotes; sourceTree = "<group>"; };
+		0000000000000000A0000005 /* FieldNotes */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000A0000006 /* Build configuration list for PBXNativeTarget "FieldNotes" */;
+			name = FieldNotes;
+			productName = FieldNotes;
+			productType = "com.apple.product-type.application";
+		};
+		0000000000000000A0000006 /* Build configuration list for PBXNativeTarget "FieldNotes" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A0000007 /* Release */,
+			);
+			defaultConfigurationName = Release;
+		};
+		0000000000000000A0000007 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.fieldnotes;
+				MARKETING_VERSION = 3.1;
+				INFOPLIST_FILE = FieldNotes/Info.plist;
+				SUPPORTS_MACCATALYST = YES;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = FieldNotes/FieldNotes-Mac.entitlements;
+				DEVELOPMENT_TEAM = ABCDE12345;
+				TARGETED_DEVICE_FAMILY = "1,2,6";
+			};
+			name = Release;
+		};
+		0000000000000000A0000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Release;
+		};
+		0000000000000000A0000002 /* Build configuration list for PBXProject */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A0000001 /* Release */,
+			);
+		};
+		0000000000000000A0000003 /* Project object */ = {
+			isa = PBXProject;
+			buildConfigurationList = 0000000000000000A0000002 /* Build configuration list for PBXProject */;
+			targets = (
+				0000000000000000A0000005,
+			);
+		};
+	};
+	rootObject = 0000000000000000A0000003 /* Project object */;
+}

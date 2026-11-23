@@ -5,7 +5,8 @@ import { parsePlist } from "../util/plist.js";
 import { isMachO, parseMachO, primarySlice } from "../util/macho.js";
 import { protectedResourcesFor } from "../knowledge/ios-resources.js";
 import { AUTO_UPDATERS, SANDBOX } from "../knowledge/mac.js";
-import { findSignatureByFramework } from "../sdk-signatures.js";
+import { findSignatureByFramework, findSignatureByNpm } from "../sdk-signatures.js";
+import { AsarArchive } from "../util/asar.js";
 import { printableStrings, scanSignals, type TextSource } from "./app-code.js";
 import { scanBinary } from "./scan-code.js";
 import { chooseDistribution, temporaryExceptions } from "./mac-common.js";
@@ -58,7 +59,7 @@ export function parseMacApp(fs: BundleFS, app: string, opts: MacAppOptions): App
       evidence: { file: path, detail: "embedded code signature" },
       signed, adhoc: sig ? sig.adhoc || sig.linkerSigned : undefined, teamId: sig?.teamId, authority: sig?.authority, certKind: sig?.certKind,
       secureTimestamp: sig?.secureTimestamp, hardenedRuntime: sig?.hardenedRuntime,
-      entitlements: sig ? sig.entitlements : undefined, entitlementsBinaryPlist: sig?.entitlementsBinaryPlist, sdk: s?.sdk, minOS: s?.minOS,
+      entitlements: sig ? sig.entitlements : undefined, entitlementsBinaryPlist: sig?.entitlementsBinaryPlist, sdk: s?.sdk, minOS: s?.minOS, platform: s?.platform,
     });
   };
   addCode(exePath, "main", mainBin, str(infoPlist.CFBundleIdentifier));
@@ -148,7 +149,14 @@ export function parseMacApp(fs: BundleFS, app: string, opts: MacAppOptions): App
   } else if (frameworkNames.has("Electron Framework")) {
     framework = "unknown";
     frameworkEvidence = { file: `${C}Frameworks/Electron Framework.framework`, detail: "Electron" };
-    notAudited.push("Electron app: its JavaScript (app.asar) wasn't searched, so code behaviour comes from the native binaries only.");
+  }
+  const electron = framework === "unknown" && frameworkEvidence?.detail === "Electron" ? readElectron(fs, `${C}Resources/app.asar`) : undefined;
+  if (frameworkEvidence?.detail === "Electron") {
+    if (!electron) notAudited.push("Electron app: no readable Contents/Resources/app.asar, so its JavaScript wasn't searched.");
+    else {
+      for (const d of electron.deps) if (!linkedSdks.some((s) => s.name === d.name)) linkedSdks.push(d);
+      if (electron.truncated) notAudited.push("Electron app: only the first 32 MB of its own JavaScript were searched.");
+    }
   }
 
   // ---- text to search: app and helper binaries, UI strings, Dart / JS bundles
@@ -169,10 +177,18 @@ export function parseMacApp(fs: BundleFS, app: string, opts: MacAppOptions): App
     if (texts.length > 80) break;
     if (/^Resources\/[^/]+\.lproj\/[^/]+\.strings$/.test(f.slice(C.length))) addText(f, "UI strings", decodeStrings(fs.read(f)));
   }
-  const signals = scanSignals(texts, linkedSdks, { searched, entitlements, binary: true });
+  const jsTexts = electron?.texts ?? [];
+  if (jsTexts.length) searched.push("Electron JavaScript (app.asar)");
+  const signals = scanSignals([...texts, ...jsTexts], linkedSdks, { searched, entitlements, binary: true });
   const mac = scanMacText(texts.filter((t) => t.file !== dartApp && !t.file.endsWith("main.jsbundle")), emptyMacSignals(), { binary: true });
+  // The Electron app's own JavaScript is code: search it with the source patterns (JS variants included).
+  if (jsTexts.length) scanMacText(jsTexts, mac);
+  for (const d of electron?.deps ?? []) {
+    const u = AUTO_UPDATERS.find((x) => x.deps.test(d.name));
+    if (u) mac.autoUpdaters.push({ id: u.id, name: u.name, via: "dependency", evidence: d.evidence });
+  }
 
-  const usesProtectedResources: CodeUsage[] = scanBinary(mainBin, exePath, protectedResourcesFor("macos").map((r) => ({ key: r.id, symbols: r.binarySymbols })));
+  const usesProtectedResources: CodeUsage[] = scanBinary(mainBin, exePath, protectedResourcesFor(main.platform === "maccatalyst" ? "ios" : "macos").map((r) => ({ key: r.id, symbols: r.binarySymbols })));
 
   // ---- updaters bundled as frameworks or configured in Info.plist
   for (const u of AUTO_UPDATERS) {
@@ -204,6 +220,7 @@ export function parseMacApp(fs: BundleFS, app: string, opts: MacAppOptions): App
   const macos: MacFacts = {
     ...chooseDistribution(opts.distribution, main.certKind),
     builtBinary: true,
+    catalyst: main.platform === "maccatalyst" || undefined,
     sandboxEnabled: main.signed ? entitlements[SANDBOX] === true : undefined,
     entitlementsEvidence: { file: exePath, detail: "embedded code signature" },
     temporaryExceptionEntitlements: tempExceptions,
@@ -252,3 +269,50 @@ function decodeStrings(buf: Buffer | undefined): string {
 }
 
 export type { Signal };
+
+const JS_FILE = /\.(?:c|m)?js$/;
+
+/**
+ * The app's own JavaScript (outside node_modules) and its npm dependencies, from app.asar.
+ * Dependencies come from the bundled package.json plus node_modules folder names.
+ */
+function readElectron(fs: BundleFS, asarPath: string): { texts: TextSource[]; deps: DetectedSdk[]; truncated: boolean } | undefined {
+  const buf = fs.read(asarPath);
+  if (!buf) return undefined;
+  let asar: AsarArchive;
+  try {
+    asar = new AsarArchive(buf);
+  } catch {
+    return undefined;
+  }
+  const texts: TextSource[] = [];
+  let budget = 32 * 1024 * 1024;
+  let truncated = false;
+  for (const f of asar.files) {
+    if (!JS_FILE.test(f.path) || /(^|\/)node_modules\//.test(f.path) || /\.(?:min\.)?map$/.test(f.path)) continue;
+    if (f.size > budget) { truncated = true; continue; }
+    const data = asar.read(f);
+    if (!data) continue;
+    budget -= f.size;
+    texts.push({ file: `${asarPath}:${f.path}`, text: data.toString("utf8"), lines: true, code: true });
+  }
+  const names = new Set<string>();
+  const pkg = asar.files.find((f) => f.path === "package.json");
+  const pkgData = pkg ? asar.read(pkg) : undefined;
+  if (pkgData) {
+    try {
+      const j = JSON.parse(pkgData.toString("utf8")) as { dependencies?: Record<string, string> };
+      for (const n of Object.keys(j.dependencies ?? {})) names.add(n);
+    } catch {
+      /* ignore */
+    }
+  }
+  for (const f of asar.files) {
+    const m = f.path.match(/^node_modules\/((?:@[^/]+\/)?[^/]+)\/package\.json$/);
+    if (m) names.add(m[1]!);
+  }
+  const deps: DetectedSdk[] = [...names].sort().map((name) => ({
+    id: findSignatureByNpm(name)?.id ?? name, name, via: "npm", evidence: { file: asarPath, detail: name }, filesAvailable: false,
+  }));
+  return { texts, deps, truncated };
+}

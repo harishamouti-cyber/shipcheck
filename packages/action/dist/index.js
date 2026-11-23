@@ -13748,12 +13748,13 @@ var AUTO_UPDATERS = [
     binary: ["SPUStandardUpdaterController", "SPUUpdater", "SUUpdater"],
     plistKeys: ["SUFeedURL", "SUPublicEDKey", "SUPublicDSAKeyFile", "SUEnableAutomaticChecks"]
   },
-  { id: "squirrel", name: "Squirrel.Mac (Electron autoUpdater)", frameworks: /^Squirrel$/, deps: /^(Squirrel|squirrel\.mac|Squirrel\/Squirrel\.Mac|electron-updater|update-electron-app)$/i, code: [/\bSQRLUpdater\b/], binary: ["SQRLUpdater"], plistKeys: [] },
+  { id: "squirrel", name: "Squirrel.Mac (Electron autoUpdater)", frameworks: /^Squirrel$/, deps: /^(Squirrel|squirrel\.mac|Squirrel\/Squirrel\.Mac|electron-updater|update-electron-app)$/i, code: [/\bSQRLUpdater\b/, /\bautoUpdater\s*\.\s*(?:checkForUpdates(?:AndNotify)?|setFeedURL)\s*\(/], binary: ["SQRLUpdater"], plistKeys: [] },
   { id: "devmate", name: "DevMate", frameworks: /^DevMateKit$/, deps: /^DevMateKit$/i, code: [/\bDM_SUUpdater\b|\bDevMateKit\b/], binary: ["DM_SUUpdater"], plistKeys: [] }
 ];
 var LOGIN_APIS = [
   { id: "SMAppService", name: "SMAppService", approved: true, code: [/\bSMAppService\b/], binary: ["SMAppService"] },
   { id: "LaunchAtLogin", name: "LaunchAtLogin package (uses SMAppService)", approved: true, code: [/\bLaunchAtLogin\s*\.\s*(?:isEnabled|Toggle)\b/], binary: [] },
+  { id: "electron-login", name: "Electron app.setLoginItemSettings (uses SMAppService)", approved: true, code: [/\bsetLoginItemSettings\s*\(\s*\{[^}]*\bopenAtLogin\s*:\s*true/], binary: [] },
   { id: "SMLoginItemSetEnabled", name: "SMLoginItemSetEnabled", approved: true, deprecated: true, code: [/\bSMLoginItemSetEnabled\s*\(/], binary: ["_SMLoginItemSetEnabled"] },
   { id: "LSSharedFileList", name: "LSSharedFileList login items", approved: false, code: [/\bkLSSharedFileListSessionLoginItems\b/, /\bLSSharedFileListInsertItemURL\b/], binary: ["_kLSSharedFileListSessionLoginItems", "_LSSharedFileListInsertItemURL"] },
   { id: "LaunchAgent file", name: "a hand-written LaunchAgents plist", approved: false, code: [/Library\/LaunchAgents\//, /\blaunchctl\b[^\n]{0,40}\b(?:load|bootstrap)\b/], binary: ["Library/LaunchAgents/", "launchctl load", "launchctl bootstrap"] },
@@ -13774,7 +13775,7 @@ var CODE_EXECUTION = [
   { id: "chmod-exec", name: "makes a file executable", code: [/posixPermissions[^\n]{0,60}(?:0o?7[57]5|\b493\b|\b511\b)/, /chmod\s*\([^\n]{0,60}0o?7[57]5/, /chmod\s+\+x\b/, /chmod\s+7[57]5\b/], binary: ["chmod +x", "chmod 755"] }
 ];
 var SHELL_PATHS = /["'](?:\/bin\/(?:ba|z|c|tc)?sh|\/usr\/bin\/(?:env|python3?|ruby|perl|osascript|curl))["']/;
-var PROCESS_API = /\bProcess\s*\(\s*\)|\bNSTask\b|\bposix_spawn\w*\s*\(|\bsystem\s*\(\s*"|\bpopen\s*\(/;
+var PROCESS_API = /\bProcess\s*\(\s*\)|\bNSTask\b|\bposix_spawn\w*\s*\(|\bsystem\s*\(\s*"|\bpopen\s*\(|\bchild_process\b|\bexecSync\s*\(|\bspawn(?:Sync)?\s*\(/;
 var SHELL_BINARY = ["/bin/bash", "/bin/zsh", "/bin/sh", "/usr/bin/python3", "/usr/bin/osascript", "/usr/bin/ruby", "/usr/bin/perl", "/usr/bin/env"];
 var PROCESS_BINARY = ["NSTask", "_posix_spawn", "_system"];
 var SDK_SIGNATURES = [
@@ -14098,6 +14099,33 @@ function findSignatureByPub(pkg) {
 function findSignaturesInDex(dex) {
   return SDK_SIGNATURES.filter((s) => s.android?.classes?.some((c2) => dex.indexOf("L" + c2, 0, "latin1") >= 0));
 }
+var AsarArchive = class {
+  constructor(buf) {
+    this.buf = buf;
+    if (buf.length < 16 || buf.readUInt32LE(0) !== 4) throw new Error("Not an asar archive");
+    const headerSize = buf.readUInt32LE(4);
+    const jsonLen = buf.readUInt32LE(12);
+    if (16 + jsonLen > buf.length) throw new Error("Truncated asar header");
+    const tree = JSON.parse(buf.toString("utf8", 16, 16 + jsonLen));
+    this.base = 8 + headerSize;
+    const walk2 = (n, prefix) => {
+      for (const [name, child] of Object.entries(n.files ?? {})) {
+        const p = prefix ? `${prefix}/${name}` : name;
+        if (child.files) walk2(child, p);
+        else if (child.size !== void 0) this.files.push({ path: p, offset: Number(child.offset ?? 0), size: Number(child.size), unpacked: !!child.unpacked });
+      }
+    };
+    walk2(tree, "");
+  }
+  files = [];
+  base;
+  /** Contents of a packed file; undefined for unpacked ones (they live in app.asar.unpacked/). */
+  read(f) {
+    if (f.unpacked) return void 0;
+    const start = this.base + f.offset;
+    return start + f.size <= this.buf.length ? this.buf.subarray(start, start + f.size) : void 0;
+  }
+};
 var ACCOUNT_CREATION = [
   { id: "firebase-auth", name: "Firebase Auth sign-up", re: /\bcreateUser(?:WithEmail(?:AndPassword)?|\s*\(\s*withEmail)\b/ },
   { id: "supabase-auth", name: "Supabase sign-up", re: /\bauth\s*\.\s*signUp\s*\(/ },
@@ -14550,7 +14578,8 @@ function parseMacApp(fs, app, opts) {
       entitlements: sig ? sig.entitlements : void 0,
       entitlementsBinaryPlist: sig?.entitlementsBinaryPlist,
       sdk: s?.sdk,
-      minOS: s?.minOS
+      minOS: s?.minOS,
+      platform: s?.platform
     });
   };
   addCode(exePath, "main", mainBin, str(infoPlist.CFBundleIdentifier));
@@ -14630,7 +14659,14 @@ function parseMacApp(fs, app, opts) {
   } else if (frameworkNames.has("Electron Framework")) {
     framework = "unknown";
     frameworkEvidence = { file: `${C}Frameworks/Electron Framework.framework`, detail: "Electron" };
-    notAudited.push("Electron app: its JavaScript (app.asar) wasn't searched, so code behaviour comes from the native binaries only.");
+  }
+  const electron = framework === "unknown" && frameworkEvidence?.detail === "Electron" ? readElectron(fs, `${C}Resources/app.asar`) : void 0;
+  if (frameworkEvidence?.detail === "Electron") {
+    if (!electron) notAudited.push("Electron app: no readable Contents/Resources/app.asar, so its JavaScript wasn't searched.");
+    else {
+      for (const d of electron.deps) if (!linkedSdks.some((s) => s.name === d.name)) linkedSdks.push(d);
+      if (electron.truncated) notAudited.push("Electron app: only the first 32 MB of its own JavaScript were searched.");
+    }
   }
   const texts = [];
   const searched = [];
@@ -14649,9 +14685,16 @@ function parseMacApp(fs, app, opts) {
     if (texts.length > 80) break;
     if (/^Resources\/[^/]+\.lproj\/[^/]+\.strings$/.test(f.slice(C.length))) addText(f, "UI strings", decodeStrings(fs.read(f)));
   }
-  const signals = scanSignals(texts, linkedSdks, { searched, entitlements, binary: true });
+  const jsTexts = electron?.texts ?? [];
+  if (jsTexts.length) searched.push("Electron JavaScript (app.asar)");
+  const signals = scanSignals([...texts, ...jsTexts], linkedSdks, { searched, entitlements, binary: true });
   const mac = scanMacText(texts.filter((t) => t.file !== dartApp && !t.file.endsWith("main.jsbundle")), emptyMacSignals(), { binary: true });
-  const usesProtectedResources = scanBinary(mainBin, exePath, protectedResourcesFor("macos").map((r) => ({ key: r.id, symbols: r.binarySymbols })));
+  if (jsTexts.length) scanMacText(jsTexts, mac);
+  for (const d of electron?.deps ?? []) {
+    const u = AUTO_UPDATERS.find((x) => x.deps.test(d.name));
+    if (u) mac.autoUpdaters.push({ id: u.id, name: u.name, via: "dependency", evidence: d.evidence });
+  }
+  const usesProtectedResources = scanBinary(mainBin, exePath, protectedResourcesFor(main2.platform === "maccatalyst" ? "ios" : "macos").map((r) => ({ key: r.id, symbols: r.binarySymbols })));
   for (const u of AUTO_UPDATERS) {
     const fw = [...frameworkNames].find((n) => u.frameworks.test(n));
     if (fw) mac.autoUpdaters.unshift({ id: u.id, name: u.name, via: "binary", evidence: { file: `${C}Frameworks/${fw}.framework`, detail: `${fw}.framework is bundled` } });
@@ -14676,6 +14719,7 @@ function parseMacApp(fs, app, opts) {
   const macos = {
     ...chooseDistribution(opts.distribution, main2.certKind),
     builtBinary: true,
+    catalyst: main2.platform === "maccatalyst" || void 0,
     sandboxEnabled: main2.signed ? entitlements[SANDBOX] === true : void 0,
     entitlementsEvidence: { file: exePath, detail: "embedded code signature" },
     temporaryExceptionEntitlements: tempExceptions,
@@ -14717,6 +14761,53 @@ function decodeStrings(buf) {
   if (buf[0] === 255 && buf[1] === 254 || buf.length > 1 && buf[1] === 0) return buf.toString("utf16le");
   if (buf[0] === 254 && buf[1] === 255) return Buffer.from(buf).swap16().toString("utf16le");
   return buf.toString("utf8");
+}
+var JS_FILE = /\.(?:c|m)?js$/;
+function readElectron(fs, asarPath) {
+  const buf = fs.read(asarPath);
+  if (!buf) return void 0;
+  let asar;
+  try {
+    asar = new AsarArchive(buf);
+  } catch {
+    return void 0;
+  }
+  const texts = [];
+  let budget = 32 * 1024 * 1024;
+  let truncated = false;
+  for (const f of asar.files) {
+    if (!JS_FILE.test(f.path) || /(^|\/)node_modules\//.test(f.path) || /\.(?:min\.)?map$/.test(f.path)) continue;
+    if (f.size > budget) {
+      truncated = true;
+      continue;
+    }
+    const data = asar.read(f);
+    if (!data) continue;
+    budget -= f.size;
+    texts.push({ file: `${asarPath}:${f.path}`, text: data.toString("utf8"), lines: true, code: true });
+  }
+  const names2 = /* @__PURE__ */ new Set();
+  const pkg = asar.files.find((f) => f.path === "package.json");
+  const pkgData = pkg ? asar.read(pkg) : void 0;
+  if (pkgData) {
+    try {
+      const j = JSON.parse(pkgData.toString("utf8"));
+      for (const n of Object.keys(j.dependencies ?? {})) names2.add(n);
+    } catch {
+    }
+  }
+  for (const f of asar.files) {
+    const m = f.path.match(/^node_modules\/((?:@[^/]+\/)?[^/]+)\/package\.json$/);
+    if (m) names2.add(m[1]);
+  }
+  const deps = [...names2].sort().map((name) => ({
+    id: findSignatureByNpm(name)?.id ?? name,
+    name,
+    via: "npm",
+    evidence: { file: asarPath, detail: name },
+    filesAvailable: false
+  }));
+  return { texts, deps, truncated };
 }
 var XarArchive = class {
   constructor(buf) {
@@ -15053,7 +15144,18 @@ var ROLE_BY_TYPE = {
 function isMacTarget(t) {
   const sdk = t.resolve(t.settings.SDKROOT) ?? "";
   const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
-  return sdk === "macosx" || /\bmacosx\b/.test(supported);
+  return sdk === "macosx" || /\bmacosx\b/.test(supported) || isCatalyst(t);
+}
+function isCatalyst(t) {
+  return /^YES$/i.test(t.resolve(t.settings.SUPPORTS_MACCATALYST) ?? "") && (t.resolve(t.settings.SDKROOT) ?? "") !== "macosx";
+}
+function forMac(t) {
+  const settings = { ...t.settings };
+  for (const [k, v] of Object.entries(t.settings)) {
+    const m = k.match(/^(\w+)\[sdk=macosx[^\]]*\]$/);
+    if (m) settings[m[1]] = v;
+  }
+  return { ...t, settings };
 }
 function xcodePlatforms(pbx, iosDir) {
   const apps = parseTargets(pbx, iosDir).filter((t) => t.productType === "com.apple.product-type.application");
@@ -15062,13 +15164,14 @@ function xcodePlatforms(pbx, iosDir) {
     const sdk = t.resolve(t.settings.SDKROOT) ?? "";
     const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
     if (isMacTarget(t)) out.add("macos");
+    if (isCatalyst(t)) out.add("ios");
     if (sdk === "iphoneos" || /\biphoneos\b/.test(supported) || !sdk && !supported) out.add("ios");
   }
-  return out.size ? [...out] : ["ios"];
+  return out.size ? ["ios", "macos"].filter((p) => out.has(p)) : ["ios"];
 }
 function macProjectFacts(args) {
   const { root, iosDir, pbx, pbxPath } = args;
-  const targets = parseTargets(pbx, iosDir).filter((t) => isMacTarget(t) && (ROLE_BY_TYPE[t.productType] !== void 0 || t.productType === "com.apple.product-type.kernel-extension"));
+  const targets = parseTargets(pbx, iosDir).map(forMac).filter((t) => isMacTarget(t) && (ROLE_BY_TYPE[t.productType] !== void 0 || t.productType === "com.apple.product-type.kernel-extension"));
   const apps = targets.filter((t) => t.productType === "com.apple.product-type.application");
   const main2 = apps.find((t) => t.resolve(t.settings.PRODUCT_BUNDLE_IDENTIFIER) === args.bundleId) ?? apps.find((t) => !/helper|launcher|login/i.test(t.name)) ?? apps[0];
   const pbxRel = rel(root, pbxPath);
@@ -15131,10 +15234,12 @@ function macProjectFacts(args) {
     }
   }
   for (const c2 of code) if (c2.role === "login-item") sig.loginItems.push({ id: "login-item-bundle", name: "login item helper target", via: "config", evidence: c2.evidence });
+  const catalyst = !!main2 && isCatalyst(main2);
   const tempExceptions = code.flatMap((c2) => temporaryExceptions(c2.entitlements).map((key) => ({ key, path: c2.path, evidence: { ...c2.evidence, detail: key } })));
   const macos = {
     ...chooseDistribution(args.distribution),
     builtBinary: false,
+    catalyst: catalyst || void 0,
     sandboxEnabled: mainEnts[SANDBOX] === true,
     entitlementsEvidence: mainEvidence,
     temporaryExceptionEntitlements: tempExceptions,
@@ -15360,6 +15465,7 @@ function parseIosProject(root, iosDir, framework, opts = {}) {
   const mac = isMac && pbx && pbxPath ? macProjectFacts({ root, iosDir, pbx, pbxPath, bundleId, infoPlist, infoPlistPath: chosen ? rel(root, chosen) : void 0, linkedSdks, texts, distribution: opts.distribution }) : void 0;
   if (mac) entitlements = mac.entitlements;
   if (mac?.macos.distribution === "direct") notAudited.push(DIRECT_PROJECT_NOTE);
+  if (mac?.macos.catalyst) notAudited.push("This is the Mac Catalyst build of an iPad app target; Mac App Store rules were run on its Mac settings (`[sdk=macosx*]` overrides).");
   return {
     platform: isMac ? "macos" : "ios",
     macos: mac?.macos,
@@ -16981,12 +17087,12 @@ var IOS_PERM_001 = {
     if (facts.inputKind === "xcode-project" && !ios.infoPlistPath && !ios.pbxprojText) return [];
     if (facts.inputKind === "expo-config" && !ios.infoPlistPath) return [];
     const out = [];
-    for (const res of protectedResourcesFor(facts.platform)) {
+    for (const res of protectedResourcesFor(facts.macos?.catalyst ? "ios" : facts.platform)) {
       const uses = ios.usesProtectedResources.filter((u) => u.key === res.id);
       if (!uses.length) continue;
       const missingKeys = [];
       if (!res.keys.some((k) => hasValue(ios.infoPlist[k]))) missingKeys.push(res.keys[0]);
-      if (res.id === "location-always" && facts.platform === "ios" && !hasValue(ios.infoPlist.NSLocationWhenInUseUsageDescription)) missingKeys.push("NSLocationWhenInUseUsageDescription");
+      if (res.id === "location-always" && (facts.platform === "ios" || facts.macos?.catalyst) && !hasValue(ios.infoPlist.NSLocationWhenInUseUsageDescription)) missingKeys.push("NSLocationWhenInUseUsageDescription");
       if (!missingKeys.length) continue;
       if (facts.inputKind === "expo-config" && uses.every((u) => u.origin === "sdk")) continue;
       const fromCode = uses.some((u) => u.origin === "code");

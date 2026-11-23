@@ -24,7 +24,22 @@ const ROLE_BY_TYPE: Record<string, MacCode["role"]> = {
 export function isMacTarget(t: Pick<PbxTarget, "settings" | "resolve">): boolean {
   const sdk = t.resolve(t.settings.SDKROOT) ?? "";
   const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
-  return sdk === "macosx" || /\bmacosx\b/.test(supported);
+  return sdk === "macosx" || /\bmacosx\b/.test(supported) || isCatalyst(t);
+}
+
+/** An iOS target with "Mac (Mac Catalyst)" turned on: it also ships to the Mac App Store. */
+export function isCatalyst(t: Pick<PbxTarget, "settings" | "resolve">): boolean {
+  return /^YES$/i.test(t.resolve(t.settings.SUPPORTS_MACCATALYST) ?? "") && (t.resolve(t.settings.SDKROOT) ?? "") !== "macosx";
+}
+
+/** The target as Xcode builds it for the Mac: `KEY[sdk=macosx*]` settings override `KEY`. */
+function forMac(t: PbxTarget): PbxTarget {
+  const settings = { ...t.settings };
+  for (const [k, v] of Object.entries(t.settings)) {
+    const m = k.match(/^(\w+)\[sdk=macosx[^\]]*\]$/);
+    if (m) settings[m[1]!] = v;
+  }
+  return { ...t, settings };
 }
 
 /** Which platforms the main app target of an Xcode project builds for. */
@@ -35,9 +50,10 @@ export function xcodePlatforms(pbx: string, iosDir: string): ("ios" | "macos")[]
     const sdk = t.resolve(t.settings.SDKROOT) ?? "";
     const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
     if (isMacTarget(t)) out.add("macos");
+    if (isCatalyst(t)) out.add("ios");
     if (sdk === "iphoneos" || /\biphoneos\b/.test(supported) || (!sdk && !supported)) out.add("ios");
   }
-  return out.size ? [...out] : ["ios"];
+  return out.size ? (["ios", "macos"] as const).filter((p) => out.has(p)) : ["ios"];
 }
 
 /**
@@ -58,7 +74,7 @@ export function macProjectFacts(args: {
   distribution?: MacDistribution;
 }): { macos: MacFacts; entitlements: Record<string, unknown> } {
   const { root, iosDir, pbx, pbxPath } = args;
-  const targets = parseTargets(pbx, iosDir).filter((t) => isMacTarget(t) && (ROLE_BY_TYPE[t.productType] !== undefined || t.productType === "com.apple.product-type.kernel-extension"));
+  const targets = parseTargets(pbx, iosDir).map(forMac).filter((t) => isMacTarget(t) && (ROLE_BY_TYPE[t.productType] !== undefined || t.productType === "com.apple.product-type.kernel-extension"));
   const apps = targets.filter((t) => t.productType === "com.apple.product-type.application");
   const main = apps.find((t) => t.resolve(t.settings.PRODUCT_BUNDLE_IDENTIFIER) === args.bundleId) ?? apps.find((t) => !/helper|launcher|login/i.test(t.name)) ?? apps[0];
   const pbxRel = rel(root, pbxPath);
@@ -127,10 +143,12 @@ export function macProjectFacts(args: {
   }
   for (const c of code) if (c.role === "login-item") sig.loginItems.push({ id: "login-item-bundle", name: "login item helper target", via: "config", evidence: c.evidence });
 
+  const catalyst = !!main && isCatalyst(main);
   const tempExceptions = code.flatMap((c) => temporaryExceptions(c.entitlements).map((key) => ({ key, path: c.path, evidence: { ...c.evidence, detail: key } })));
   const macos: MacFacts = {
     ...chooseDistribution(args.distribution),
     builtBinary: false,
+    catalyst: catalyst || undefined,
     sandboxEnabled: mainEnts[SANDBOX] === true,
     entitlementsEvidence: mainEvidence,
     temporaryExceptionEntitlements: tempExceptions,
