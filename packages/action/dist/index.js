@@ -18699,15 +18699,15 @@ var IOS_SDK_001 = {
   lastVerified: VERIFIED_P10,
   check(facts, ctx) {
     const min = ctx.policy.apple;
-    const plist2 = facts.ios?.infoPlist;
-    if (!min || !plist2 || facts.inputKind !== "ipa" || ctx.now < new Date(min.minSdkEffectiveDate)) return [];
-    const sdkName = typeof plist2.DTSDKName === "string" ? plist2.DTSDKName : void 0;
+    const plist3 = facts.ios?.infoPlist;
+    if (!min || !plist3 || facts.inputKind !== "ipa" || ctx.now < new Date(min.minSdkEffectiveDate)) return [];
+    const sdkName = typeof plist3.DTSDKName === "string" ? plist3.DTSDKName : void 0;
     const m = sdkName?.match(/^([a-z]+?)(\d+)(?:\.\d+)*$/);
     if (!m) return [];
     const need = min.minSdk[m[1]];
     const have = Number(m[2]);
     if (!need || have >= need) return [];
-    const xcode = typeof plist2.DTXcode === "string" ? ` with Xcode ${plist2.DTXcode.replace(/^0*(\d+)(\d)(\d)$/, "$1.$2")}` : "";
+    const xcode = typeof plist3.DTXcode === "string" ? ` with Xcode ${plist3.DTXcode.replace(/^0*(\d+)(\d)(\d)$/, "$1.$2")}` : "";
     return [{
       severity: "blocker",
       confidence: "certain",
