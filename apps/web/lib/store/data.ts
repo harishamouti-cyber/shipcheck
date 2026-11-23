@@ -47,3 +47,10 @@ export async function getScanDataUse(scanId: string): Promise<DataUse | null> {
   const { data } = await supabase.from("scans").select("data_use:report->dataUse").eq("id", scanId).maybeSingle();
   return sanitizeDataUse((data as { data_use?: unknown } | null)?.data_use);
 }
+
+/** Severity and confidence of a scan's stored findings, to re-score it together with declaration mismatches. */
+export async function getFindingLevels(scanId: string): Promise<{ severity: "blocker" | "warning" | "info"; confidence: "certain" | "likely" }[]> {
+  const { supabase } = await requireUser();
+  const { data } = await supabase.from("findings").select("severity, confidence").eq("scan_id", scanId);
+  return (data ?? []) as { severity: "blocker" | "warning" | "info"; confidence: "certain" | "likely" }[];
+}
