@@ -1,4 +1,4 @@
-import type { ScanReport } from "../types.js";
+import { isBuiltInput, type ScanReport } from "../types.js";
 
 const LEVEL = { blocker: "error", warning: "warning", info: "note" } as const;
 
@@ -9,7 +9,7 @@ export function toSarif(reports: ScanReport[]): object {
   const results = reports.flatMap((r) =>
     r.findings.map((f) => {
       const e = f.evidence.find((x) => x.file) ?? f.evidence[0];
-      const isArchive = r.facts.inputKind === "ipa" || r.facts.inputKind === "apk";
+      const isArchive = isBuiltInput(r.facts.inputKind);
       return {
         ruleId: f.ruleId,
         level: LEVEL[f.severity],

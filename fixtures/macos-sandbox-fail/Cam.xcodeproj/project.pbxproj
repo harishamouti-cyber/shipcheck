@@ -1,0 +1,56 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	objectVersion = 77;
+	objects = {
+		0000000000000000A0000018 /* Cam */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Cam; sourceTree = "<group>"; };
+		0000000000000000A0000019 /* Cam */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000A000001A /* Build configuration list for PBXNativeTarget "Cam" */;
+			name = Cam;
+			productName = Cam;
+			productType = "com.apple.product-type.application";
+		};
+		0000000000000000A000001A /* Build configuration list for PBXNativeTarget "Cam" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A000001B /* Release */,
+			);
+			defaultConfigurationName = Release;
+		};
+		0000000000000000A000001B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.cam;
+				MARKETING_VERSION = 1.0;
+				INFOPLIST_FILE = Cam/Info.plist;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_RESOURCE_ACCESS_BLUETOOTH = YES;
+				DEVELOPMENT_TEAM = ABCDE12345;
+			};
+			name = Release;
+		};
+		0000000000000000A0000015 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = macosx;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+			};
+			name = Release;
+		};
+		0000000000000000A0000016 /* Build configuration list for PBXProject */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A0000015 /* Release */,
+			);
+		};
+		0000000000000000A0000017 /* Project object */ = {
+			isa = PBXProject;
+			buildConfigurationList = 0000000000000000A0000016 /* Build configuration list for PBXProject */;
+			targets = (
+				0000000000000000A0000019,
+			);
+		};
+	};
+	rootObject = 0000000000000000A0000017 /* Project object */;
+}

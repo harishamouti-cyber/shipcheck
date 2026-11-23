@@ -1,4 +1,4 @@
-import type { ScanReport } from "@shipcheck/core";
+import { isBuiltInput, type ScanReport } from "@shipcheck/core";
 
 /** Escape data for a GitHub workflow command (::error file=...::message). */
 function escData(s: string): string {
@@ -12,7 +12,7 @@ const LEVEL = { blocker: "error", warning: "warning", info: "notice" } as const;
 
 /** Built files (.ipa/.apk/.aab): their evidence paths point inside the archive, not at repo files. */
 export function isBuiltFile(r: ScanReport): boolean {
-  return r.facts.inputKind === "ipa" || r.facts.inputKind === "apk" || r.facts.inputKind === "aab";
+  return isBuiltInput(r.facts.inputKind);
 }
 
 /** Workflow commands that show findings inline on the PR diff. Only findings with a file are annotated. */

@@ -7,10 +7,13 @@ branding:
 
 inputs:
   path:
-    description: "Project folder (Xcode, Android, Flutter, React Native, Expo), .ipa, .apk or .aab, relative to the repo root."
+    description: "Project folder (Xcode, Android, Flutter, React Native, Expo), .ipa, .apk, .aab, a macOS .app (or .zip of one) or .pkg, relative to the repo root."
     default: "."
   platform:
-    description: "Only scan one side of a cross-platform repo: ios or android."
+    description: "Only scan one platform of a multi-platform repo: ios, macos or android."
+    default: ""
+  distribution:
+    description: "macOS only: app-store (Mac App Store rules) or direct (Developer ID signing, hardened runtime, notarization). Default: .shipcheck/config.json, else the signing certificate, else app-store."
     default: ""
   fail-on:
     description: "Fail the job when findings at this level exist: blocker, warning or never."
@@ -66,6 +69,7 @@ runs:
       env:
         SC_PATH: ${{ inputs.path }}
         SC_PLATFORM: ${{ inputs.platform }}
+        SC_DISTRIBUTION: ${{ inputs.distribution }}
         SC_FAIL_ON: ${{ inputs.fail-on }}
         SC_COMMENT: ${{ inputs.comment }}
         SC_ANNOTATIONS: ${{ inputs.annotations }}

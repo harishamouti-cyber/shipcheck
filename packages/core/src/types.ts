@@ -1,4 +1,10 @@
 export type Platform = "ios" | "macos" | "android";
+
+/** Inputs that are built apps, not source folders: evidence paths point inside the archive, not the repo. */
+export const BUILT_INPUT_KINDS = ["ipa", "apk", "aab", "mac-app", "pkg"] as const;
+export function isBuiltInput(kind: string): boolean {
+  return (BUILT_INPUT_KINDS as readonly string[]).includes(kind);
+}
 export type RulePlatform = Platform | "apple" | "all";
 export type Severity = "blocker" | "warning" | "info";
 export type Confidence = "certain" | "likely";
@@ -10,7 +16,14 @@ export type InputKind =
   | "apk"
   | "aab"
   /** Expo managed project read from app.json (no ios/ or android/ folder yet). */
-  | "expo-config";
+  | "expo-config"
+  /** A built macOS .app bundle (a folder, or zipped). */
+  | "mac-app"
+  /** A macOS .pkg installer (xar + cpio Payload). */
+  | "pkg";
+
+/** How a Mac app reaches users: the Mac App Store, or direct download (Developer ID + notarization). */
+export type MacDistribution = "app-store" | "direct";
 
 export type Framework = "native" | "flutter" | "react-native" | "expo" | "unknown";
 
@@ -150,6 +163,71 @@ export type AppSignals = {
   aiReporting: Signal[];
 };
 
+/** One piece of code in a Mac app: the app itself, a helper, or a framework (built bundle), or an Xcode target. */
+export type MacCode = {
+  /** Path inside the bundle, or the target name for an Xcode project. */
+  path: string;
+  role: "main" | "helper-app" | "login-item" | "xpc-service" | "app-extension" | "system-extension" | "helper-tool" | "privileged-helper" | "framework";
+  bundleId?: string;
+  evidence: Evidence;
+  /** Executables need their own entitlements; frameworks and plug-ins inherit the host's. */
+  executable: boolean;
+  /** Undefined when we can't tell (an Xcode project is signed at export time). */
+  signed?: boolean;
+  adhoc?: boolean;
+  teamId?: string;
+  /** Leaf certificate, e.g. "Developer ID Application: Jane Doe (ABCDE12345)". */
+  authority?: string;
+  certKind?: "developer-id" | "apple-distribution" | "mac-app-distribution" | "development" | "app-store-resigned" | "apple" | "other";
+  secureTimestamp?: boolean;
+  hardenedRuntime?: boolean;
+  entitlements?: Record<string, unknown>;
+  entitlementsBinaryPlist?: boolean;
+  /** Linked SDK version (LC_BUILD_VERSION). */
+  sdk?: string;
+  minOS?: string;
+};
+
+export type MacFacts = {
+  distribution: MacDistribution;
+  /** Why: "option" (flag/config/dashboard), "signature" (Developer ID vs App Store certificate) or "default". */
+  distributionSource: "option" | "signature" | "default";
+  /** True when signatures were read from built code (not an Xcode project). */
+  builtBinary: boolean;
+  /** Main app has com.apple.security.app-sandbox = true. Undefined when its entitlements can't be read (unsigned). */
+  sandboxEnabled?: boolean;
+  temporaryExceptionEntitlements: { key: string; path: string; evidence: Evidence }[];
+  hardenedRuntime?: boolean;
+  /** Main app, helpers and frameworks (built), or the app and helper targets (Xcode project). */
+  code: MacCode[];
+  /** Paths of helpers that run as their own process (login items, XPC services, tools). */
+  embeddedHelpers: string[];
+  /** Kexts, installer packages, privileged helpers and launch daemons inside the app. */
+  bundledInstallers: { kind: "kext" | "installer" | "privileged-helper" | "launch-daemon"; evidence: Evidence }[];
+  bundlesInstallersOrKexts: boolean;
+  /** Code that installs things outside the container or asks for root. */
+  installOutsideContainer: CodeUsage[];
+  /** Code that runs shell commands, loads code at runtime, or makes files executable. */
+  codeExecution: CodeUsage[];
+  downloadsExecutableCode: boolean;
+  /** Sparkle, Squirrel, DevMate… */
+  autoUpdaters: Signal[];
+  /** How the app launches at login: "SMAppService" (approved), "SMLoginItemSetEnabled", "LSSharedFileList", "LaunchAgent file", "AppleScript". */
+  loginItems: Signal[];
+  /** UI text that suggests a user-controlled "Launch at login" setting. */
+  loginConsent: Signal[];
+  /** Sandbox/hardened-runtime resources the code uses, keyed by resource id (camera, network, user-files…). */
+  resourceUse: CodeUsage[];
+  /** Listing screenshots found in fastlane/screenshots. */
+  screenshots: { file: string; width?: number; height?: number }[];
+  /** Where the main app's entitlements came from (signature, entitlements file or build settings). */
+  entitlementsEvidence?: Evidence;
+  /** Notarization ticket stapled to the app (Contents/CodeResources). */
+  stapled?: boolean;
+  /** The .pkg installer's own signature, when the input was a .pkg. */
+  installer?: { file: string; signed: boolean; authority?: string; certKind?: MacCode["certKind"]; secureTimestamp?: boolean; hasScripts: boolean };
+};
+
 export type AppFacts = {
   platform: Platform;
   inputKind: InputKind;
@@ -183,6 +261,8 @@ export type AppFacts = {
     /** Raw pbxproj text if present, used to check file membership. */
     pbxprojText?: string;
   };
+  /** macOS only; Mac apps also fill `ios` (Info.plist, privacy manifests, SDKs) so the shared Apple rules run. */
+  macos?: MacFacts;
   android?: {
     manifest: AndroidManifestFacts;
     manifestPath?: string;
@@ -223,6 +303,11 @@ export type Rule = {
   guideline: string;
   /** Apple ITMS error codes or Play Console errors this rule prevents. */
   storeCodes?: string[];
+  /**
+   * macOS only: which distribution the rule is for. Default "app-store", so App Review rules stay
+   * silent for apps shipped outside the store. "any" runs for both; "direct" only outside the store.
+   */
+  distribution?: MacDistribution | "any";
   severity: Severity;
   confidence: Confidence;
   check: (facts: AppFacts, ctx: RuleContext) => Omit<Finding, "ruleId">[];
@@ -260,6 +345,13 @@ export type Policy = {
     billing: { minMajor: number; effectiveDate: string; sourceUrl: string };
     pageSize16k: { enforcementDate: string; sourceUrl: string };
   };
+  macos: {
+    /** Accepted Mac App Store screenshot sizes (pixels, landscape). */
+    screenshotSizes: [number, number][];
+    screenshotSourceUrl: string;
+    /** Notarization needs binaries linked against this SDK or later. */
+    notarizationMinSdk: string;
+  };
 };
 
 export type ScanReport = {
@@ -267,6 +359,8 @@ export type ScanReport = {
   scannedAt: string;
   facts: Pick<AppFacts, "platform" | "inputKind" | "framework" | "bundleId" | "version" | "notAudited" | "module"> & {
     formFactor?: string;
+    /** macOS: "app-store" or "direct" (outside the store). */
+    distribution?: MacDistribution;
     root: string;
   };
   findings: (Finding & { rule: Omit<Rule, "check"> })[];

@@ -1,0 +1,79 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	objectVersion = 77;
+	objects = {
+		0000000000000000A000000E /* Tracker */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Tracker; sourceTree = "<group>"; };
+		0000000000000000A000000F /* Tracker */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000A0000010 /* Build configuration list for PBXNativeTarget "Tracker" */;
+			name = Tracker;
+			productName = Tracker;
+			productType = "com.apple.product-type.application";
+		};
+		0000000000000000A0000010 /* Build configuration list for PBXNativeTarget "Tracker" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A0000011 /* Release */,
+			);
+			defaultConfigurationName = Release;
+		};
+		0000000000000000A0000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tracker;
+				MARKETING_VERSION = 2.0;
+				INFOPLIST_FILE = Tracker/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = Tracker/Tracker.entitlements;
+				DEVELOPMENT_TEAM = ABCDE12345;
+			};
+			name = Release;
+		};
+		0000000000000000A0000012 /* TrackerHelper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000A0000013 /* Build configuration list for PBXNativeTarget "TrackerHelper" */;
+			name = TrackerHelper;
+			productName = TrackerHelper;
+			productType = "com.apple.product-type.tool";
+		};
+		0000000000000000A0000013 /* Build configuration list for PBXNativeTarget "TrackerHelper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A0000014 /* Release */,
+			);
+			defaultConfigurationName = Release;
+		};
+		0000000000000000A0000014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tracker.helper;
+				DEVELOPMENT_TEAM = ZZZZZ99999;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		0000000000000000A000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = macosx;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+			};
+			name = Release;
+		};
+		0000000000000000A000000C /* Build configuration list for PBXProject */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A000000B /* Release */,
+			);
+		};
+		0000000000000000A000000D /* Project object */ = {
+			isa = PBXProject;
+			buildConfigurationList = 0000000000000000A000000C /* Build configuration list for PBXProject */;
+			targets = (
+				0000000000000000A000000F,
+				0000000000000000A0000012,
+			);
+		};
+	};
+	rootObject = 0000000000000000A000000D /* Project object */;
+}

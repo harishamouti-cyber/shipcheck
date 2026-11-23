@@ -21,9 +21,22 @@ import { IOS_LOGIN_001 } from "./ios/IOS-LOGIN-001.js";
 import { IOS_AI_001 } from "./ios/IOS-AI-001.js";
 import { AND_PERM_002 } from "./android/AND-PERM-002.js";
 import { AND_AI_001 } from "./android/AND-AI-001.js";
+import { MAC_SBX_001 } from "./mac/MAC-SBX-001.js";
+import { MAC_SBX_002 } from "./mac/MAC-SBX-002.js";
+import { MAC_SBX_003 } from "./mac/MAC-SBX-003.js";
+import { MAC_SELF_001 } from "./mac/MAC-SELF-001.js";
+import { MAC_CODE_001 } from "./mac/MAC-CODE-001.js";
+import { MAC_UPD_001 } from "./mac/MAC-UPD-001.js";
+import { MAC_SIGN_001 } from "./mac/MAC-SIGN-001.js";
+import { MAC_LOGIN_001 } from "./mac/MAC-LOGIN-001.js";
+import { MAC_META_001 } from "./mac/MAC-META-001.js";
+import { MAC_DIST_001 } from "./mac/MAC-DIST-001.js";
+import { MAC_DIST_002 } from "./mac/MAC-DIST-002.js";
+import { MAC_DIST_003 } from "./mac/MAC-DIST-003.js";
 
 export const BUILTIN_RULES: Rule[] = [
   IOS_PERM_001, IOS_PERM_002, IOS_PERM_003, IOS_PRIV_001, IOS_PRIV_002, IOS_PRIV_003, IOS_PRIV_004, IOS_PRIV_005,
   IOS_ACCT_001, IOS_LOGIN_001, IOS_AI_001, IOS_EXP_001, IOS_META_001,
   AND_SDK_001, AND_SDK_002, AND_FGS_001, AND_PERM_001, AND_PERM_002, AND_BILL_001, AND_16KB_001, AND_DS_001, AND_AI_001,
+  MAC_SBX_001, MAC_SBX_002, MAC_SBX_003, MAC_SELF_001, MAC_CODE_001, MAC_UPD_001, MAC_SIGN_001, MAC_LOGIN_001, MAC_META_001, MAC_DIST_001, MAC_DIST_002, MAC_DIST_003,
 ];

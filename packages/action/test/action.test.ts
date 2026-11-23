@@ -157,4 +157,18 @@ describe("GitHub Action", () => {
     expect(r.outputs.failed).toBe("false");
     expect(r.stdout).toContain("Dashboard upload failed");
   });
+
+  it("scans a macOS project: inline annotations, Mac App Store heading, and outside-the-store mode", async () => {
+    forbid = false;
+    const r = await runAction({ SC_PATH: "fixtures/macos-fail" });
+    expect(r.outputs).toMatchObject({ verdict: "RED", failed: "true" });
+    expect(r.stdout).toMatch(/::error file=fixtures\/macos-fail\/Tracker\/TrackerApp\.swift,line=\d+,title=MAC-SELF-001/);
+    const comment = comments.find((c) => c.body.includes("shipcheck-report:fixtures/macos-fail -->"))!;
+    expect(comment.body).toContain("macOS · Mac App Store");
+    expect(comment.body).toContain("MAC-UPD-001");
+    const direct = await runAction({ SC_PATH: "fixtures/macos-fail", SC_DISTRIBUTION: "direct" }, { ref: "refs/heads/main" });
+    expect(direct.summary).toContain("outside the Mac App Store");
+    expect(direct.summary).toContain("MAC-DIST-001");
+    expect(direct.summary).not.toContain("MAC-UPD-001");
+  });
 });

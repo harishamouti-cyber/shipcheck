@@ -1,6 +1,6 @@
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { parseInput, runRules, toMarkdown, toSarif, type Platform, type ScanReport } from "@shipcheck/core";
+import { parseInput, runRules, toMarkdown, toSarif, type MacDistribution, type Platform, type ScanReport } from "@shipcheck/core";
 import { annotations, fitComment, rebaseEvidence, upsertComment } from "./github.js";
 import { uploadReports } from "./upload.js";
 
@@ -18,11 +18,13 @@ async function main(): Promise<void> {
   const target = resolve(workspace, inputPath);
   const platform = (env("SC_PLATFORM") || undefined) as Platform | undefined;
   const failOn = env("SC_FAIL_ON", "blocker");
+  const dist = env("SC_DISTRIBUTION");
+  const distribution = dist === "direct" || dist === "app-store" ? (dist as MacDistribution) : undefined;
   const disabled = env("SC_DISABLE").split(",").map((s) => s.trim()).filter(Boolean);
 
   let reports: ScanReport[];
   try {
-    reports = parseInput(target, { platform }).map((facts) => runRules(facts, { disabled }));
+    reports = parseInput(target, { platform, distribution }).map((facts) => runRules(facts, { disabled }));
   } catch (e) {
     process.stdout.write(`::error title=ShipCheck::${(e as Error).message}\n`);
     process.exitCode = 1;

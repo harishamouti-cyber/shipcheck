@@ -131,3 +131,79 @@ export function mainTargetSettings(pbx: string, iosDir: string, infoPlistRel?: s
   };
   return { settings, resolve };
 }
+
+// ---------------------------------------------------------------- targets
+
+export type PbxTarget = { id: string; name: string; productType: string; settings: Record<string, string>; resolve: ResolvedTarget["resolve"] };
+
+/** Every `ID /* comment *\/ = { … };` object in a project.pbxproj, by id. */
+export function pbxObjects(pbx: string): Map<string, string> {
+  const out = new Map<string, string>();
+  const re = /^\s*([0-9A-Fa-f]{24})\s*(?:\/\*[^*]*\*\/\s*)?=\s*\{/gm;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(pbx))) {
+    let depth = 0;
+    let i = m.index + m[0].length - 1;
+    const start = i;
+    for (; i < pbx.length; i++) {
+      const ch = pbx[i];
+      if (ch === '"') {
+        for (i++; i < pbx.length && pbx[i] !== '"'; i++) if (pbx[i] === "\\") i++;
+      } else if (ch === "{") depth++;
+      else if (ch === "}" && --depth === 0) break;
+    }
+    out.set(m[1]!, pbx.slice(start + 1, i));
+    re.lastIndex = i;
+  }
+  return out;
+}
+
+function settingsOf(body: string): Record<string, string> {
+  const bs = body.indexOf("buildSettings = {");
+  if (bs < 0) return {};
+  const settings: Record<string, string> = {};
+  const re = /^\s*"?([A-Za-z0-9_]+(?:\[[^\]]*\])?)"?\s*=\s*("(?:[^"\\]|\\.)*"|[^;(\n]+);/gm;
+  const sub = body.slice(bs + "buildSettings = {".length);
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(sub))) {
+    let v = m[2]!.trim();
+    if (v.startsWith('"')) v = v.slice(1, -1).replace(/\\"/g, '"');
+    settings[m[1]!] = v;
+  }
+  return settings;
+}
+
+/** Native targets with their Release (or first) build settings merged over project settings and xcconfigs. */
+export function parseTargets(pbx: string, iosDir: string): PbxTarget[] {
+  const objs = pbxObjects(pbx);
+  const xcconfigs = readXcconfigs(iosDir);
+  const field = (body: string, key: string) => body.match(new RegExp(`\\b${key} = ("(?:[^"\\\\]|\\\\.)*"|[^;]+);`))?.[1]?.replace(/^"|"$/g, "").trim();
+  const configsOf = (listId: string | undefined) => {
+    const list = listId ? objs.get(listId) : undefined;
+    const ids = list?.match(/buildConfigurations = \(([^)]*)\)/)?.[1]?.match(/[0-9A-Fa-f]{24}/g) ?? [];
+    const cfgs = ids.map((id) => objs.get(id) ?? "").filter(Boolean);
+    const release = cfgs.find((c) => /\bname = "?Release"?;/.test(c)) ?? cfgs[0];
+    if (!release) return undefined;
+    const base = release.match(/baseConfigurationReference = \w+ \/\* (.+?) \*\//)?.[1];
+    return { settings: settingsOf(release), base };
+  };
+  const projectBody = [...objs.values()].find((b) => /\bisa = PBXProject;/.test(b));
+  const project = configsOf(projectBody?.match(/buildConfigurationList = ([0-9A-Fa-f]{24})/)?.[1]);
+  const xc = (file?: string) => (file ? xcconfigs.get(file) ?? xcconfigs.get(file + ".template") : undefined);
+  const out: PbxTarget[] = [];
+  for (const [id, body] of objs) {
+    if (!/\bisa = PBXNativeTarget;/.test(body)) continue;
+    const cfg = configsOf(body.match(/buildConfigurationList = ([0-9A-Fa-f]{24})/)?.[1]);
+    const settings: Record<string, string> = { ...(project?.settings ?? {}), ...(xc(project?.base) ?? {}), ...(xc(cfg?.base) ?? {}), ...(cfg?.settings ?? {}) };
+    const resolve = (value: string | undefined): string | undefined => {
+      if (value === undefined) return undefined;
+      let v = value;
+      for (let pass = 0; pass < 5 && /\$[({]/.test(v); pass++) {
+        v = v.replace(/\$[({]([A-Za-z0-9_]+)(?::[^)}]*)?[)}]/g, (whole, key: string) => (key === "inherited" ? "" : key === "TARGET_NAME" || key === "PRODUCT_NAME" && !settings.PRODUCT_NAME ? field(body, "name") ?? whole : settings[key] ?? whole));
+      }
+      return v.trim();
+    };
+    out.push({ id, name: field(body, "name") ?? id, productType: field(body, "productType") ?? "", settings, resolve });
+  }
+  return out;
+}

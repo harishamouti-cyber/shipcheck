@@ -23,9 +23,11 @@ export const IOS_PRIV_003: Rule = {
       const listed = appleListedNamesFor(sdk.name);
       if (!listed.length) continue;
       if (sdk.filesAvailable && sdk.hasPrivacyManifest === false) {
+        // Apple's SDK list is enforced for iOS-family uploads; on macOS we only warn.
+        const mac = facts.platform === "macos";
         out.push({
-          severity: "blocker",
-          confidence: sdk.via === "bundle" ? "likely" : "certain",
+          severity: mac ? "warning" : "blocker",
+          confidence: mac || sdk.via === "bundle" ? "likely" : "certain",
           message: `${sdk.name}${sdk.version ? ` ${sdk.version}` : ""} is on Apple's list of SDKs that must include a privacy manifest, and none was found in its files.`,
           evidence: [sdk.evidence],
         });

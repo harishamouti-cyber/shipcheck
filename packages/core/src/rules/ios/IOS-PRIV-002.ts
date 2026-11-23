@@ -14,6 +14,8 @@ export const IOS_PRIV_002: Rule = {
   sourceUrl: "https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api",
   lastVerified: VERIFIED,
   check(facts) {
+    // Apple requires required-reason API declarations on iOS, iPadOS, tvOS, visionOS and watchOS, not macOS.
+    if (facts.platform === "macos") return [];
     const ios = facts.ios;
     // Expo managed: manifests are assembled at prebuild (listed in notAudited instead).
     if (!ios || facts.inputKind === "expo-config") return [];
