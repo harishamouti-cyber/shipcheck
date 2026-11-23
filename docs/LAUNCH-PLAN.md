@@ -13,28 +13,34 @@ _Written 2026-11-23. Costs are list prices found that day; check them before pay
 Launching under that name means confused customers, a fight over search results, and a real
 trademark risk. Pick the final name **before** anything goes public. Renaming the code takes about an hour.
 
-| Option | npm | GitHub | Domains free | Notes |
+Five names that are free on npm and GitHub, checked 2026-11-23:
+
+| Name | npm | GitHub | Free domains | Feel |
 |---|---|---|---|---|
-| **StoreProof** (recommended) | free | free | storeproof.dev, .app, .io, getstoreproof.com | Fits the "proof" design and the Ship Score. The name is used by two unrelated small products (a receipt tracker and a Shopify price checker), not in developer tools. |
-| ShipCheck (keep) | taken by a competitor | taken | none | Would need another npm name (e.g. `@yourorg/shipcheck`) and a domain like getshipcheck.app. |
-| Your own idea | | | | I'll check it the same way. |
+| **StoreProof** | free | free | storeproof.dev, storeproof.app, storeproof.io | Matches the "proof" design and the stamped verdict. Two unrelated small apps use the word (a receipt tracker and a Shopify tool). |
+| **SubmitProof** | free | free | submitproof.dev, submitproof.app | Says exactly when you use it: right before you submit. |
+| **PassReview** | free | free | passreview.dev, passreview.app | The outcome people want, in plain words. |
+| **Rejectless** | free | free | rejectless.dev | Bold, says the promise. |
+| **ReviewLint** | free | taken (use an org like `reviewlint-dev`) | **reviewlint.com**, .dev, .app | Developer-y ("lint"). The only one with the .com free. |
 
 Before you commit to a name, run a quick trademark search (USPTO / EUIPO) or ask a lawyer.
 
-## 1. What launch needs (and what it costs)
+## 1. The free setup
 
-| Piece | Recommended | Cost | Why |
-|---|---|---|---|
-| Domain | <name>.dev | ≈ $12–15 / year | Home of the website and dashboard. |
-| Database + login | Supabase **Pro** (the existing `shipcheck-app` project) | ≈ $25 / month | Free projects pause when idle and have no backups. |
-| Dashboard hosting | **Railway** (one always-on server) | ≈ $5 / month plus usage | Build uploads go up to 500 MB. Vercel caps uploads at 4.5 MB, so it would need a different upload design first. |
-| Sign-up emails | **Resend** connected to Supabase | free up to 3,000 / month (100 / day) | Supabase's built-in mailer only sends to your own team. |
-| AI for "Explain & fix" | OpenAI-compatible provider (runcrate free tier) or Claude | free to start | Already supported. Pass/fail never uses AI. |
-| npm account | for `npx <name>` | free | How developers install the CLI. |
-| GitHub organization | for the public Action repo | free | Needed for the GitHub Marketplace listing. |
-| Payments (Phase 7) | Stripe | 2.9% + 30¢ per charge | On hold. Launch free first, add paid plans once people use it. |
+Everything except the domain can run free. A domain costs about $10–15 a year and is worth it: email providers need one to send sign-up emails.
 
-**Monthly total at launch: about $30, plus the domain.**
+| Piece | Free option | Limits to know |
+|---|---|---|
+| Website + dashboard | **Vercel Hobby** | Free plan is for non-commercial use: fine while the product is free, move to Pro ($20/mo) when paid plans start. Requests are capped at 4.5 MB, which is why builds will be scanned in the browser (next row). |
+| Build uploads | **Scan in the browser** (to build) | The scanner is pure TypeScript, so it can run on the user's computer. No upload limit and no server cost, and the build never leaves the user's machine. Only the results are saved. |
+| Database + login | **Supabase Free** (the existing project) | Pauses after 7 days with no activity; 500 MB database; no daily backups. Upgrade to Pro ($25/mo) when you have paying users. |
+| Sign-up emails | **Resend Free** | 3,000 emails/month, 100/day. Needs your domain. |
+| AI "Explain & fix" | runcrate free tier (OpenAI-compatible), or the built-in demo answers | Already supported. |
+| CLI | **npm** | Free. |
+| GitHub Action | **GitHub Marketplace** | Free; needs a public repository for the Action. |
+| Payments | Stripe (later, Phase 7) | No monthly fee; 2.9% + 30¢ per charge. |
+
+**Cost at launch: the domain only (about $10–15/year).** Paid upgrades come only once you have paying users.
 
 ## 2. Steps, in order
 
@@ -46,7 +52,7 @@ Before you commit to a name, run a quick trademark search (USPTO / EUIPO) or ask
 | 4 | Create the npm account and the GitHub organization (both free, both with 2-factor login). | You |
 | 5 | Get the CLI ready to publish (package details, README for npm). Put the GitHub Action in its own public repository, ready for the Marketplace. The scanner, CLI and Action are open source (MIT), as the strategy says; the dashboard stays private. | Me |
 | 6 | Publish to npm and the Marketplace (one command each once you're signed in; I can walk you through it). | You, with me |
-| 7 | Add hosting config for Railway. Upgrade Supabase to Pro. Connect Resend. Set the live settings from `docs/PRE-LAUNCH.md`. | You make the accounts and pay; I set them up |
+| 7 | Build in-browser scanning. Deploy to Vercel. Connect Resend to Supabase. Set the live settings from `docs/PRE-LAUNCH.md`. | You make the (free) accounts; I set them up |
 | 8 | Clean the test data (`docs/PRE-LAUNCH.md` step 1). Do a full test in the browser on the live address. | Me |
 | 9 | Launch week (see below). | You post; I draft |
 | 10 | After the first users: Phase 7 (paid plans and alerts). | Later |
