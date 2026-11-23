@@ -10,8 +10,8 @@ import { findAppBundles, parseMacApp } from "./mac-app.js";
  * (Distribution + one or more "<name>.pkg/" folders). Each Payload is a gzip-compressed cpio
  * archive of the files to install; the app inside is parsed like any .app bundle.
  */
-export function parsePkg(path: string, opts: { distribution?: MacDistribution } = {}): AppFacts[] {
-  const xar = new XarArchive(readFileSync(path));
+export function parsePkg(path: string, opts: { distribution?: MacDistribution; buf?: Buffer } = {}): AppFacts[] {
+  const xar = new XarArchive(opts.buf ?? readFileSync(path));
   const payloads = xar.files.filter((f) => /(^|\/)Payload$/.test(f.path) && f.type === "file").map((f) => f.path);
   if (!payloads.length) throw new Error("This .pkg has no Payload (it may be a metapackage or a receipt-only package)");
   const hasScripts = xar.files.some((f) => /(^|\/)Scripts$/.test(f.path));

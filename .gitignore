@@ -9,3 +9,6 @@ dist/
 
 # GitHub Actions run the committed bundle
 !packages/action/dist/
+
+# Built from packages/core (in-browser scanner)
+apps/web/public/okayed-scanner.js

@@ -17,7 +17,7 @@ What's in it today:
 | Phase 5 | 2 scan outcomes. The landing page shows "Caught 1 of the last 2" from these. |
 | Phase 6 | Receipts Demo (Phase 6), Run Tracker (Phase 6), one store declaration each |
 | Phase 8 | com.example.storybook (2 Flutter .aab uploads) |
-| Phase 9 | org.p0deje.Maccy (3 Mac uploads) |
+| Phase 9 | org.p0deje.Maccy (4 Mac uploads), dev.zed.Zed (1 browser scan) |
 
 Phase 5 also added two rows outside the org: one approved public rejection story (from
 microsoftconnect/ms-intune-app-sdk-ios#713) and a rule spec `IOS-ENT-001`. Keep them if you want the
@@ -51,8 +51,8 @@ delete the user in Supabase → Authentication, if no one should keep using it.
 
 - **Sign-up emails.** Supabase's built-in mailer only sends to the project team. Real users need an SMTP
   provider (e.g. Resend or Postmark) under Supabase → Authentication → SMTP.
-- **Hosting** for `apps/web` (e.g. Vercel). The upload route streams files up to 500 MB, so pick a plan whose
-  request size and time limits allow that, or lower `MAX_BINARY_BYTES`.
+- **Hosting** for `apps/web` (e.g. Vercel's free plan). Builds dropped into the dashboard are scanned in the
+  browser and only the results (a few KB) are sent, so the 4.5 MB request limit doesn't matter.
 - **The paused, unused Supabase project `shipcheck`** (`wpqmmbxjpornrulhfnwt`). It is safe to delete once you agree.
 - **Billing and alerts (Phase 7)**: Stripe plans and email/Slack alerts. On hold for now.
 

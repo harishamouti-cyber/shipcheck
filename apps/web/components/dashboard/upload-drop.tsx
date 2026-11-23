@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { FileUp, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { scanInBrowser } from "@/lib/browser-scan";
 
 type Status = { kind: "idle" } | { kind: "uploading"; name: string; pct: number } | { kind: "scanning"; name: string } | { kind: "error"; message: string };
 
@@ -25,31 +26,34 @@ export function UploadDrop({ orgId }: { orgId: string }) {
   const [distribution, setDistribution] = useState<Distribution>("auto");
   const busy = status.kind === "uploading" || status.kind === "scanning";
 
-  function send(file: File) {
+  async function send(file: File) {
     const lower = file.name.toLowerCase();
     if (!EXTS.some((ext) => lower.endsWith(ext)))
       return setStatus({ kind: "error", message: `${file.name} isn't an .ipa, .apk, .aab, zipped Mac app or .pkg file. For a Mac .app, right-click it and choose Compress first.` });
     if (file.size > MAX) return setStatus({ kind: "error", message: "That file is larger than 500 MB." });
 
-    // XHR, not fetch: it reports upload progress.
-    const xhr = new XMLHttpRequest();
-    const dist = distribution !== "auto" && (lower.endsWith(".zip") || lower.endsWith(".pkg")) ? `&distribution=${distribution}` : "";
-    xhr.open("POST", `/api/scans/binary?org=${encodeURIComponent(orgId)}${dist}`);
-    xhr.setRequestHeader("content-type", "application/octet-stream");
-    xhr.setRequestHeader("x-filename", encodeURIComponent(file.name));
-    xhr.upload.onprogress = (e) => e.lengthComputable && setStatus({ kind: "uploading", name: file.name, pct: Math.round((e.loaded / e.total) * 100) });
-    xhr.upload.onload = () => setStatus({ kind: "scanning", name: file.name });
-    xhr.onerror = () => setStatus({ kind: "error", message: "The upload was interrupted. Check your connection and try again." });
-    xhr.onload = () => {
-      let body: { error?: string; scans?: { url: string }[] } = {};
-      try {
-        body = JSON.parse(xhr.responseText);
-      } catch {}
-      if (xhr.status === 201 && body.scans?.[0]) router.push(body.scans[0].url);
-      else setStatus({ kind: "error", message: body.error ?? `Upload failed (${xhr.status}).` });
-    };
-    setStatus({ kind: "uploading", name: file.name, pct: 0 });
-    xhr.send(file);
+    // The build is checked here, in a background worker: the file itself never leaves this computer.
+    setStatus({ kind: "scanning", name: file.name });
+    let reports;
+    try {
+      const mac = lower.endsWith(".zip") || lower.endsWith(".pkg");
+      reports = await scanInBrowser(file, mac && distribution !== "auto" ? distribution : undefined);
+    } catch (e) {
+      return setStatus({ kind: "error", message: `Could not read ${file.name}: ${(e as Error).message}` });
+    }
+    setStatus({ kind: "uploading", name: file.name, pct: 100 });
+    try {
+      const res = await fetch(`/api/scans/report?org=${encodeURIComponent(orgId)}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reports }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { error?: string; scans?: { url: string }[] };
+      if (res.status === 201 && body.scans?.[0]) router.push(body.scans[0].url);
+      else setStatus({ kind: "error", message: body.error ?? `Saving the results failed (${res.status}).` });
+    } catch {
+      setStatus({ kind: "error", message: "Couldn't reach the dashboard to save the results. Check your connection and try again." });
+    }
   }
 
   return (
@@ -95,7 +99,7 @@ export function UploadDrop({ orgId }: { orgId: string }) {
             <Loader2 className="mx-auto size-7 animate-spin text-ink-2" />
             <p className="mt-4 truncate text-[16px] font-bold">{status.name}</p>
             <p className="mt-1 text-[14.5px] text-ink-2">
-              {status.kind === "uploading" ? `Uploading… ${status.pct}%` : "Scanning on the server. The file is deleted as soon as this finishes."}
+              {status.kind === "uploading" ? "Saving the results…" : "Checking it on this computer. The file isn't uploaded."}
             </p>
             <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-paper-2">
               <div
@@ -134,7 +138,7 @@ export function UploadDrop({ orgId }: { orgId: string }) {
       )}
       <p className="mt-5 flex items-start gap-2 text-[14px] text-ink-2">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-green-text" />
-        Your build is written to a private temporary folder, scanned, and deleted before the results page opens. Only the findings are kept.
+        Your build is checked right here in your browser and never leaves your computer. Only the results are saved to the dashboard.
       </p>
     </div>
   );

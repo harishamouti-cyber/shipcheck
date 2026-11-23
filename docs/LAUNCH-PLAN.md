@@ -24,7 +24,7 @@ Everything except the domain can run free. A domain costs about $10–15 a year 
 | Piece | Free option | Limits to know |
 |---|---|---|
 | Website + dashboard | **Vercel Hobby** | Free plan is for non-commercial use: fine while the product is free, move to Pro ($20/mo) when paid plans start. Requests are capped at 4.5 MB, which is why builds will be scanned in the browser (next row). |
-| Build uploads | **Scan in the browser** (to build) | The scanner is pure TypeScript, so it can run on the user's computer. No upload limit and no server cost, and the build never leaves the user's machine. Only the results are saved. |
+| Build uploads | **Scan in the browser** (built ✓) | The scanner is pure TypeScript, so it can run on the user's computer. No upload limit and no server cost, and the build never leaves the user's machine. Only the results are saved. |
 | Database + login | **Supabase Free** (the existing project) | Pauses after 7 days with no activity; 500 MB database; no daily backups. Upgrade to Pro ($25/mo) when you have paying users. |
 | Sign-up emails | **Resend Free** | 3,000 emails/month, 100/day. Needs your domain. |
 | AI "Explain & fix" | runcrate free tier (OpenAI-compatible), or the built-in demo answers | Already supported. |
@@ -44,7 +44,7 @@ Everything except the domain can run free. A domain costs about $10–15 a year 
 | 4 | Create the npm account and the GitHub organization (both free, both with 2-factor login). | You |
 | 5 | Get the CLI ready to publish (package details, README for npm). Put the GitHub Action in its own public repository, ready for the Marketplace. The scanner, CLI and Action are open source (MIT), as the strategy says; the dashboard stays private. | Me |
 | 6 | Publish to npm and the Marketplace (one command each once you're signed in; I can walk you through it). | You, with me |
-| 7 | Build in-browser scanning. Deploy to Vercel. Connect Resend to Supabase. Set the live settings from `docs/PRE-LAUNCH.md`. | You make the (free) accounts; I set them up |
+| 7 | In-browser scanning is built. Deploy to Vercel. Connect Resend to Supabase. Set the live settings from `docs/PRE-LAUNCH.md`. | You make the (free) accounts; I set them up |
 | 8 | Clean the test data (`docs/PRE-LAUNCH.md` step 1). Do a full test in the browser on the live address. | Me |
 | 9 | Launch week (see below). | You post; I draft |
 | 10 | After the first users: Phase 7 (paid plans and alerts). | Later |
