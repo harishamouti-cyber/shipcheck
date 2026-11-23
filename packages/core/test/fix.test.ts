@@ -101,7 +101,7 @@ describe("shipcheck fix", () => {
   it("creates the privacy manifest with the used required-reason categories and adds it to the Xcode target", () => {
     const dir = copy("ios-fail");
     writeFileSync(join(dir, "Demo.xcodeproj", "project.pbxproj"), PBX);
-    const [{ facts, report }] = scan(dir);
+    const { facts, report } = scan(dir)[0]!;
     expect(report.findings.map((f) => f.ruleId)).toEqual(expect.arrayContaining(["IOS-PRIV-001", "IOS-PRIV-002"]));
     const plan = planFixes(facts, report);
     expect(plan.actions.map((a) => `${a.kind}:${a.file}`)).toEqual(["create:Demo/PrivacyInfo.xcprivacy", "edit:Demo.xcodeproj/project.pbxproj"]);
@@ -124,7 +124,7 @@ describe("shipcheck fix", () => {
 
   it("says how to add the file by hand when the project file isn't one it can edit safely", () => {
     const dir = copy("ios-fail"); // hand-written project.pbxproj without groups
-    const [{ facts, report }] = scan(dir);
+    const { facts, report } = scan(dir)[0]!;
     const plan = planFixes(facts, report);
     expect(plan.actions).toHaveLength(1);
     expect(plan.actions[0]!.notes.join("\n")).toMatch(/Add PrivacyInfo\.xcprivacy to your app target in Xcode/);
@@ -133,7 +133,7 @@ describe("shipcheck fix", () => {
 
   it("adds missing foreground-service permissions to AndroidManifest.xml", () => {
     const dir = copy("android-fail");
-    const [{ facts, report }] = scan(dir);
+    const { facts, report } = scan(dir)[0]!;
     const plan = planFixes(facts, report);
     const a = plan.actions.find((x) => x.ruleId === "AND-FGS-001")!;
     expect(a.content).toContain('<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />');
@@ -145,7 +145,7 @@ describe("shipcheck fix", () => {
   });
 
   it("does nothing on a clean project", () => {
-    const [{ facts, report }] = scan(join(FIX, "ios-pass"));
+    const { facts, report } = scan(join(FIX, "ios-pass"))[0]!;
     expect(planFixes(facts, report)).toEqual({ actions: [], manual: [] });
   });
 });
