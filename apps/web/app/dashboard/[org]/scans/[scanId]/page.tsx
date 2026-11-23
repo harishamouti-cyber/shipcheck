@@ -4,7 +4,7 @@ import { ArrowDownRight, ArrowUpRight, ChevronRight, CircleAlert } from "lucide-
 import { getOrg, getScan, listRejections, safeHttpsUrl, type FindingRow, type Severity } from "@/lib/data";
 import { getScanOutcome } from "@/lib/learning/data";
 import { OutcomeForm } from "@/components/dashboard/outcome-form";
-import { PLATFORM_LABEL, SOURCE_LABEL, fullDate } from "@/lib/format";
+import { DISTRIBUTION_LABEL, PLATFORM_LABEL, SOURCE_LABEL, fullDate } from "@/lib/format";
 import { ControlStrip, RegMark, SEVERITY, SeverityMark, VerdictStamp } from "@/components/proof/marks";
 import { Score } from "@/components/dashboard/score";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,7 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
   const hidden = new Set<string>(Object.values(NO_DECLARATION));
   const notAudited = scan.not_audited.filter((n) => !hidden.has(n));
   // Declaration mismatches are worked out live (the declaration can change after the scan).
-  const declMismatches = dataUse && declaration ? compareDeclaration(dataUse, rowToDeclaration(declaration)) : [];
+  const declMismatches = scan.distribution !== "direct" && dataUse && declaration ? compareDeclaration(dataUse, rowToDeclaration(declaration)) : [];
   const declBlockers = declMismatches.filter((m) => m.severity === "blocker").length;
   // Score and stamp include them, scored exactly like any other finding.
   const shown = declMismatches.length
@@ -55,6 +55,7 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
     ["Branch", scan.branch ?? "—"],
     ["Repository", scan.repo ?? "—"],
     ["Build", [scan.input_kind, scan.framework !== "native" ? scan.framework : null, scan.module].filter(Boolean).join(" · ") || "—"],
+    ...(app.platform === "macos" ? [["Rules for", DISTRIBUTION_LABEL[scan.distribution ?? "app-store"] ?? "Mac App Store"] as [string, React.ReactNode]] : []),
     ["App version", scan.app_version ?? "—"],
     ["Scanned", fullDate(scan.scanned_at)],
     ["ShipCheck", scan.tool_version ? `v${scan.tool_version}` : "—"],
@@ -128,7 +129,8 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
         </section>
       )}
 
-      <DeclarationCheck slug={slug} app={app} dataUse={dataUse} declaration={declaration} />
+      {/* Apps shipped outside the Mac App Store have no App Store privacy label to compare. */}
+      {scan.distribution !== "direct" && <DeclarationCheck slug={slug} app={app} dataUse={dataUse} declaration={declaration} />}
 
       {/* jump bar */}
       {groups.length > 0 && (
