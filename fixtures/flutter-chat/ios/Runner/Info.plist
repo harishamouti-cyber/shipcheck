@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+<key>NSCameraUsageDescription</key><string>Take a photo so we can turn it into a bedtime story.</string>
+<key>NSPhotoLibraryUsageDescription</key><string>Pick a photo from your library to turn it into a bedtime story.</string>
+<key>ITSAppUsesNonExemptEncryption</key><false/>
+</dict></plist>

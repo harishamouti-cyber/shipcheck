@@ -18,8 +18,8 @@ export function UploadDrop({ orgId }: { orgId: string }) {
 
   function send(file: File) {
     const lower = file.name.toLowerCase();
-    if (!lower.endsWith(".ipa") && !lower.endsWith(".apk"))
-      return setStatus({ kind: "error", message: `${file.name} isn't an .ipa or .apk. (.aab support is coming; build a universal APK for now.)` });
+    if (![".ipa", ".apk", ".aab"].some((ext) => lower.endsWith(ext)))
+      return setStatus({ kind: "error", message: `${file.name} isn't an .ipa, .apk or .aab file.` });
     if (file.size > MAX) return setStatus({ kind: "error", message: "That file is larger than 500 MB." });
 
     // XHR, not fetch: it reports upload progress.
@@ -78,7 +78,7 @@ export function UploadDrop({ orgId }: { orgId: string }) {
         ) : (
           <>
             <FileUp className="size-8 text-ink-3" />
-            <p className="mt-4 text-[18px] font-bold">Drop an .ipa or .apk here</p>
+            <p className="mt-4 text-[18px] font-bold">Drop an .ipa, .apk or .aab here</p>
             <p className="mt-1 text-[14.5px] text-ink-2">Up to 500 MB. The app is added to this organization on its first scan.</p>
             <Button type="button" variant="outline" className="mt-6" onClick={() => input.current?.click()}>
               Choose a file
@@ -86,9 +86,9 @@ export function UploadDrop({ orgId }: { orgId: string }) {
             <input
               ref={input}
               type="file"
-              accept=".ipa,.apk"
+              accept=".ipa,.apk,.aab"
               className="sr-only"
-              aria-label="Choose an .ipa or .apk"
+              aria-label="Choose an .ipa, .apk or .aab file"
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) send(f);

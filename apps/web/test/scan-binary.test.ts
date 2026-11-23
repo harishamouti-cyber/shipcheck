@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
-import { buildZip, plistXml } from "../../../packages/core/test/builders";
+import { buildProtoXml, buildZip, plistXml } from "../../../packages/core/test/builders";
 import { BinaryScanError, scanUploadedBinary } from "../lib/scan-binary";
 
-/** Browser .ipa/.apk upload: scanned on the server, then deleted (spec §12). */
+/** Browser .ipa/.apk/.aab upload: scanned on the server, then deleted (spec §12). */
 
 const stream = (buf: Buffer, chunk = 64 * 1024) =>
   new ReadableStream<Uint8Array>({
@@ -33,6 +33,25 @@ describe("scanUploadedBinary", () => {
     expect(existsSync(deleted)).toBe(false);
   });
 
+  it("scans an Android App Bundle (.aab) and deletes it afterwards", async () => {
+    let deleted = "";
+    const aab = buildZip([
+      {
+        name: "base/manifest/AndroidManifest.xml",
+        data: buildProtoXml({
+          tag: "manifest",
+          attrs: { package: "com.example.bundle", versionName: "3.0" },
+          children: [{ tag: "uses-sdk", attrs: { minSdkVersion: 24, targetSdkVersion: 34 } }, { tag: "application" }],
+        }),
+      },
+    ]);
+    const reports = await scanUploadedBinary(stream(aab), "app-release.aab", { onDeleted: (p) => (deleted = p) });
+    expect(reports[0]!.facts).toMatchObject({ platform: "android", inputKind: "aab", bundleId: "com.example.bundle", version: "3.0" });
+    expect(reports[0]!.findings.map((f) => f.ruleId)).toContain("AND-SDK-001");
+    expect(deleted).toMatch(/upload\.aab$/);
+    expect(existsSync(deleted)).toBe(false);
+  });
+
   it("deletes the file even when it can't be parsed", async () => {
     let deleted = "";
     const err = await scanUploadedBinary(stream(Buffer.from("not a zip at all")), "broken.apk", { onDeleted: (p) => (deleted = p) }).catch((e) => e);
@@ -49,7 +68,7 @@ describe("scanUploadedBinary", () => {
   });
 
   it("rejects other file types without writing anything", async () => {
-    const err = await scanUploadedBinary(stream(Buffer.from("x")), "app.aab").catch((e) => e);
+    const err = await scanUploadedBinary(stream(Buffer.from("x")), "app.xapk").catch((e) => e);
     expect((err as BinaryScanError).status).toBe(415);
     const empty = await scanUploadedBinary(stream(Buffer.alloc(0)), "app.ipa").catch((e) => e);
     expect((empty as BinaryScanError).status).toBe(400);

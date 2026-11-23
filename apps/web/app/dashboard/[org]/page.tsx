@@ -60,7 +60,7 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
           </div>
           <div className="bg-sheet p-6">
             <h2 className="text-[16px] font-bold">Drop in a build</h2>
-            <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">Upload an .ipa or .apk. It&apos;s scanned on the server and deleted right after.</p>
+            <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">Upload an .ipa, .apk or .aab. It&apos;s scanned on the server and deleted right after.</p>
             <Button asChild variant="outline" size="sm" className="mt-5">
               <Link href={`/dashboard/${slug}/upload`}><Upload /> Upload a build</Link>
             </Button>

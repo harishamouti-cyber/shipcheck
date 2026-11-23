@@ -7,7 +7,7 @@ branding:
 
 inputs:
   path:
-    description: "Project folder (Xcode, Android, Flutter, React Native), .ipa or .apk, relative to the repo root."
+    description: "Project folder (Xcode, Android, Flutter, React Native, Expo), .ipa, .apk or .aab, relative to the repo root."
     default: "."
   platform:
     description: "Only scan one side of a cross-platform repo: ios or android."

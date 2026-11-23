@@ -18,15 +18,16 @@ export class BinaryScanError extends Error {
 }
 
 /** Which archive this upload is, from its file name. */
-export function binaryKind(filename: string): "ipa" | "apk" | null {
+export function binaryKind(filename: string): "ipa" | "apk" | "aab" | null {
   const lower = filename.toLowerCase();
   if (lower.endsWith(".ipa")) return "ipa";
   if (lower.endsWith(".apk")) return "apk";
+  if (lower.endsWith(".aab")) return "aab";
   return null;
 }
 
 /**
- * Stream an uploaded .ipa/.apk to a private temp folder, scan it, and delete it.
+ * Stream an uploaded .ipa/.apk/.aab to a private temp folder, scan it, and delete it.
  * The binary never outlives this call: it is removed in `finally`, whether the scan
  * succeeds, fails, or the upload is cut off (spec §12: keep only findings).
  */
@@ -36,7 +37,7 @@ export async function scanUploadedBinary(
   opts: { maxBytes?: number; onDeleted?: (path: string) => void } = {},
 ): Promise<ScanReport[]> {
   const kind = binaryKind(filename);
-  if (!kind) throw new BinaryScanError("Upload an .ipa or .apk file. (.aab support is coming; build a universal APK for now.)", 415);
+  if (!kind) throw new BinaryScanError("Upload an .ipa, .apk or .aab file.", 415);
   if (!body) throw new BinaryScanError("The upload was empty.", 400);
   const max = opts.maxBytes ?? MAX_BINARY_BYTES;
 
@@ -61,7 +62,7 @@ export async function scanUploadedBinary(
         return { ...report, facts: { ...report.facts, root: filename.slice(0, 200) } };
       });
     } catch (e) {
-      throw new BinaryScanError(`Could not read this ${kind.toUpperCase()}: ${(e as Error).message}`, 422);
+      throw new BinaryScanError(`Could not read this .${kind} file: ${(e as Error).message}`, 422);
     }
   } finally {
     await rm(dir, { recursive: true, force: true });

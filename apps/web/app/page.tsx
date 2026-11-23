@@ -88,7 +88,7 @@ export default async function Landing() {
               Pull a proof before you ship.
             </h1>
             <p className="mt-7 max-w-[34rem] text-[19px] leading-[1.5] text-cyan-ink">
-              ShipCheck reads your Xcode or Gradle project, .ipa or .apk the way App Review will, and marks every rejection risk
+              ShipCheck reads your Xcode, Gradle, Flutter or Expo project, .ipa, .apk or .aab the way App Review will, and marks every rejection risk
               at the exact file and line. Plain code rules decide, not AI.
             </p>
             <div id="run" className="mt-9 flex max-w-[34rem] scroll-mt-24 flex-col gap-3 sm:flex-row">
@@ -212,7 +212,7 @@ export default async function Landing() {
             </div>
             <div className="bg-ink p-7">
               <h3 className="text-[19px] font-bold">Team dashboard</h3>
-              <p className="mt-2 text-[15px] leading-[1.55] text-white/70">Scan history for every app and client, or drop in an .ipa or .apk to scan it here.</p>
+              <p className="mt-2 text-[15px] leading-[1.55] text-white/70">Scan history for every app and client, or drop in an .ipa, .apk or .aab to scan it here.</p>
               <ul className="mt-6 space-y-2.5 text-[15px]">
                 {["Organizations with owner, admin and member roles", "API tokens for CI uploads", "Binaries deleted right after the scan"].map((t) => (
                   <li key={t} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-cyan" />{t}</li>

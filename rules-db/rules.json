@@ -29,6 +29,19 @@
     "enabled": true
   },
   {
+    "id": "IOS-PERM-003",
+    "platform": "apple",
+    "title": "Purpose string for a resource the app doesn't seem to use",
+    "guideline": "Apple 5.1.1(iii) Data Minimization",
+    "severity": "info",
+    "confidence": "likely",
+    "fix": "If no feature uses this resource, delete the purpose string (for Expo, set the plugin option to false, e.g. microphonePermission: false). Reviewers ask about permissions that don't match a feature. If an SDK or plugin does use it, keep the key and make sure its text explains that feature.",
+    "sourceUrl": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage",
+    "lastVerified": "2026-11-23",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
     "id": "IOS-PRIV-001",
     "platform": "apple",
     "title": "App has no privacy manifest (PrivacyInfo.xcprivacy)",
@@ -73,6 +86,71 @@
     "fix": "Update the SDK to a version that includes PrivacyInfo.xcprivacy (and a signature if it's a binary framework). Most popular SDKs added one in 2024. If none exists, replace the SDK.",
     "sourceUrl": "https://developer.apple.com/support/third-party-SDK-requirements",
     "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-PRIV-004",
+    "platform": "apple",
+    "title": "Tracking SDK without App Tracking Transparency set up",
+    "guideline": "Apple 5.1.2(i) / App Tracking Transparency",
+    "severity": "warning",
+    "confidence": "likely",
+    "fix": "If the app uses these SDKs for personalised ads, ad measurement or sharing data with data brokers, add NSUserTrackingUsageDescription, call ATTrackingManager.requestTrackingAuthorization before tracking, and set NSPrivacyTracking = true with NSPrivacyTrackingDomains in PrivacyInfo.xcprivacy. If you only use them without tracking (e.g. non-personalised ads, deep links), turn tracking off in the SDK and you can ignore this.",
+    "sourceUrl": "https://developer.apple.com/app-store/user-privacy-and-data-use/",
+    "lastVerified": "2026-11-23",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-PRIV-005",
+    "platform": "apple",
+    "title": "Data the build collects is missing from the App Store privacy label",
+    "guideline": "Apple 5.1.2 / App Privacy details",
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "In App Store Connect open your app → App Privacy, add each missing data type with its purpose (and whether it's linked to the user or used for tracking), then publish the label. If an SDK collects it, check the SDK's privacy manifest or docs for the right answers. Or stop collecting it.",
+    "sourceUrl": "https://developer.apple.com/app-store/app-privacy-details/",
+    "lastVerified": "2026-11-23",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-ACCT-001",
+    "platform": "apple",
+    "title": "Account creation without in-app account deletion",
+    "guideline": "Apple 5.1.1(v)",
+    "severity": "warning",
+    "confidence": "likely",
+    "fix": "Add a clear \"Delete account\" option in the app (usually in Settings or Profile) that deletes the account and its personal data, not just deactivates it. You may link straight to a web page that finishes the deletion. If people sign in with Apple, also revoke their tokens with the Sign in with Apple REST API.",
+    "sourceUrl": "https://developer.apple.com/support/offering-account-deletion-in-your-app/",
+    "lastVerified": "2026-11-23",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-LOGIN-001",
+    "platform": "apple",
+    "title": "Social login without an equivalent privacy-focused login",
+    "guideline": "Apple 4.8 Login Services",
+    "severity": "warning",
+    "confidence": "likely",
+    "fix": "Offer Sign in with Apple (or another login that only collects name and email, lets people hide their email, and doesn't track for ads without consent) next to the social login buttons. Not needed if the app only uses your own accounts, is an education/enterprise app using existing org accounts, uses a government ID, or is a client for that third-party service.",
+    "sourceUrl": "https://developer.apple.com/app-store/review/guidelines/#login-services",
+    "lastVerified": "2026-11-23",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-AI-001",
+    "platform": "apple",
+    "title": "Data sent to a third-party AI without a consent screen",
+    "guideline": "Apple 5.1.2(i)",
+    "severity": "warning",
+    "confidence": "likely",
+    "fix": "Before the first request, show a screen that names the AI provider, says what is sent (text, photos, voice…), and asks people to agree; remember their answer and let them change it. Mention the provider in your privacy policy and privacy label. Calling the provider from your own server also keeps the API key out of the app.",
+    "sourceUrl": "https://developer.apple.com/app-store/review/guidelines/#data-use-and-sharing",
+    "lastVerified": "2026-11-23",
     "times_seen": 0,
     "enabled": true
   },
@@ -158,6 +236,19 @@
     "enabled": true
   },
   {
+    "id": "AND-PERM-002",
+    "platform": "android",
+    "title": "Permission declared but not used",
+    "guideline": "Play: Permissions and APIs that access sensitive information",
+    "severity": "info",
+    "confidence": "likely",
+    "fix": "Remove the uses-permission line from AndroidManifest.xml if no current feature needs it (for Expo, remove it from android.permissions or add it to android.blockedPermissions). Play only allows sensitive permissions that current features need. Check first that an SDK doesn't rely on it.",
+    "sourceUrl": "https://support.google.com/googleplay/android-developer/answer/9888170",
+    "lastVerified": "2026-11-23",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
     "id": "AND-BILL-001",
     "platform": "android",
     "title": "Google Play Billing Library is too old",
@@ -186,6 +277,32 @@
     "fix": "Rebuild native code with NDK r28+ (16 KB alignment is the default) or add -Wl,-z,max-page-size=16384, upgrade SDKs that ship .so files, and use AGP 8.5.1+ so uncompressed libraries are zip-aligned at 16 KB. Verify with `zipalign -c -P 16 -v 4 app.apk`.",
     "sourceUrl": "https://developer.android.com/guide/practices/page-sizes",
     "lastVerified": "2026-11-22",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "AND-DS-001",
+    "platform": "android",
+    "title": "Data the build collects is missing from the Google Play Data safety form",
+    "guideline": "Play: User Data policy (Data safety section)",
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "In Play Console open App content → Data safety, add each missing data type (collected and/or shared, with its purposes), and submit the form. For SDKs, use the vendor's Data safety guidance. Or remove the SDK or permission.",
+    "sourceUrl": "https://support.google.com/googleplay/android-developer/answer/10787469",
+    "lastVerified": "2026-11-23",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "AND-AI-001",
+    "platform": "android",
+    "title": "Generative AI without an in-app way to report content",
+    "guideline": "Play: AI-Generated Content",
+    "severity": "warning",
+    "confidence": "likely",
+    "fix": "Add a \"Report\" or flag button on AI responses / generated images that sends the report to you without leaving the app, and use the reports to improve filtering. Not needed if AI only summarizes non-AI content or improves an existing feature (e.g. suggested email drafts).",
+    "sourceUrl": "https://support.google.com/googleplay/android-developer/answer/13985936",
+    "lastVerified": "2026-11-23",
     "times_seen": 0,
     "enabled": true
   }

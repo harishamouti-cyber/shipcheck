@@ -1,0 +1,9 @@
+PODS:
+  - FBSDKCoreKit (17.0.0)
+  - GoogleSignIn (7.1.0)
+
+DEPENDENCIES:
+  - FBSDKCoreKit
+  - GoogleSignIn
+
+COCOAPODS: 1.15.2

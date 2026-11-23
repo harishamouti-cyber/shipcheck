@@ -20,7 +20,7 @@ ShipCheck ${VERSION} — catch App Store & Google Play rejections before you sub
 Usage
   npx shipcheck [path] [options]
 
-  path            Project folder (Xcode, Android, Flutter, React Native), .ipa or .apk. Default: .
+  path            Project folder (Xcode, Android, Flutter, React Native, Expo), .ipa, .apk or .aab. Default: .
 
 Options
   -f, --format    text | json | markdown | sarif   (default: text)

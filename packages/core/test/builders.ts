@@ -99,3 +99,49 @@ export function writeTmp(path: string, buf: Buffer) {
 
 export const plistXml = (body: string) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict>${body}</dict></plist>`;
+
+// ---- protobuf XML (Android App Bundle manifests), aapt.pb.XmlNode
+
+function varint(n: number | bigint): Buffer {
+  let v = BigInt.asUintN(64, BigInt(n));
+  const out: number[] = [];
+  do {
+    let b = Number(v & 0x7fn);
+    v >>= 7n;
+    if (v) b |= 0x80;
+    out.push(b);
+  } while (v);
+  return Buffer.from(out);
+}
+const fieldLen = (no: number, data: Buffer) => Buffer.concat([varint((no << 3) | 2), varint(data.length), data]);
+const fieldVar = (no: number, v: number | bigint) => Buffer.concat([varint((no << 3) | 0), varint(v)]);
+const ANDROID_NS = "http://schemas.android.com/apk/res/android";
+
+/**
+ * Encode an element tree as aapt2 proto XML. Numbers become compiled int_decimal values,
+ * `0x…` strings become int_hexadecimal (flags), other strings stay raw.
+ */
+export function buildProtoXml(root: El): Buffer {
+  const element = (el: El): Buffer => {
+    const parts: Buffer[] = [fieldLen(3, Buffer.from(el.tag))];
+    for (const [k, v] of Object.entries(el.attrs ?? {})) {
+      const ns = k === "package" ? "" : ANDROID_NS;
+      const attr: Buffer[] = [];
+      if (ns) attr.push(fieldLen(1, Buffer.from(ns)));
+      attr.push(fieldLen(2, Buffer.from(k)));
+      if (typeof v === "number") {
+        attr.push(fieldLen(3, Buffer.from(String(v))));
+        attr.push(fieldLen(6, fieldLen(7, fieldVar(6, v)))); // Item.prim.int_decimal_value
+      } else if (/^0x[0-9a-f]+$/i.test(v)) {
+        attr.push(fieldLen(3, Buffer.from("flags")));
+        attr.push(fieldLen(6, fieldLen(7, fieldVar(7, parseInt(v, 16))))); // int_hexadecimal_value
+      } else {
+        attr.push(fieldLen(3, Buffer.from(v)));
+      }
+      parts.push(fieldLen(4, Buffer.concat(attr)));
+    }
+    for (const c of el.children ?? []) parts.push(fieldLen(5, fieldLen(1, element(c))));
+    return Buffer.concat(parts);
+  };
+  return fieldLen(1, element(root));
+}

@@ -15,7 +15,8 @@ export const IOS_PRIV_003: Rule = {
   lastVerified: VERIFIED,
   check(facts) {
     const ios = facts.ios;
-    if (!ios) return [];
+    // Expo managed: manifests are assembled at prebuild (listed in notAudited instead).
+    if (!ios || facts.inputKind === "expo-config") return [];
     const out: F[] = [];
     const unverifiable: { name: string; evidence: (typeof ios.linkedSdks)[number]["evidence"] }[] = [];
     for (const sdk of ios.linkedSdks) {

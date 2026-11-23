@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Snap Notes",
+    "version": "2.3.0",
+    "ios": {
+      "bundleIdentifier": "com.example.snapnotes",
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.example.snapnotes",
+      "permissions": ["ACCESS_FINE_LOCATION"]
+    },
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "Take photos of whiteboards so they're saved as notes." }],
+      ["expo-location", { "locationWhenInUsePermission": "Tag each note with your location so you can find it later." }],
+      ["expo-build-properties", { "android": { "targetSdkVersion": 35 } }]
+    ]
+  }
+}

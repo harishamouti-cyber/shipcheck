@@ -3,7 +3,8 @@ import { basename, dirname, join } from "node:path";
 import type { AppFacts, DetectedSdk, Evidence, Framework, PrivacyManifest } from "../types.js";
 import { exists, lineOf, readText, rel, walk } from "../util/fs.js";
 import { parsePlist, plistKeyLine } from "../util/plist.js";
-import { IOS_PROTECTED_RESOURCES } from "../knowledge/ios-resources.js";
+import { IOS_PROTECTED_RESOURCES, IOS_RESOURCE_HINTS } from "../knowledge/ios-resources.js";
+import { collectAppCode, crossPlatformDeps, readSources, scanPatterns, scanSignals } from "./app-code.js";
 import { REQUIRED_REASON_CATEGORIES } from "../knowledge/required-reason.js";
 import { findSignatureByNpm, findSignatureByPod, findSignatureByPub, findSignatureBySpm } from "../sdk-signatures.js";
 import { scanSources } from "./scan-code.js";
@@ -105,10 +106,26 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
     }
   }
 
-  if (framework === "flutter" || framework === "react-native") {
-    notAudited.push(`${framework === "flutter" ? "Dart" : "JavaScript"} code is not scanned for iOS API use; plugin permissions are inferred from dependencies.`);
+  // App code in the framework's own language (Dart for Flutter, JS/TS for React Native / Expo) plus UI strings.
+  const code = collectAppCode(root, framework, { iosDir });
+  const texts = readSources(root, code.files);
+  const crossTexts = texts.filter((t) => /\.(dart|[jt]sx?|mjs)$/.test(t.file));
+  if (crossTexts.length) {
+    for (const u of scanPatterns(crossTexts, Object.entries(IOS_RESOURCE_HINTS).map(([key, h]) => ({ key, patterns: h.crossPatterns })), "plugin")) {
+      if (usesProtectedResources.some((x) => x.key === u.key && x.origin !== "sdk")) continue;
+      // A Dart/JS call is stronger evidence than "this plugin can ask for it": replace the SDK hint.
+      for (let i = usesProtectedResources.length - 1; i >= 0; i--) if (usesProtectedResources[i]!.key === u.key) usesProtectedResources.splice(i, 1);
+      usesProtectedResources.push(u);
+    }
   }
-  if (!sources.length) notAudited.push("No Swift/Objective-C source files found to scan.");
+  const projectDir = framework === "native" ? iosDir : dirname(iosDir);
+  const allDeps = [...linkedSdks, ...(framework === "native" ? [] : crossPlatformDeps(root, projectDir).filter((d) => !linkedSdks.some((l) => l.name === d.name)))];
+  const signals = scanSignals(texts, allDeps, { searched: code.searched, entitlements });
+
+  if ((framework === "flutter" || framework === "react-native" || framework === "expo") && !crossTexts.length) {
+    notAudited.push(`No ${framework === "flutter" ? "Dart (lib/)" : "JavaScript/TypeScript"} app code was found; plugin permissions are inferred from dependencies only.`);
+  }
+  if (!sources.length && framework === "native") notAudited.push("No Swift/Objective-C source files found to scan.");
 
   const sdkroot = target?.settings.SDKROOT ?? (pbx?.match(/SDKROOT = (\w+);/)?.[1]);
   const isMac = sdkroot === "macosx";
@@ -118,6 +135,8 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
     platform: isMac ? "macos" : "ios",
     inputKind: "xcode-project",
     framework,
+    frameworkEvidence: frameworkEvidenceFor(root, framework),
+    signals,
     root,
     bundleId,
     version,
@@ -126,6 +145,7 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
     ios: {
       infoPlist,
       infoPlistPath: chosen ? rel(root, chosen) : undefined,
+      allDependencies: allDeps.map((d) => d.name),
       infoPlistKeyEvidence,
       privacyManifests,
       linkedSdks,
@@ -291,4 +311,12 @@ function isDir(p: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Evidence for the framework label of a project folder. */
+export function frameworkEvidenceFor(root: string, framework: Framework): Evidence | undefined {
+  if (framework === "flutter") return { file: "pubspec.yaml", detail: "Flutter project (pubspec.yaml)" };
+  if (framework === "react-native") return { file: "package.json", detail: "react-native dependency" };
+  if (framework === "expo") return { file: exists(join(root, "app.json")) ? "app.json" : "package.json", detail: "Expo project" };
+  return undefined;
 }

@@ -1,4 +1,5 @@
-import type { AppFacts, CodeUsage, DetectedSdk, PrivacyManifest } from "../types.js";
+import type { AppFacts, CodeUsage, DetectedSdk, Evidence, Framework, PrivacyManifest } from "../types.js";
+import { printableStrings, scanSignals, type TextSource } from "./app-code.js";
 import { ZipArchive } from "../util/zip.js";
 import { parsePlist } from "../util/plist.js";
 import { IOS_PROTECTED_RESOURCES } from "../knowledge/ios-resources.js";
@@ -80,10 +81,48 @@ export function parseIpa(path: string, zip = ZipArchive.fromFile(path)): AppFact
     notAudited.push("Main executable not found in the IPA; code usage was not scanned.");
   }
 
+  // ---- framework of the built app
+  const jsBundle = zip.get(`${appDir}main.jsbundle`);
+  const expoMarker = [`${appDir}EXConstants.bundle/app.config`, `${appDir}Expo.plist`, `${appDir}EXUpdates.bundle/app.manifest`].find((n) => zip.has(n));
+  let framework: Framework = "native";
+  let frameworkEvidence: Evidence | undefined;
+  if (fwNames.has("Flutter")) {
+    framework = "flutter";
+    frameworkEvidence = { file: `${appDir}Frameworks/Flutter.framework`, detail: "Flutter engine" };
+  } else if (expoMarker || bundleNames.has("EXConstants")) {
+    framework = "expo";
+    frameworkEvidence = { file: expoMarker ?? `${appDir}EXConstants.bundle`, detail: "Expo app config" };
+  } else if (jsBundle || bundleNames.has("hermes") || fwNames.has("hermes") || fwNames.has("hermesvm") || fwNames.has("React")) {
+    framework = "react-native";
+    frameworkEvidence = { file: jsBundle?.name ?? `${appDir}Frameworks/hermes.framework`, detail: "React Native" };
+  }
+
+  // ---- text to search for account, login and AI signals
+  const texts: TextSource[] = [];
+  const searched: string[] = [];
+  let budget = 96 * 1024 * 1024;
+  const addText = (name: string, label: string) => {
+    const e = zip.get(name);
+    if (!e || budget <= 0) return;
+    const t = printableStrings(zip.read(e), 6, budget);
+    budget -= t.length;
+    texts.push({ file: name, text: t, lines: false, code: false });
+    if (!searched.includes(label)) searched.push(label);
+  };
+  if (exeEntry) addText(exeEntry.name, "app binary strings");
+  if (jsBundle) addText(jsBundle.name, "JS bundle");
+  if (fwNames.has("App")) addText(`${appDir}Frameworks/App.framework/App`, "Dart AOT strings");
+  for (const e of zip.entries) {
+    if (e.name.startsWith(appDir) && /^[^/]+\.lproj\/[^/]+\.strings$/.test(e.name.slice(appDir.length))) addText(e.name, "UI strings");
+  }
+  const signals = scanSignals(texts, linkedSdks, { searched, entitlements, binary: true });
+
   return {
     platform: "ios",
     inputKind: "ipa",
-    framework: fwNames.has("Flutter") ? "flutter" : bundleNames.has("hermes") || fwNames.has("hermes") ? "react-native" : "native",
+    framework,
+    frameworkEvidence,
+    signals,
     root: path,
     bundleId: typeof infoPlist.CFBundleIdentifier === "string" ? infoPlist.CFBundleIdentifier : undefined,
     version: typeof infoPlist.CFBundleShortVersionString === "string" ? infoPlist.CFBundleShortVersionString : undefined,

@@ -187,6 +187,85 @@ const EXPLAIN: Record<string, Template> = {
     code: { language: "text", fileHint: "CMakeLists.txt", snippet: "target_link_options(native-lib PRIVATE \"-Wl,-z,max-page-size=16384\")" },
     caveats: "If the library comes from a third-party SDK, you can only fix it by upgrading that SDK.",
   },
+  "IOS-PERM-003": {
+    summary: "Info.plist has a purpose string for a resource that nothing in the app seems to use.",
+    why: "Apple asks apps to request only the data they need (Apple 5.1.1(iii)). Reviewers sometimes ask why a permission is there when no feature uses it.",
+    steps: [
+      "Search the project for the feature that would use this resource.",
+      "If none does, delete the key from Info.plist (for Expo, set the plugin option to false).",
+      "If an SDK or plugin does use it, keep the key and make its text describe that feature.",
+    ],
+    code: { language: "json", fileHint: "app.json", snippet: "[\"expo-camera\", { \"microphonePermission\": false }]" },
+    caveats: "This is a hint, not a rejection on its own: SDKs can ask for resources in ways ShipCheck can't see.",
+  },
+  "IOS-PRIV-004": {
+    summary: "An ads or attribution SDK that can track people is linked, but App Tracking Transparency isn't set up.",
+    why: "Apple requires the App Tracking Transparency prompt before tracking (Apple 5.1.2(i)), and counts an SDK that combines your users' data with other companies' data as tracking.",
+    steps: [
+      "Decide whether the app tracks (personalised ads, ad measurement, data brokers).",
+      "If it does: add NSUserTrackingUsageDescription and call requestTrackingAuthorization before the SDK starts.",
+      "Set NSPrivacyTracking to true and list NSPrivacyTrackingDomains in PrivacyInfo.xcprivacy.",
+      "If it doesn't: turn off tracking features in the SDK (e.g. non-personalised ads only).",
+    ],
+    code: { language: "swift", fileHint: "AppDelegate.swift", snippet: "ATTrackingManager.requestTrackingAuthorization { status in\n    // start the ads SDK with the user's choice\n}" },
+    caveats: "Ask after the app has shown some value, not on first launch.",
+  },
+  "IOS-ACCT-001": {
+    summary: "People can create an account in the app, but there's no way to delete it from inside the app.",
+    why: "Apple 5.1.1(v): apps that support account creation must let people start account deletion in the app. Deactivating isn't enough.",
+    steps: [
+      "Add a \"Delete account\" button in Settings or Profile.",
+      "Confirm once, then delete the account and its personal data on your server (or link straight to the web page that finishes it).",
+      "If people sign in with Apple, revoke their tokens with the Sign in with Apple REST API.",
+      "Tell subscribers that billing continues through Apple until they cancel.",
+    ],
+    code: { language: "swift", fileHint: "SettingsView.swift", snippet: "Button(\"Delete account\", role: .destructive) {\n    Task { try await api.deleteAccount() }\n}" },
+    caveats: "ShipCheck looks for deletion code and text; if yours is behind a web view, make sure reviewers can find it.",
+  },
+  "IOS-LOGIN-001": {
+    summary: "The app offers Google, Facebook or another social login, but no privacy-focused alternative like Sign in with Apple.",
+    why: "Apple 4.8: if a third-party login sets up the user's main account, an equivalent option must limit data to name and email, allow a private email, and not track for ads without consent.",
+    steps: [
+      "Add the Sign in with Apple capability to the app target.",
+      "Show the Sign in with Apple button next to the other login buttons, at the same size.",
+      "Create or link the account from the Apple ID credential on your server.",
+    ],
+    code: { language: "swift", fileHint: "SignInView.swift", snippet: "SignInWithAppleButton(.signIn) { request in\n    request.requestedScopes = [.fullName, .email]\n} onCompletion: { result in\n    // send the identity token to your server\n}" },
+    caveats: "Not needed if the app only uses your own accounts, is an education/enterprise app using existing org accounts, uses a government ID, or is a client for that service.",
+  },
+  "IOS-AI-001": {
+    summary: "The app sends data to a third-party AI service, but no screen asks people for permission first.",
+    why: "Apple 5.1.2(i): you must clearly say when personal data is shared with third parties, including third-party AI, and get explicit permission before doing so.",
+    steps: [
+      "Before the first AI request, show a short screen naming the provider and what is sent.",
+      "Ask people to agree, save the answer, and let them change it in Settings.",
+      "Add the provider to your privacy policy and App Store privacy label.",
+    ],
+    code: { language: "swift", fileHint: "AIConsentView.swift", snippet: "Text(\"Your messages are sent to OpenAI to write a reply.\")\nButton(\"I agree\") { aiConsent = true }" },
+    caveats: "Calling the AI provider from your own server also keeps the API key out of the app.",
+  },
+  "AND-PERM-002": {
+    summary: "The manifest declares a permission that no code or dependency in the app seems to use.",
+    why: "Google Play only allows sensitive permissions that current features need (Play: Permissions and APIs that access sensitive information).",
+    steps: [
+      "Search the code for the feature that would use the permission.",
+      "If none does, remove the uses-permission line (or use tools:node=\"remove\" if a library adds it).",
+      "For Expo, remove it from android.permissions or add it to android.blockedPermissions.",
+    ],
+    code: { language: "xml", fileHint: "AndroidManifest.xml", snippet: "<uses-permission\n    android:name=\"android.permission.READ_CONTACTS\"\n    tools:node=\"remove\" />" },
+    caveats: "Check that an SDK you ship doesn't rely on it before removing it.",
+  },
+  "AND-AI-001": {
+    summary: "The app uses generative AI, but people can't report offensive AI output from inside the app.",
+    why: "Google Play's AI-Generated Content policy requires in-app reporting or flagging of offensive AI content without leaving the app.",
+    steps: [
+      "Add a Report or flag button on each AI response or generated image.",
+      "Send the report (content id + reason) to your server without leaving the app.",
+      "Use reports to tune your prompts and content filters.",
+    ],
+    code: { language: "kotlin", fileHint: "ChatScreen.kt", snippet: "IconButton(onClick = { viewModel.report(message.id) }) {\n    Icon(Icons.Outlined.Flag, contentDescription = \"Report this response\")\n}" },
+    caveats: "Apps that only summarize non-AI content, or use AI to improve an existing feature, are out of scope for now.",
+  },
 };
 
 const GENERIC: Template = {

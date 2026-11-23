@@ -57,7 +57,7 @@ One job scans both `ios/` and `android/`. To get a comment per platform, use a m
 
 | Input | Default | Description |
 |---|---|---|
-| `path` | `.` | Project folder, `.ipa` or `.apk`, relative to the repo root |
+| `path` | `.` | Project folder, `.ipa`, `.apk` or `.aab`, relative to the repo root |
 | `platform` | | `ios` or `android` to scan one side only |
 | `fail-on` | `blocker` | `blocker`, `warning` or `never` |
 | `comment` | `true` | Post/update a PR comment |

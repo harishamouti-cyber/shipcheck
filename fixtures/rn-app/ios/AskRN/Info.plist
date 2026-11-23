@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+<key>NSCameraUsageDescription</key><string>Point the camera at a sign so we can translate it for you.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>Show translations of signs near where you are.</string>
+<key>ITSAppUsesNonExemptEncryption</key><false/>
+</dict></plist>

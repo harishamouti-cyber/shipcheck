@@ -10,11 +10,16 @@ function escProp(s: string): string {
 
 const LEVEL = { blocker: "error", warning: "warning", info: "notice" } as const;
 
+/** Built files (.ipa/.apk/.aab): their evidence paths point inside the archive, not at repo files. */
+export function isBuiltFile(r: ScanReport): boolean {
+  return r.facts.inputKind === "ipa" || r.facts.inputKind === "apk" || r.facts.inputKind === "aab";
+}
+
 /** Workflow commands that show findings inline on the PR diff. Only findings with a file are annotated. */
 export function annotations(reports: ScanReport[], max = 50): string[] {
   const out: string[] = [];
   for (const r of reports) {
-    const isArchive = r.facts.inputKind === "ipa" || r.facts.inputKind === "apk";
+    const isArchive = isBuiltFile(r);
     for (const f of r.findings) {
       const e = f.evidence.find((x) => x.file);
       if (!e?.file || isArchive) continue;
@@ -31,7 +36,7 @@ export function rebaseEvidence(reports: ScanReport[], prefix: string): ScanRepor
   if (!prefix || prefix === ".") return reports;
   const p = prefix.replace(/\/+$/, "");
   return reports.map((r) => {
-    if (r.facts.inputKind === "ipa" || r.facts.inputKind === "apk") return r;
+    if (isBuiltFile(r)) return r;
     return {
       ...r,
       findings: r.findings.map((f) => ({ ...f, evidence: f.evidence.map((e) => (e.file ? { ...e, file: `${p}/${e.file}` } : e)) })),

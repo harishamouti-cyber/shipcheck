@@ -4,7 +4,7 @@ import { BinaryScanError, scanUploadedBinary } from "@/lib/scan-binary";
 const json = (status: number, body: unknown) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
 /**
- * Browser upload of an .ipa/.apk. The raw file is the request body (no multipart buffering);
+ * Browser upload of an .ipa/.apk/.aab. The raw file is the request body (no multipart buffering);
  * it is scanned on the server and deleted before the response is sent. Only findings are stored.
  */
 export async function POST(request: Request) {

@@ -172,3 +172,29 @@ export const IOS_PROTECTED_RESOURCES: ProtectedResource[] = [
 ];
 
 export const ALL_USAGE_KEYS = new Set(IOS_PROTECTED_RESOURCES.flatMap((r) => r.keys).concat(["NSLocationAlwaysUsageDescription"]));
+
+/**
+ * Where else a resource can be requested from: Dart / JS plugin calls (Flutter, React Native, Expo)
+ * and dependency names that suggest a library asks for it. Used by IOS-PERM-003 so a purpose
+ * string isn't called unused when a plugin or SDK is the one asking.
+ */
+export const IOS_RESOURCE_HINTS: Record<string, { crossPatterns: RegExp[]; depHint: RegExp }> = {
+  camera: { crossPatterns: [/\bCameraController\s*\(/, /\bImageSource\.camera\b/, /\bavailableCameras\s*\(/, /\bMobileScanner\b/, /\brequestCameraPermission\w*\s*\(/, /\blaunchCamera(?:Async)?\s*\(/, /<Camera(?:View)?\b/, /\bPermission\.camera\b/, /\bPERMISSIONS\.IOS\.CAMERA\b/, /\buseCameraPermission\b/], depHint: /camera|scanner|barcode|qr|vision|mlkit|zxing|image_?picker|image-?picker|document-?scanner|avfoundation/i },
+  microphone: { crossPatterns: [/\bAudioRecorder\s*\(/, /\bFlutterSoundRecorder\b/, /\bSpeechToText\s*\(/, /\bAudio\.Recording\b/, /\brequestRecordingPermissionsAsync\b/, /\bVoice\.start\s*\(/, /\bPermission\.microphone\b/, /\bPERMISSIONS\.IOS\.MICROPHONE\b/, /\brecordAsync\s*\(/], depHint: /audio|record|voice|speech|microphone|\bmic\b|webrtc|agora|twilio|zoom|livekit|sound|video|call/i },
+  photos: { crossPatterns: [/\bPhotoManager\b/, /\bMediaLibrary\s*\.\s*\w+/, /\bCameraRoll\b/, /\bPermission\.photos\b/, /\bPERMISSIONS\.IOS\.PHOTO_LIBRARY\b/, /\bImageSource\.gallery\b/, /\blaunchImageLibrary(?:Async)?\s*\(/], depHint: /photo|image|gallery|media|picker|camera-?roll/i },
+  "photos-add": { crossPatterns: [/\bGallerySaver\b/, /\bImageGallerySaver\b/, /\bsaveToLibraryAsync\b/, /\bCameraRoll\s*\.\s*save\b/, /\bPermission\.photosAddOnly\b/, /\bPERMISSIONS\.IOS\.PHOTO_LIBRARY_ADD_ONLY\b/], depHint: /photo|image|gallery|media|saver|camera-?roll/i },
+  location: { crossPatterns: [/\bGeolocator\s*\.\s*\w+/, /\bgetCurrentPositionAsync\b/, /\bwatchPositionAsync\b/, /\brequestForegroundPermissionsAsync\b/, /\bGeolocation\s*\.\s*(?:getCurrentPosition|watchPosition|requestAuthorization)\b/, /\bnavigator\.geolocation\b/, /\bPermission\.location\w*\b/, /\bPERMISSIONS\.IOS\.LOCATION\w*\b/, /\bLocation\s*\(\s*\)\s*\.\s*\w+/], depHint: /locat|geo|maps?\b|map[-_]|gps|places?\b|mapbox|tracking/i },
+  "location-always": { crossPatterns: [/\brequestBackgroundPermissionsAsync\b/, /\bPermission\.locationAlways\b/, /\bPERMISSIONS\.IOS\.LOCATION_ALWAYS\b/, /\bstartLocationUpdatesAsync\b/, /\bLocationPermission\.always\b/], depHint: /locat|geo|gps|background-?geo|tracking/i },
+  contacts: { crossPatterns: [/\bFlutterContacts\b/, /\bContactsService\b/, /\bContacts\s*\.\s*(?:getAll|getContactsAsync|requestPermissionsAsync|addContact)\b/, /\bPermission\.contacts\b/, /\bPERMISSIONS\.IOS\.CONTACTS\b/], depHint: /contact|address-?book|phone-?book/i },
+  calendars: { crossPatterns: [/\bDeviceCalendarPlugin\b/, /\bCalendar\s*\.\s*(?:getCalendarsAsync|createEventAsync|requestCalendarPermissionsAsync)\b/, /\bRNCalendarEvents\b/, /\bPermission\.calendar\w*\b/, /\bPERMISSIONS\.IOS\.CALENDARS\w*\b/], depHint: /calendar|events?-?kit/i },
+  reminders: { crossPatterns: [/\brequestRemindersPermissionsAsync\b/, /\bPermission\.reminders\b/, /\bPERMISSIONS\.IOS\.REMINDERS\b/], depHint: /remind|calendar/i },
+  bluetooth: { crossPatterns: [/\bFlutterBluePlus\b/, /\bFlutterBlue\b/, /\bBleManager\b/, /\bFlutterReactiveBle\b/, /\bPermission\.bluetooth\w*\b/, /\bPERMISSIONS\.IOS\.BLUETOOTH\b/], depHint: /bluetooth|\bble\b|(?:^|[^a-z])ble[-_]|beacon|peripheral|nearby/i },
+  motion: { crossPatterns: [/\bPedometer\b/, /\bPermission\.sensors\b/, /\bPERMISSIONS\.IOS\.MOTION\b/, /\bDeviceMotion\b/], depHint: /pedometer|motion|activity-?recognition|step-?count|fitness|health|sensor/i },
+  health: { crossPatterns: [/\bHealth\s*\(\s*\)/, /\bHealthFactory\b/, /\bAppleHealthKit\b/, /\binitHealthKit\b/], depHint: /health|fitness/i },
+  speech: { crossPatterns: [/\bSpeechToText\s*\(/, /\bVoice\.start\s*\(/, /\bPermission\.speech\b/, /\bPERMISSIONS\.IOS\.SPEECH_RECOGNITION\b/, /\bExpoSpeechRecognition\w*\b/], depHint: /speech|voice|dictation/i },
+  faceid: { crossPatterns: [/\bLocalAuthentication\s*\(\s*\)/, /\bauthenticateAsync\b/, /\bReactNativeBiometrics\b/, /\bTouchID\b/, /\bPERMISSIONS\.IOS\.FACE_ID\b/, /\bbiometric\w*/i], depHint: /biometric|local.?auth|face.?id|touch.?id|keychain|passcode|secure-?store/i },
+  tracking: { crossPatterns: [/\bAppTrackingTransparency\s*\.\s*requestTrackingAuthorization\b/, /\brequestTrackingPermissionsAsync\b/, /\brequestTrackingPermission\b/, /\bPermission\.appTrackingTransparency\b/, /\bPERMISSIONS\.IOS\.APP_TRACKING_TRANSPARENCY\b/], depHint: /tracking|transparency|\batt\b|idfa|ads|admob|adjust|appsflyer|branch|facebook|fbsdk|singular|kochava|applovin|ironsource|unity-?ads|tiktok/i },
+  homekit: { crossPatterns: [], depHint: /homekit|home-?kit/i },
+  "media-library": { crossPatterns: [/\bOnAudioQuery\b/, /\bPermission\.mediaLibrary\b/, /\bPERMISSIONS\.IOS\.MEDIA_LIBRARY\b/], depHint: /music|media|audio|player|song|itunes/i },
+  nfc: { crossPatterns: [/\bNfcManager\b/, /\bFlutterNfcKit\b/], depHint: /nfc/i },
+};
