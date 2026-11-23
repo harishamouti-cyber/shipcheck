@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { cpSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { buildProtoXml, buildZip } from "../../core/test/builders";
 
@@ -86,5 +86,20 @@ describe("shipcheck CLI", () => {
     expect(existsSync(join(dir, "Demo", "PrivacyInfo.xcprivacy"))).toBe(true);
     const ids = JSON.parse(run(dir, "-f", "json").stdout).findings.map((f: { ruleId: string }) => f.ruleId);
     expect(ids).not.toContain("IOS-PRIV-002");
+  });
+
+  it("init writes a workflow with a matrix for multi-platform repos, and won't overwrite without --force", () => {
+    const dir = mkdtempSync(join(tmpdir(), "sc-init-"));
+    cpSync(join(FIX, "flutter-app"), dir, { recursive: true });
+    expect(run("init", dir).status).toBe(0);
+    const yml = readFileSync(join(dir, ".github", "workflows", "shipcheck.yml"), "utf8");
+    expect(yml).toMatch(/platform: \[ios, android\]/);
+    expect(yml).toContain("uses: shipcheck/action@v1");
+    expect(run("init", dir).stderr).toMatch(/already exists/);
+    expect(run("init", dir, "--force").status).toBe(0);
+    const mac = mkdtempSync(join(tmpdir(), "sc-init-"));
+    cpSync(join(FIX, "macos-pass"), mac, { recursive: true });
+    run("init", mac, "--outside-store");
+    expect(readFileSync(join(mac, ".github", "workflows", "shipcheck.yml"), "utf8")).toMatch(/distribution: direct/);
   });
 });

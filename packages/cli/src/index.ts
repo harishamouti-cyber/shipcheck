@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
-import { writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import { uploadReports, gitMeta } from "./upload.js";
 import {
   BUILTIN_RULES,
@@ -23,6 +24,7 @@ ShipCheck ${VERSION} — catch App Store & Google Play rejections before you sub
 Usage
   npx shipcheck [path] [options]
   npx shipcheck fix [path] [--write]   Fix what can be fixed safely; list the rest
+  npx shipcheck init [path] [--force]  Add the GitHub Action workflow to this repo
 
   path            Project folder (Xcode, Android, Flutter, React Native, Expo), .ipa, .apk, .aab,
                   a macOS .app (or a .zip of one) or .pkg. Default: .
@@ -73,6 +75,7 @@ async function main(): Promise<number> {
         "app-name": { type: "string" },
         version: { type: "boolean", short: "v" },
         write: { type: "boolean" },
+        force: { type: "boolean" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -96,6 +99,7 @@ async function main(): Promise<number> {
   const distribution = o["outside-store"] ? "direct" : (o.distribution as MacDistribution | undefined);
   if (distribution && distribution !== "app-store" && distribution !== "direct") return fail(`Unknown --distribution ${distribution} (use app-store or direct)`);
 
+  if (args.positionals[0] === "init") return runInit(args.positionals[1] ?? ".", { force: !!o.force, distribution });
   if (args.positionals[0] === "fix") return runFix(args.positionals[1] ?? ".", { platform, distribution, write: !!o.write });
   const target = args.positionals[0] ?? ".";
   const token = o.token ? String(o.token) : process.env.SHIPCHECK_TOKEN;
@@ -179,6 +183,50 @@ function runFix(target: string, opts: { platform?: Platform; distribution?: MacD
   }
   print(`\n${opts.write ? `Applied ${total} fix${total === 1 ? "" : "es"}.` : total ? `${total} fix${total === 1 ? "" : "es"} ready: run \`npx shipcheck fix ${target} --write\`.` : ""} ${blockersLeft ? `${blockersLeft} blocker${blockersLeft === 1 ? "" : "s"} still need${blockersLeft === 1 ? "s" : ""} you.` : ""}`.trim());
   return blockersLeft ? 1 : 0;
+}
+
+/** `shipcheck init`: write .github/workflows/shipcheck.yml for the apps found in this repo. */
+function runInit(target: string, opts: { force: boolean; distribution?: MacDistribution }): number {
+  const root = resolve(target);
+  let found: { platform: Platform; distribution?: MacDistribution }[];
+  try {
+    found = parseInput(root, { distribution: opts.distribution }).map((f) => ({ platform: f.platform, distribution: f.macos?.distribution }));
+  } catch (e) {
+    return fail(`${(e as Error).message} Run init from your app's repository root (or pass its path).`);
+  }
+  const file = join(root, ".github", "workflows", "shipcheck.yml");
+  if (existsSync(file) && !opts.force) return fail(`${relative(process.cwd(), file) || file} already exists. Pass --force to replace it.`);
+  const platforms = [...new Set(found.map((f) => f.platform))];
+  const direct = found.some((f) => f.platform === "macos" && f.distribution === "direct");
+  const matrix = platforms.length > 1;
+  const yml = [
+    "# ShipCheck: App Store and Google Play checks on every pull request.",
+    "name: ShipCheck",
+    "on: [pull_request]",
+    "",
+    "permissions:",
+    "  contents: read",
+    "  pull-requests: write     # one PR comment per app",
+    "  security-events: write   # code scanning alerts (public repos, or GitHub code scanning)",
+    "",
+    "jobs:",
+    "  shipcheck:",
+    "    runs-on: ubuntu-latest   # no Mac runner needed",
+    ...(matrix ? ["    strategy:", "      fail-fast: false", "      matrix:", `        platform: [${platforms.join(", ")}]`] : []),
+    "    steps:",
+    "      - uses: actions/checkout@v6",
+    "      - uses: shipcheck/action@v1",
+    ...(matrix || direct ? ["        with:"] : []),
+    ...(matrix ? ["          platform: ${{ matrix.platform }}"] : []),
+    ...(direct ? ["          distribution: direct   # Mac app sold outside the Mac App Store"] : []),
+    "",
+  ].join("\n");
+  mkdirSync(join(root, ".github", "workflows"), { recursive: true });
+  writeFileSync(file, yml);
+  print(`Wrote ${relative(process.cwd(), file) || file} for ${platforms.map((p) => (p === "ios" ? "iOS" : p === "macos" ? "macOS" : "Android")).join(" + ")}.`);
+  print("Next: commit it and open a pull request. ShipCheck comments on the PR with a Ship Score and the exact lines to fix.");
+  print("Private repo without GitHub code scanning? Add `upload-sarif: false` under `with:`.");
+  return 0;
 }
 
 function print(s: string) {

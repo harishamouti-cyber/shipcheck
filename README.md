@@ -14,6 +14,12 @@ npx shipcheck MyMacApp.app       # a built Mac app, a .zip of one, or a .pkg ins
 - **Stays on your machine.** The CLI scans locally and uploads nothing unless you pass `--upload` (results only, never code).
 - **Exit code 1 on blockers**, so CI fails before the store does.
 
+## Set up in one command
+
+```bash
+npx shipcheck init    # adds .github/workflows/shipcheck.yml for the apps it finds (iOS, macOS, Android)
+```
+
 ## Fix it for me
 
 ```bash
