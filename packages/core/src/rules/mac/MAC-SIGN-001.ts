@@ -57,7 +57,7 @@ export const MAC_SIGN_001: Rule = {
           message: pkg.signed
             ? `The installer package is signed with "${pkg.authority ?? "an unknown certificate"}". Mac App Store packages must be signed with your Mac Installer Distribution (3rd Party Mac Developer Installer) certificate.`
             : "The installer package isn't signed. Mac App Store packages must be signed with your Mac Installer Distribution (3rd Party Mac Developer Installer) certificate.",
-          evidence: [{ file: facts.root, detail: "xar signature" }],
+          evidence: [{ detail: "installer package signature (xar)" }],
         });
       }
     } else {

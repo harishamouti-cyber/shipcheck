@@ -4,7 +4,7 @@ import { ArrowDownRight, ArrowUpRight, ChevronRight, CircleAlert } from "lucide-
 import { getOrg, getScan, listRejections, safeHttpsUrl, type FindingRow, type Severity } from "@/lib/data";
 import { getScanOutcome } from "@/lib/learning/data";
 import { OutcomeForm } from "@/components/dashboard/outcome-form";
-import { DISTRIBUTION_LABEL, PLATFORM_LABEL, SOURCE_LABEL, fullDate } from "@/lib/format";
+import { DISTRIBUTION_LABEL, INPUT_LABEL, PLATFORM_LABEL, SOURCE_LABEL, fullDate } from "@/lib/format";
 import { ControlStrip, RegMark, SEVERITY, SeverityMark, VerdictStamp } from "@/components/proof/marks";
 import { Score } from "@/components/dashboard/score";
 import { cn } from "@/lib/utils";
@@ -54,7 +54,7 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
     ["Commit", scan.commit_sha ? <code className="font-mono">{scan.commit_sha.slice(0, 12)}</code> : "—"],
     ["Branch", scan.branch ?? "—"],
     ["Repository", scan.repo ?? "—"],
-    ["Build", [scan.input_kind, scan.framework !== "native" ? scan.framework : null, scan.module].filter(Boolean).join(" · ") || "—"],
+    ["Build", [scan.input_kind ? INPUT_LABEL[scan.input_kind] ?? scan.input_kind : null, scan.framework !== "native" ? scan.framework : null, scan.module].filter(Boolean).join(" · ") || "—"],
     ...(app.platform === "macos" ? [["Rules for", DISTRIBUTION_LABEL[scan.distribution ?? "app-store"] ?? "Mac App Store"] as [string, React.ReactNode]] : []),
     ["App version", scan.app_version ?? "—"],
     ["Scanned", fullDate(scan.scanned_at)],

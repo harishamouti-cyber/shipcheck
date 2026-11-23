@@ -1,5 +1,7 @@
 export const PLATFORM_LABEL = { ios: "iOS", macos: "macOS", android: "Android" } as const;
-export const DISTRIBUTION_LABEL: Record<string, string> = { "app-store": "Mac App Store", direct: "Outside the store (Developer ID)" };
+/** Friendlier names for built Mac inputs; other kinds show as stored (ipa, apk, xcode-project…). */
+export const INPUT_LABEL: Record<string, string> = { "mac-app": "Mac app (.app)", pkg: "Mac installer (.pkg)" };
+export const DISTRIBUTION_LABEL: Record<string, string> = { "app-store": "Mac App Store", direct: "Outside the store" };
 export const SOURCE_LABEL = { cli: "CLI", action: "GitHub Action", web: "Browser upload" } as const;
 
 export function timeAgo(iso: string, now = Date.now()): string {

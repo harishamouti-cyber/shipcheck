@@ -51,7 +51,7 @@ export const MAC_DIST_003: Rule = {
         severity: "info",
         confidence: "likely",
         message: "No notarization ticket is stapled to the app. Gatekeeper can still look it up online if it was notarized, but staple it (xcrun stapler staple) so it opens for users who are offline.",
-        evidence: [{ file: facts.root, detail: "Contents/CodeResources not found" }],
+        evidence: [{ detail: "no ticket at Contents/CodeResources" }],
       });
     }
     return out;

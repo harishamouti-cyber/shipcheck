@@ -18241,7 +18241,7 @@ var MAC_SIGN_001 = {
           severity: "blocker",
           confidence: "likely",
           message: pkg.signed ? `The installer package is signed with "${pkg.authority ?? "an unknown certificate"}". Mac App Store packages must be signed with your Mac Installer Distribution (3rd Party Mac Developer Installer) certificate.` : "The installer package isn't signed. Mac App Store packages must be signed with your Mac Installer Distribution (3rd Party Mac Developer Installer) certificate.",
-          evidence: [{ file: facts.root, detail: "xar signature" }]
+          evidence: [{ detail: "installer package signature (xar)" }]
         });
       }
     } else {
@@ -18434,14 +18434,14 @@ var MAC_DIST_002 = {
         severity: "blocker",
         confidence: "certain",
         message: pkg.signed ? `The installer package is signed with "${pkg.authority ?? "an unknown certificate"}". Packages distributed outside the store must be signed with a Developer ID Installer certificate.` : "The installer package isn't signed. Sign it with your Developer ID Installer certificate (productsign) before notarizing.",
-        evidence: [{ file: facts.root, detail: "xar signature" }]
+        evidence: [{ detail: "installer package signature (xar)" }]
       });
     } else if (pkg && pkg.secureTimestamp === false) {
       out.push({
         severity: "warning",
         confidence: "likely",
         message: "The installer package's signature has no trusted timestamp. productbuild and productsign add one by default when they can reach timestamp.apple.com.",
-        evidence: [{ file: facts.root, detail: "xar signature" }]
+        evidence: [{ detail: "installer package signature (xar)" }]
       });
     }
     return out;
@@ -18495,7 +18495,7 @@ var MAC_DIST_003 = {
         severity: "info",
         confidence: "likely",
         message: "No notarization ticket is stapled to the app. Gatekeeper can still look it up online if it was notarized, but staple it (xcrun stapler staple) so it opens for users who are offline.",
-        evidence: [{ file: facts.root, detail: "Contents/CodeResources not found" }]
+        evidence: [{ detail: "no ticket at Contents/CodeResources" }]
       });
     }
     return out;

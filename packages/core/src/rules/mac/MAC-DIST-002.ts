@@ -52,14 +52,14 @@ export const MAC_DIST_002: Rule = {
         message: pkg.signed
           ? `The installer package is signed with "${pkg.authority ?? "an unknown certificate"}". Packages distributed outside the store must be signed with a Developer ID Installer certificate.`
           : "The installer package isn't signed. Sign it with your Developer ID Installer certificate (productsign) before notarizing.",
-        evidence: [{ file: facts.root, detail: "xar signature" }],
+        evidence: [{ detail: "installer package signature (xar)" }],
       });
     } else if (pkg && pkg.secureTimestamp === false) {
       out.push({
         severity: "warning",
         confidence: "likely",
         message: "The installer package's signature has no trusted timestamp. productbuild and productsign add one by default when they can reach timestamp.apple.com.",
-        evidence: [{ file: facts.root, detail: "xar signature" }],
+        evidence: [{ detail: "installer package signature (xar)" }],
       });
     }
     return out;

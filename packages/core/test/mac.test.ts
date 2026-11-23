@@ -384,6 +384,13 @@ describe("built macOS apps", () => {
     expect(byRule(r, "IOS-PRIV-001")).toEqual([]);
   });
 
+  it("evidence never contains absolute paths (the web server scans in a temp folder)", () => {
+    for (const r of [scan(writeApp(SPARKLE_APP), "app-store")[0]!, scan(writeZip(SPARKLE_APP), "direct")[0]!, scan(writePkg({ ...SPARKLE_APP, stapled: false }), "direct")[0]!]) {
+      for (const e of r.findings.flatMap((f) => f.evidence)) expect(e.file ?? "").not.toMatch(/^\//);
+    }
+    expect(scan(writePkg({ ...SPARKLE_APP, stapled: false }), "direct")[0]!.findings.map((f) => f.ruleId)).toContain("MAC-DIST-002");
+  });
+
   it(".pkg: installer signature is checked for the chosen distribution", () => {
     const store = scan(writePkg(STORE_APP, { cert: "Developer ID Installer: Jane Doe (ABCDE12345)" }), "app-store")[0]!;
     expect(byRule(store, "MAC-SIGN-001").map((f) => f.message).join()).toMatch(/Mac Installer Distribution/);
