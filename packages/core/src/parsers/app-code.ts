@@ -9,6 +9,18 @@ import {
   AI_REPORTING,
   PRIVACY_LOGIN,
   PRIVACY_LOGIN_DEPS,
+  PRIVACY_LINK,
+  PURCHASES,
+  PURCHASE_DEPS,
+  RESTORE,
+  RESTORE_DEPS,
+  SIGN_IN,
+  SUBSCRIPTION,
+  UGC,
+  UGC_BLOCK,
+  UGC_DEPS,
+  UGC_REPORT,
+  BACKGROUND_MODES,
   THIRD_PARTY_LOGIN,
   THIRD_PARTY_LOGIN_DEPS,
   type SignalPattern,
@@ -38,7 +50,9 @@ export type CodeSet = { files: string[]; searched: string[] };
 export function collectAppCode(root: string, framework: Framework, native: { iosDir?: string; androidSrcDirs?: string[] }): CodeSet {
   const files = new Set<string>();
   if (native.iosDir) {
-    for (const f of walk(native.iosDir, { exts: [".swift", ".m", ".mm", ...STRING_EXTS] })) files.add(f);
+    for (const f of walk(native.iosDir, { exts: [".swift", ".m", ".mm"] })) files.add(f);
+    // String catalogs grow past the 2 MB source limit in apps with many languages.
+    for (const f of walk(native.iosDir, { exts: STRING_EXTS, maxSize: 16 * 1024 * 1024 })) files.add(f);
   }
   for (const d of native.androidSrcDirs ?? []) {
     for (const f of walk(d, { exts: [".kt", ".java"] })) files.add(f);
@@ -180,7 +194,25 @@ export function scanSignals(sources: TextSource[], deps: DetectedSdk[], opts: { 
     privacyLogin.push({ id: "siwa", name: "Sign in with Apple", evidence: { detail: "com.apple.developer.applesignin entitlement" }, via: "config" });
   }
 
+  const purchases = find(PURCHASES, 2);
+  const restorePurchases = find(RESTORE, 2);
+  const ugc = find(UGC, 2);
+  for (const d of deps) {
+    if (PURCHASE_DEPS.test(d.name)) purchases.push({ id: "iap-dep", name: d.name, evidence: d.evidence, via: "dependency" });
+    if (RESTORE_DEPS.test(d.name)) restorePurchases.push({ id: "paywall-dep", name: `${d.name} (paywall with a restore button)`, evidence: d.evidence, via: "dependency" });
+    if (UGC_DEPS.test(d.name)) ugc.push({ id: "chat-dep", name: `${d.name} (chat between users)`, evidence: d.evidence, via: "dependency" });
+  }
+
   return {
+    signIn: find(SIGN_IN, 2),
+    purchases,
+    subscriptions: find(SUBSCRIPTION, 2),
+    restorePurchases,
+    ugc,
+    ugcReport: find(UGC_REPORT, 2),
+    ugcBlock: find(UGC_BLOCK, 2),
+    privacyLink: find(PRIVACY_LINK, 1),
+    backgroundUses: find(Object.entries(BACKGROUND_MODES).map(([id, m]) => ({ id, name: m.label, re: m.code })), 1),
     codeScanned: sources.length > 0,
     searched: opts.searched,
     accountCreation: find(ACCOUNT_CREATION, 2),

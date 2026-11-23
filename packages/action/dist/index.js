@@ -14182,6 +14182,53 @@ var AI_REPORTING = [
   { id: "report-offensive", name: "report offensive content UI", re: /\b(?:report|flag)\b[^\n"]{0,40}\b(?:inappropriate|offensive|harmful|abusive)\b|\b(?:inappropriate|offensive|harmful)\s+(?:content|response|output)\b/i },
   { id: "report-fn", name: "content reporting function", re: /\b(?:report|flag)(?:Content|Response|Message|Output|Generation|Image|Answer)\s*\(/ }
 ];
+var SIGN_IN = [
+  { id: "password-field", name: "password field", re: /\bSecureField\s*\(|\bisSecureTextEntry\s*=\s*(?:true|YES)\b|\.textContentType\s*\(\s*\.password\b|\bobscureText\s*:\s*true\b|\bsecureTextEntry(?:=\{true\}|\b(?!\s*=\s*\{?false))|android:inputType="textPassword"|\bPasswordVisualTransformation\s*\(/ },
+  { id: "sign-in-call", name: "sign-in call", re: /\bsignIn(?:WithEmail)?(?:AndPassword)?\s*\(\s*(?:withEmail|email)|\bauth\s*\.\s*signInWithPassword\s*\(|\bsignInWithEmailAndPassword\s*\(|\bAuth\s*\.\s*signIn\s*\(/ }
+];
+var PURCHASES = [
+  { id: "storekit2", name: "StoreKit purchase", re: /\bProduct\s*\.\s*products\s*\(\s*for:|\bproduct\s*\.\s*purchase\s*\(|\bSubscriptionStoreView\b|\bProductView\s*\(\s*id:/ },
+  { id: "storekit1", name: "StoreKit 1 purchase", re: /\bSKPaymentQueue\b|\bSKProductsRequest\b/ },
+  { id: "revenuecat", name: "RevenueCat purchase", re: /\bPurchases\s*\.\s*(?:shared|sharedInstance)\s*\.\s*purchase|\bPurchases\s*\.\s*purchase(?:Package|StoreProduct)?\s*\(/ },
+  { id: "flutter-iap", name: "in_app_purchase plugin", re: /\bInAppPurchase\s*\.\s*instance\s*\.\s*buy(?:NonConsumable|Consumable)\b/ },
+  { id: "rn-iap", name: "react-native-iap", re: /\brequest(?:Purchase|Subscription)\s*\(\s*\{/ }
+];
+var PURCHASE_DEPS = /^(RevenueCat|purchases-ios|purchases_flutter|react-native-purchases|react-native-iap|in_app_purchase|expo-in-app-purchases|flutter_inapp_purchase)$/i;
+var SUBSCRIPTION = [
+  { id: "subscription", name: "subscription", re: /\bSubscriptionStoreView\b|\.autoRenewable\b|\bsubscriptionGroupID\b|\brequestSubscription\s*\(|(?:^|["'>`])\s*(?:Subscribe(?: now)?|Start (?:your )?(?:free )?trial|Free trial|per (?:month|year)|\/ ?(?:month|year|mo|yr))\s*[.!]?\s*(?:$|["'<`])/im }
+];
+var RESTORE = [
+  { id: "restore-call", name: "restore purchases call", re: /\brestoreCompletedTransactions\b|\bAppStore\s*\.\s*sync\s*\(|\brestorePurchases\s*\(|\brestorePurchases\b|\bgetAvailablePurchases\s*\(|\.storeButton\s*\(\s*\.visible\s*,\s*for:\s*[^)]*\.restorePurchases/ },
+  { id: "restore-ui", name: '"Restore Purchases" UI', re: /\bRestore (?:Purchases?|Subscription|my purchases)\b/i }
+];
+var RESTORE_DEPS = /^(RevenueCatUI|purchases_ui_flutter|react-native-purchases-ui|superwall|SuperwallKit|superwallkit_flutter|@superwall\/react-native-superwall|adapty-ui|AdaptyUI)$/i;
+var UGC = [
+  { id: "ugc-ui", name: "posting / commenting UI", re: /(?:^|["'>`])\s*(?:Write|Add|Post|Leave) a (?:comment|reply|post|review)|(?:Create|New|Share) (?:a )?post|Post (?:a )?comment\b/im },
+  { id: "ugc-call", name: "create post / comment call", re: /\b(?:create|add|submit|publish)(?:Post|Comment|Reply)\s*\(/ }
+];
+var UGC_DEPS = /^(StreamChat|StreamChatUI|StreamChatSwiftUI|stream_chat_flutter|stream_chat|stream-chat-react-native|stream-chat-expo|io\.getstream:stream-chat-android[\w-]*|SendbirdChatSDK|SendBirdSDK|sendbird_chat_sdk|@sendbird\/chat|com\.sendbird\.sdk:[\w-]+|CometChatSDK|cometchat_sdk|@cometchat\/chat-sdk-react-native|ExyteChat|MessageKit|flutter_chat_ui|react-native-gifted-chat)$/i;
+var UGC_REPORT = [
+  ...AI_REPORTING,
+  { id: "report-ugc", name: "report post / user UI", re: /\bReport (?:post|comment|user|message|abuse|profile|this (?:post|comment|user|message|profile))\b/i },
+  { id: "report-key", name: "report action (localization key)", re: /["'][\w-]*(?:\.[\w-]+)*\.(?:report|flag)(?:\.[\w-]+)*["']/ }
+];
+var UGC_BLOCK = [
+  { id: "block-ui", name: "block user UI", re: /\bBlock (?:user|this user|account|this account|profile)\b|\bUnblock\b/i },
+  { id: "block-call", name: "block user call", re: /\bblock(?:User|Member|Account)\s*\(|\bbanUser\s*\(/ },
+  { id: "block-key", name: "block action (localization key)", re: /["'][\w-]*(?:\.[\w-]+)*\.(?:block|unblock)(?:\.[\w-]+)*["']/ }
+];
+var PRIVACY_LINK = [
+  { id: "privacy-link", name: "privacy policy link", re: /\bPrivacy Policy\b|https?:\/\/[^\s"'<>]*privacy[^\s"'<>]*/i }
+];
+var BACKGROUND_MODES = {
+  audio: { label: "play audio in the background", code: /\.playback\b|AVAudioSessionCategoryPlayback|\bAVPlayer\b|\bAVQueuePlayer\b|\bAVAudioPlayer\b|\bAVAudioEngine\b|\.playAndRecord\b|\bAudioPlayer\s*\(|\bTrackPlayer\b|\bjust_audio\b|\baudio_service\b/, deps: /audio|player|music|sound|podcast|radio|tts|voice|webrtc|agora|twilio|livekit|zoom|video|call/i },
+  location: { label: "track location in the background", code: /\ballowsBackgroundLocationUpdates\b|\bstartMonitoringSignificantLocationChanges\b|\bstartUpdatingLocation\b|\bCLBackgroundActivitySession\b|\bCLMonitor\b|\bstartMonitoring\s*\(\s*for:|\bstartLocationUpdatesAsync\b|\bBackgroundGeolocation\b|\bGeolocator\b/, deps: /locat|geo|gps|tracking|fence/i },
+  voip: { label: "receive VoIP calls", code: /\bPKPushRegistry\b|\bCXProvider\b|\bpushRegistry\s*\(/, deps: /voip|callkit|call|twilio|agora|vonage|sinch|webrtc|livekit|stream-?video|zego/i },
+  "bluetooth-central": { label: "talk to Bluetooth accessories in the background", code: /\bCBCentralManager\b|\bFlutterBluePlus\b|\bBleManager\b/, deps: /bluetooth|\bble\b|ble[-_]|beacon/i },
+  "bluetooth-peripheral": { label: "act as a Bluetooth accessory in the background", code: /\bCBPeripheralManager\b/, deps: /bluetooth|peripheral|ble/i },
+  fetch: { label: "refresh content in the background", code: /\bsetMinimumBackgroundFetchInterval\b|\bBGAppRefreshTask\b|\bperformFetchWithCompletionHandler\b|\.appRefresh\b|\bBackgroundFetch\b|\bregisterTaskAsync\b/, deps: /background[-_]?fetch|workmanager|background[-_]?task/i },
+  processing: { label: "run long background tasks", code: /\bBGProcessingTask(?:Request)?\b|\bBGTaskScheduler\b|\bregisterTaskAsync\b/, deps: /background|workmanager/i }
+};
 var LANG_BY_EXT = [
   [".swift", "Swift"],
   [".m", "Objective-C"],
@@ -14201,7 +14248,8 @@ var JS_SKIP = /* @__PURE__ */ new Set([...VENDOR_DIRS, "ios", "android", "web-bu
 function collectAppCode(root, framework, native) {
   const files = /* @__PURE__ */ new Set();
   if (native.iosDir) {
-    for (const f of walk(native.iosDir, { exts: [".swift", ".m", ".mm", ...STRING_EXTS] })) files.add(f);
+    for (const f of walk(native.iosDir, { exts: [".swift", ".m", ".mm"] })) files.add(f);
+    for (const f of walk(native.iosDir, { exts: STRING_EXTS, maxSize: 16 * 1024 * 1024 })) files.add(f);
   }
   for (const d of native.androidSrcDirs ?? []) {
     for (const f of walk(d, { exts: [".kt", ".java"] })) files.add(f);
@@ -14328,7 +14376,24 @@ function scanSignals(sources, deps, opts) {
   if (opts.entitlements?.["com.apple.developer.applesignin"]) {
     privacyLogin.push({ id: "siwa", name: "Sign in with Apple", evidence: { detail: "com.apple.developer.applesignin entitlement" }, via: "config" });
   }
+  const purchases = find(PURCHASES, 2);
+  const restorePurchases = find(RESTORE, 2);
+  const ugc = find(UGC, 2);
+  for (const d of deps) {
+    if (PURCHASE_DEPS.test(d.name)) purchases.push({ id: "iap-dep", name: d.name, evidence: d.evidence, via: "dependency" });
+    if (RESTORE_DEPS.test(d.name)) restorePurchases.push({ id: "paywall-dep", name: `${d.name} (paywall with a restore button)`, evidence: d.evidence, via: "dependency" });
+    if (UGC_DEPS.test(d.name)) ugc.push({ id: "chat-dep", name: `${d.name} (chat between users)`, evidence: d.evidence, via: "dependency" });
+  }
   return {
+    signIn: find(SIGN_IN, 2),
+    purchases,
+    subscriptions: find(SUBSCRIPTION, 2),
+    restorePurchases,
+    ugc,
+    ugcReport: find(UGC_REPORT, 2),
+    ugcBlock: find(UGC_BLOCK, 2),
+    privacyLink: find(PRIVACY_LINK, 1),
+    backgroundUses: find(Object.entries(BACKGROUND_MODES).map(([id, m]) => ({ id, name: m.label, re: m.code })), 1),
     codeScanned: sources.length > 0,
     searched: opts.searched,
     accountCreation: find(ACCOUNT_CREATION, 2),
@@ -15207,7 +15272,8 @@ function macProjectFacts(args) {
       bundleId: t.resolve(t.settings.PRODUCT_BUNDLE_IDENTIFIER),
       executable,
       evidence,
-      teamId: t.resolve(t.settings.DEVELOPMENT_TEAM) || void 0,
+      // "$(DEVELOPMENT_TEAM)" left unresolved means it comes from an xcconfig we can't see: unknown, not different.
+      teamId: (t.resolve(t.settings.DEVELOPMENT_TEAM) || void 0)?.replace(/^.*\$[({].*$/, "") || void 0,
       hardenedRuntime: /^YES$/i.test(t.resolve(t.settings.ENABLE_HARDENED_RUNTIME) ?? "") || /(--options[= ]|-o\s*)\S*runtime/.test(flags),
       entitlements
     });
@@ -15359,6 +15425,15 @@ function readAppleListing(root, searchDirs) {
   }
   return out;
 }
+function readAppleReviewInfo(root, searchDirs) {
+  for (const dir of searchDirs) {
+    const ri = join7(dir, "fastlane", "metadata", "review_information");
+    if (!exists(ri) || !isDir(ri)) continue;
+    const read = (f) => readText(join7(ri, f))?.trim() || void 0;
+    return { demoUser: read("demo_user.txt"), demoPassword: read("demo_password.txt") ? "set" : void 0, notes: read("notes.txt"), file: rel(root, ri) };
+  }
+  return void 0;
+}
 function safeList(d) {
   try {
     return readdirSync3(d);
@@ -15479,6 +15554,7 @@ function parseIosProject(root, iosDir, framework, opts = {}) {
     version: version2,
     notAudited,
     listing: readAppleListing(root, [iosDir, root]),
+    reviewInfo: readAppleReviewInfo(root, [iosDir, root]),
     ios: {
       infoPlist,
       infoPlistPath: chosen ? rel(root, chosen) : void 0,
@@ -17048,6 +17124,7 @@ function isDir4(p) {
 var VERIFIED = "2026-11-22";
 var VERIFIED_P8 = "2026-11-23";
 var VERIFIED_P9 = "2026-11-23";
+var VERIFIED_P10 = "2026-11-23";
 var GUIDELINES_URL = "https://developer.apple.com/app-store/review/guidelines/";
 function shortPath(p) {
   const i = p.indexOf(".app/Contents/");
@@ -18178,9 +18255,10 @@ var MAC_SBX_003 = {
       const hits = use.get(r.id);
       if (hits?.length && !r.sandbox.some(on)) {
         out.push({
-          severity: "warning",
+          // Mac Catalyst: iPad code is often left out of the Mac build or unavailable there (e.g. the camera picker).
+          severity: mac.catalyst ? "info" : "warning",
           confidence: "likely",
-          message: `The ${hits.some((h) => h.origin === "code") ? "code" : "app binary"} uses ${r.label}, but the app has no ${r.sandbox[0]} entitlement, so the sandbox blocks it.`,
+          message: `The ${hits.some((h) => h.origin === "code") ? "code" : "app binary"} uses ${r.label}, but the app has no ${r.sandbox[0]} entitlement, so the sandbox blocks it.${mac.catalyst ? " Ignore this if that code is iPad-only and not in the Mac Catalyst build." : ""}`,
           evidence: [...limit(hits.map((h) => h.evidence), 2), ...mac.entitlementsEvidence ? [mac.entitlementsEvidence] : []]
         });
       }
@@ -18608,6 +18686,212 @@ var MAC_DIST_003 = {
     return out;
   }
 };
+var IOS_SDK_001 = {
+  id: "IOS-SDK-001",
+  platform: "ios",
+  title: "Built with an SDK older than App Store Connect accepts",
+  guideline: "Apple SDK minimum requirements",
+  storeCodes: ["ITMS-90725"],
+  severity: "blocker",
+  confidence: "certain",
+  fix: "Build and archive with the current Xcode (Xcode 26 or later, iOS 26 SDK). This doesn't change which iOS versions the app supports; that's still your deployment target.",
+  sourceUrl: "https://developer.apple.com/news/upcoming-requirements/?id=04282026a",
+  lastVerified: VERIFIED_P10,
+  check(facts, ctx) {
+    const min = ctx.policy.apple;
+    const plist2 = facts.ios?.infoPlist;
+    if (!min || !plist2 || facts.inputKind !== "ipa" || ctx.now < new Date(min.minSdkEffectiveDate)) return [];
+    const sdkName = typeof plist2.DTSDKName === "string" ? plist2.DTSDKName : void 0;
+    const m = sdkName?.match(/^([a-z]+?)(\d+)(?:\.\d+)*$/);
+    if (!m) return [];
+    const need = min.minSdk[m[1]];
+    const have = Number(m[2]);
+    if (!need || have >= need) return [];
+    const xcode = typeof plist2.DTXcode === "string" ? ` with Xcode ${plist2.DTXcode.replace(/^0*(\d+)(\d)(\d)$/, "$1.$2")}` : "";
+    return [{
+      severity: "blocker",
+      confidence: "certain",
+      message: `This build was made with the ${sdkName} SDK${xcode}. Since ${min.minSdkEffectiveDate}, App Store Connect only accepts apps built with Xcode ${min.minXcode} or later and the ${m[1]} ${need} SDK.`,
+      evidence: [{ file: facts.ios.infoPlistPath, detail: `DTSDKName = ${sdkName}` }]
+    }];
+  }
+};
+var IOS_DEMO_001 = {
+  id: "IOS-DEMO-001",
+  platform: "apple",
+  title: "App has a sign-in, but no demo account for App Review",
+  guideline: "Apple 2.1",
+  severity: "warning",
+  confidence: "likely",
+  fix: "Give App Review a working demo account (or a full demo mode): App Store Connect > your version > App Review Information > Sign-in required, or fastlane/metadata/review_information/demo_user.txt and demo_password.txt. Keep the backend for that account running during review.",
+  sourceUrl: GUIDELINES_URL,
+  lastVerified: VERIFIED_P10,
+  check(facts) {
+    const s = facts.signals;
+    const ri = facts.reviewInfo;
+    if (!s?.codeScanned || !ri) return [];
+    const login = [...s.signIn ?? [], ...s.accountCreation, ...s.thirdPartyLogin, ...s.privacyLogin];
+    if (!login.length || ri.demoUser && ri.demoPassword) return [];
+    if (ri.notes && /\b(demo|test) (account|user|mode|login)|\bno (login|sign[- ]?in|account) (is )?(needed|required)\b/i.test(ri.notes)) return [];
+    return [{
+      severity: "warning",
+      confidence: "likely",
+      message: `The app has a sign-in (${names(login.map((l) => l.name))}), but ${ri.file} has no demo account (demo_user.txt / demo_password.txt) and the review notes don't describe one. Missing demo access is one of the most common 2.1 rejections.`,
+      evidence: [{ file: ri.file, detail: "no demo_user.txt / demo_password.txt" }, ...limit(login.map((l) => l.evidence), 2)]
+    }];
+  }
+};
+var IOS_PRIV_006 = {
+  id: "IOS-PRIV-006",
+  platform: "apple",
+  title: "Privacy policy link missing from the listing or the app",
+  guideline: "Apple 5.1.1(i)",
+  severity: "warning",
+  confidence: "certain",
+  fix: "Add your privacy policy URL in App Store Connect (App Privacy > Privacy Policy URL, or fastlane/metadata/<locale>/privacy_url.txt) and link to it from inside the app, for example in Settings or on the sign-up screen.",
+  sourceUrl: "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage",
+  lastVerified: VERIFIED_P10,
+  check(facts) {
+    const out = [];
+    const locales = [...new Set(facts.listing.map((f) => f.locale))];
+    if (locales.length) {
+      const withUrl = new Set(facts.listing.filter((f) => f.field === "privacy_url" && f.text.trim()).map((f) => f.locale));
+      const missing = locales.filter((l) => !withUrl.has(l));
+      if (!withUrl.size) {
+        out.push({
+          severity: "warning",
+          confidence: "certain",
+          message: `No privacy policy URL in the App Store metadata (no privacy_url.txt in ${missing.join(", ")}). Every app must link to its privacy policy in App Store Connect.`,
+          evidence: [{ file: facts.listing[0].file.replace(/[^/]+\/[^/]+$/, ""), detail: "privacy_url.txt missing" }]
+        });
+      }
+    }
+    const s = facts.signals;
+    if (s?.codeScanned && s.privacyLink && !s.privacyLink.length && (facts.inputKind === "xcode-project" || facts.inputKind === "expo-config")) {
+      out.push({
+        severity: "info",
+        confidence: "likely",
+        message: `No privacy policy link was found inside the app (searched ${s.searched.join(", ")}). Apple asks for one that's easy to find in the app too, not only in the listing.`,
+        evidence: []
+      });
+    }
+    return out;
+  }
+};
+var IOS_IAP_001 = {
+  id: "IOS-IAP-001",
+  platform: "apple",
+  title: "In-app purchases without a way to restore them",
+  guideline: "Apple 3.1.1",
+  severity: "warning",
+  confidence: "likely",
+  fix: 'Add a visible "Restore Purchases" button (usually on the paywall and in Settings) that calls AppStore.sync() (StoreKit 2), restoreCompletedTransactions() (StoreKit 1) or Purchases.shared.restorePurchases() (RevenueCat). Not needed if you only sell consumables.',
+  sourceUrl: GUIDELINES_URL,
+  lastVerified: VERIFIED_P10,
+  check(facts) {
+    const s = facts.signals;
+    if (!s?.codeScanned || !s.purchases?.length || s.restorePurchases?.length) return [];
+    const real = s.purchases.filter((p) => p.via !== "dependency");
+    if (!real.length) return [];
+    const subs = s.subscriptions ?? [];
+    return [{
+      severity: subs.length ? "warning" : "info",
+      confidence: "likely",
+      message: `The app sells in-app purchases (${names(real.map((p) => p.name))})${subs.length ? ", including subscriptions," : ""} but no restore option was found. Apple requires a restore mechanism for restorable purchases (subscriptions and non-consumables)${subs.length ? "" : "; ignore this if you only sell consumables"}.`,
+      evidence: limit([...real, ...subs].map((p) => p.evidence), 3)
+    }];
+  }
+};
+var IOS_BG_001 = {
+  id: "IOS-BG-001",
+  platform: "ios",
+  title: "Background mode declared but not used",
+  guideline: "Apple 2.5.4",
+  severity: "warning",
+  confidence: "likely",
+  fix: "Remove the background modes the app doesn't need (Xcode > Signing & Capabilities > Background Modes, or UIBackgroundModes in Info.plist). If a feature does need one, be ready to show it to App Review, e.g. audio that keeps playing when the app is closed.",
+  sourceUrl: GUIDELINES_URL,
+  lastVerified: VERIFIED_P10,
+  check(facts) {
+    const ios = facts.ios;
+    if (!ios || facts.inputKind !== "xcode-project" || !facts.signals?.codeScanned) return [];
+    const modes = ios.infoPlist.UIBackgroundModes;
+    if (!Array.isArray(modes)) return [];
+    const deps = ios.allDependencies ?? ios.linkedSdks.map((s) => s.name);
+    const used = new Set((facts.signals.backgroundUses ?? []).map((u) => u.id));
+    const out = [];
+    for (const mode of modes) {
+      const m = typeof mode === "string" ? BACKGROUND_MODES[mode] : void 0;
+      if (!m || used.has(mode) || deps.some((d) => m.deps.test(d))) continue;
+      out.push({
+        severity: "warning",
+        confidence: "likely",
+        message: `UIBackgroundModes includes "${mode}", but no code that would ${m.label} was found. Apple only allows background modes for their intended purpose and rejects unused ones.`,
+        evidence: [{ ...ios.infoPlistKeyEvidence?.UIBackgroundModes ?? { file: ios.infoPlistPath }, detail: `UIBackgroundModes: ${mode}` }]
+      });
+    }
+    return out;
+  }
+};
+function ugcFindings(facts, store) {
+  const s = facts.signals;
+  if (!s?.codeScanned || !s.ugc?.length) return [];
+  const missing = [!s.ugcReport?.length && "a way to report content", !s.ugcBlock?.length && "a way to block users"].filter(Boolean);
+  if (!missing.length) return [];
+  return [{
+    severity: "warning",
+    confidence: "likely",
+    message: `The app lets people post or chat with each other (${names(s.ugc.map((u) => u.name))}), but ${missing.join(" or ")} wasn't found in ${names(s.searched)}. ${store} requires both for user-generated content.`,
+    evidence: limit(s.ugc.map((u) => u.evidence), 3)
+  }];
+}
+var IOS_UGC_001 = {
+  id: "IOS-UGC-001",
+  platform: "apple",
+  title: "User-generated content without report and block tools",
+  guideline: "Apple 1.2",
+  severity: "warning",
+  confidence: "likely",
+  fix: 'Add a "Report" action on every post, comment, message and profile, a "Block user" action, a filter for objectionable content, and published contact details. Act on reports quickly.',
+  sourceUrl: GUIDELINES_URL,
+  lastVerified: VERIFIED_P10,
+  check: (facts) => ugcFindings(facts, "Apple")
+};
+var AND_UGC_001 = {
+  id: "AND-UGC-001",
+  platform: "android",
+  title: "User-generated content without report and block tools",
+  guideline: "Play: User Generated Content policy",
+  severity: "warning",
+  confidence: "likely",
+  fix: "Publish terms of use, add an in-app way to report objectionable content and a way to block other users, and moderate what's posted.",
+  sourceUrl: "https://support.google.com/googleplay/android-developer/answer/9876937",
+  lastVerified: VERIFIED_P10,
+  check: (facts) => ugcFindings(facts, "Google Play")
+};
+var AND_ACCT_001 = {
+  id: "AND-ACCT-001",
+  platform: "android",
+  title: "Account creation without in-app account deletion",
+  guideline: "Play: User Data policy (account deletion)",
+  severity: "warning",
+  confidence: "likely",
+  fix: "Add an in-app path to delete the account and its data, and publish a web page where people can request deletion without reinstalling the app. Enter that web link in Play Console > App content > Data safety.",
+  sourceUrl: "https://support.google.com/googleplay/android-developer/answer/13327111",
+  lastVerified: VERIFIED_P10,
+  check(facts) {
+    const s = facts.signals;
+    if (!s?.codeScanned) return [];
+    const creation = [...s.accountCreation, ...s.thirdPartyLogin];
+    if (!creation.length || s.accountDeletion.length) return [];
+    return [{
+      severity: "warning",
+      confidence: "likely",
+      message: `The app appears to let people create an account (${names(creation.map((c2) => c2.name))}), but no in-app account deletion was found in ${names(s.searched)}. Google Play requires an in-app deletion path plus a web link for deletion requests.`,
+      evidence: limit(creation.map((c2) => c2.evidence), 3)
+    }];
+  }
+};
 var BUILTIN_RULES = [
   IOS_PERM_001,
   IOS_PERM_002,
@@ -18622,6 +18906,12 @@ var BUILTIN_RULES = [
   IOS_AI_001,
   IOS_EXP_001,
   IOS_META_001,
+  IOS_SDK_001,
+  IOS_DEMO_001,
+  IOS_PRIV_006,
+  IOS_IAP_001,
+  IOS_BG_001,
+  IOS_UGC_001,
   AND_SDK_001,
   AND_SDK_002,
   AND_FGS_001,
@@ -18631,6 +18921,8 @@ var BUILTIN_RULES = [
   AND_16KB_001,
   AND_DS_001,
   AND_AI_001,
+  AND_ACCT_001,
+  AND_UGC_001,
   MAC_SBX_001,
   MAC_SBX_002,
   MAC_SBX_003,
@@ -18688,6 +18980,17 @@ var policy_default = {
     ],
     screenshotSourceUrl: "https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications",
     notarizationMinSdk: "10.9"
+  },
+  apple: {
+    minSdk: {
+      iphoneos: 26,
+      appletvos: 26,
+      xros: 26,
+      watchos: 26
+    },
+    minXcode: "26.0",
+    minSdkEffectiveDate: "2026-04-28",
+    minSdkSourceUrl: "https://developer.apple.com/news/upcoming-requirements/?id=04282026a"
   }
 };
 var VERSION = "0.1.0";

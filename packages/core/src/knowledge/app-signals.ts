@@ -78,3 +78,64 @@ export const AI_REPORTING: SignalPattern[] = [
   { id: "report-offensive", name: "report offensive content UI", re: /\b(?:report|flag)\b[^\n"]{0,40}\b(?:inappropriate|offensive|harmful|abusive)\b|\b(?:inappropriate|offensive|harmful)\s+(?:content|response|output)\b/i },
   { id: "report-fn", name: "content reporting function", re: /\b(?:report|flag)(?:Content|Response|Message|Output|Generation|Image|Answer)\s*\(/ },
 ];
+
+// ---------------------------------------------------------------- Phase 10 signals (checked 2026-11-23)
+
+/** Sign-in screens: a password field, or a sign-in call. Apple 2.1 asks for a demo account when an app has a login. */
+export const SIGN_IN: SignalPattern[] = [
+  { id: "password-field", name: "password field", re: /\bSecureField\s*\(|\bisSecureTextEntry\s*=\s*(?:true|YES)\b|\.textContentType\s*\(\s*\.password\b|\bobscureText\s*:\s*true\b|\bsecureTextEntry(?:=\{true\}|\b(?!\s*=\s*\{?false))|android:inputType="textPassword"|\bPasswordVisualTransformation\s*\(/ },
+  { id: "sign-in-call", name: "sign-in call", re: /\bsignIn(?:WithEmail)?(?:AndPassword)?\s*\(\s*(?:withEmail|email)|\bauth\s*\.\s*signInWithPassword\s*\(|\bsignInWithEmailAndPassword\s*\(|\bAuth\s*\.\s*signIn\s*\(/ },
+];
+
+/** In-app purchases (StoreKit, RevenueCat, Flutter / RN IAP plugins). */
+export const PURCHASES: SignalPattern[] = [
+  { id: "storekit2", name: "StoreKit purchase", re: /\bProduct\s*\.\s*products\s*\(\s*for:|\bproduct\s*\.\s*purchase\s*\(|\bSubscriptionStoreView\b|\bProductView\s*\(\s*id:/ },
+  { id: "storekit1", name: "StoreKit 1 purchase", re: /\bSKPaymentQueue\b|\bSKProductsRequest\b/ },
+  { id: "revenuecat", name: "RevenueCat purchase", re: /\bPurchases\s*\.\s*(?:shared|sharedInstance)\s*\.\s*purchase|\bPurchases\s*\.\s*purchase(?:Package|StoreProduct)?\s*\(/ },
+  { id: "flutter-iap", name: "in_app_purchase plugin", re: /\bInAppPurchase\s*\.\s*instance\s*\.\s*buy(?:NonConsumable|Consumable)\b/ },
+  { id: "rn-iap", name: "react-native-iap", re: /\brequest(?:Purchase|Subscription)\s*\(\s*\{/ },
+];
+export const PURCHASE_DEPS = /^(RevenueCat|purchases-ios|purchases_flutter|react-native-purchases|react-native-iap|in_app_purchase|expo-in-app-purchases|flutter_inapp_purchase)$/i;
+/** Subscriptions: what makes a missing Restore button a real rejection risk. */
+export const SUBSCRIPTION: SignalPattern[] = [
+  { id: "subscription", name: "subscription", re: /\bSubscriptionStoreView\b|\.autoRenewable\b|\bsubscriptionGroupID\b|\brequestSubscription\s*\(|(?:^|["'>`])\s*(?:Subscribe(?: now)?|Start (?:your )?(?:free )?trial|Free trial|per (?:month|year)|\/ ?(?:month|year|mo|yr))\s*[.!]?\s*(?:$|["'<`])/im },
+];
+/** A way to restore earlier purchases (3.1.1 "restore mechanism"). Paywall SDKs that include one count. */
+export const RESTORE: SignalPattern[] = [
+  { id: "restore-call", name: "restore purchases call", re: /\brestoreCompletedTransactions\b|\bAppStore\s*\.\s*sync\s*\(|\brestorePurchases\s*\(|\brestorePurchases\b|\bgetAvailablePurchases\s*\(|\.storeButton\s*\(\s*\.visible\s*,\s*for:\s*[^)]*\.restorePurchases/ },
+  { id: "restore-ui", name: "\"Restore Purchases\" UI", re: /\bRestore (?:Purchases?|Subscription|my purchases)\b/i },
+];
+export const RESTORE_DEPS = /^(RevenueCatUI|purchases_ui_flutter|react-native-purchases-ui|superwall|SuperwallKit|superwallkit_flutter|@superwall\/react-native-superwall|adapty-ui|AdaptyUI)$/i;
+
+/** User-generated content: posting, commenting, chatting between users (Apple 1.2, Play UGC policy). */
+export const UGC: SignalPattern[] = [
+  { id: "ugc-ui", name: "posting / commenting UI", re: /(?:^|["'>`])\s*(?:Write|Add|Post|Leave) a (?:comment|reply|post|review)|(?:Create|New|Share) (?:a )?post|Post (?:a )?comment\b/im },
+  { id: "ugc-call", name: "create post / comment call", re: /\b(?:create|add|submit|publish)(?:Post|Comment|Reply)\s*\(/ },
+];
+export const UGC_DEPS = /^(StreamChat|StreamChatUI|StreamChatSwiftUI|stream_chat_flutter|stream_chat|stream-chat-react-native|stream-chat-expo|io\.getstream:stream-chat-android[\w-]*|SendbirdChatSDK|SendBirdSDK|sendbird_chat_sdk|@sendbird\/chat|com\.sendbird\.sdk:[\w-]+|CometChatSDK|cometchat_sdk|@cometchat\/chat-sdk-react-native|ExyteChat|MessageKit|flutter_chat_ui|react-native-gifted-chat)$/i;
+export const UGC_REPORT: SignalPattern[] = [
+  ...AI_REPORTING,
+  { id: "report-ugc", name: "report post / user UI", re: /\bReport (?:post|comment|user|message|abuse|profile|this (?:post|comment|user|message|profile))\b/i },
+  { id: "report-key", name: "report action (localization key)", re: /["'][\w-]*(?:\.[\w-]+)*\.(?:report|flag)(?:\.[\w-]+)*["']/ },
+];
+export const UGC_BLOCK: SignalPattern[] = [
+  { id: "block-ui", name: "block user UI", re: /\bBlock (?:user|this user|account|this account|profile)\b|\bUnblock\b/i },
+  { id: "block-call", name: "block user call", re: /\bblock(?:User|Member|Account)\s*\(|\bbanUser\s*\(/ },
+  { id: "block-key", name: "block action (localization key)", re: /["'][\w-]*(?:\.[\w-]+)*\.(?:block|unblock)(?:\.[\w-]+)*["']/ },
+];
+
+/** A privacy policy link inside the app (5.1.1(i): "within the app in an easily accessible manner"). */
+export const PRIVACY_LINK: SignalPattern[] = [
+  { id: "privacy-link", name: "privacy policy link", re: /\bPrivacy Policy\b|https?:\/\/[^\s"'<>]*privacy[^\s"'<>]*/i },
+];
+
+/** What each background mode is for, and code or dependency names that show the app really does it. */
+export const BACKGROUND_MODES: Record<string, { label: string; code: RegExp; deps: RegExp }> = {
+  audio: { label: "play audio in the background", code: /\.playback\b|AVAudioSessionCategoryPlayback|\bAVPlayer\b|\bAVQueuePlayer\b|\bAVAudioPlayer\b|\bAVAudioEngine\b|\.playAndRecord\b|\bAudioPlayer\s*\(|\bTrackPlayer\b|\bjust_audio\b|\baudio_service\b/, deps: /audio|player|music|sound|podcast|radio|tts|voice|webrtc|agora|twilio|livekit|zoom|video|call/i },
+  location: { label: "track location in the background", code: /\ballowsBackgroundLocationUpdates\b|\bstartMonitoringSignificantLocationChanges\b|\bstartUpdatingLocation\b|\bCLBackgroundActivitySession\b|\bCLMonitor\b|\bstartMonitoring\s*\(\s*for:|\bstartLocationUpdatesAsync\b|\bBackgroundGeolocation\b|\bGeolocator\b/, deps: /locat|geo|gps|tracking|fence/i },
+  voip: { label: "receive VoIP calls", code: /\bPKPushRegistry\b|\bCXProvider\b|\bpushRegistry\s*\(/, deps: /voip|callkit|call|twilio|agora|vonage|sinch|webrtc|livekit|stream-?video|zego/i },
+  "bluetooth-central": { label: "talk to Bluetooth accessories in the background", code: /\bCBCentralManager\b|\bFlutterBluePlus\b|\bBleManager\b/, deps: /bluetooth|\bble\b|ble[-_]|beacon/i },
+  "bluetooth-peripheral": { label: "act as a Bluetooth accessory in the background", code: /\bCBPeripheralManager\b/, deps: /bluetooth|peripheral|ble/i },
+  fetch: { label: "refresh content in the background", code: /\bsetMinimumBackgroundFetchInterval\b|\bBGAppRefreshTask\b|\bperformFetchWithCompletionHandler\b|\.appRefresh\b|\bBackgroundFetch\b|\bregisterTaskAsync\b/, deps: /background[-_]?fetch|workmanager|background[-_]?task/i },
+  processing: { label: "run long background tasks", code: /\bBGProcessingTask(?:Request)?\b|\bBGTaskScheduler\b|\bregisterTaskAsync\b/, deps: /background|workmanager/i },
+};

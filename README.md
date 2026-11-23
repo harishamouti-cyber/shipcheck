@@ -63,6 +63,12 @@ See [packages/action](packages/action/README.md).
 | IOS-AI-001 | Data sent to a third-party AI without a consent screen | warning |
 | IOS-EXP-001 | Export compliance key missing (ITSAppUsesNonExemptEncryption) | info |
 | IOS-META-001 | App Store listing text problems | warning |
+| IOS-SDK-001 | Built with an SDK older than App Store Connect accepts (ITMS-90725) (iPhone/iPad only) | blocker |
+| IOS-DEMO-001 | App has a sign-in, but no demo account for App Review | warning |
+| IOS-PRIV-006 | Privacy policy link missing from the listing or the app | warning |
+| IOS-IAP-001 | In-app purchases without a way to restore them | warning |
+| IOS-BG-001 | Background mode declared but not used (iPhone/iPad only) | warning |
+| IOS-UGC-001 | User-generated content without report and block tools | warning |
 
 On macOS these use the Mac purpose-string keys (e.g. `NSLocationUsageDescription`), and the required-reason API
 rules stand down: Apple asks for those declarations on iOS, iPadOS, tvOS, visionOS and watchOS only.
@@ -107,6 +113,8 @@ it runs the same on Linux CI. Electron apps' own JavaScript (`app.asar`) is sear
 | AND-16KB-001 | Native libraries not aligned for 16 KB memory pages (Play Console: 16 KB page size) | blocker |
 | AND-DS-001 | Data the build collects is missing from the Google Play Data safety form | blocker |
 | AND-AI-001 | Generative AI without an in-app way to report content | warning |
+| AND-ACCT-001 | Account creation without in-app account deletion | warning |
+| AND-UGC-001 | User-generated content without report and block tools | warning |
 
 IOS-PRIV-005 and AND-DS-001 compare the build with what you declared to the store. Neither store has an
 API that can read these declarations, so keep a copy next to your project (or add it in the dashboard):
