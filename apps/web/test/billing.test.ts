@@ -137,6 +137,28 @@ describe("Polar calls", () => {
     await expect(createCheckout(env, record({ url: "https://evil.test/polar.sh/" }).f, { orgId: org, userId: owner, plan: "pro", interval: "month", returnUrl: "https://a" })).rejects.toBeInstanceOf(PolarError);
     expect(await portalUrl(env, record({ customer_portal_url: "https://polar.sh/a/portal" }).f, owner, "https://a")).toBe("https://polar.sh/a/portal");
   });
+  it("lets Polar ask for the email when it refuses ours, and only then", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const answer = (status: number, body: unknown): Fetch => (async (_: string, i: RequestInit) => {
+      bodies.push(JSON.parse(String(i.body)) as Record<string, unknown>);
+      return bodies.length === 1 ? Response.json(body, { status }) : Response.json({ url: "https://polar.sh/checkout/x" });
+    }) as unknown as Fetch;
+    const a = { orgId: org, userId: owner, email: "o@a.test", plan: "pro", interval: "month", returnUrl: "https://a" } as const;
+    expect(await createCheckout(env, answer(422, { detail: [{ loc: ["body", "CheckoutProductsCreate", "customer_email"], msg: "not a valid email" }] }), a)).toBe("https://polar.sh/checkout/x");
+    expect(bodies.map((b) => b.customer_email)).toEqual(["o@a.test", undefined]);
+    expect(bodies[1]).toMatchObject({ external_customer_id: owner, metadata: { org_id: org } });
+    bodies.length = 0;
+    await expect(createCheckout(env, answer(422, { detail: [{ loc: ["body", "products"] }] }), a)).rejects.toThrow(/refused/);
+    expect(bodies).toHaveLength(1);
+  });
+  it("sees a scheduled change, and says so when another one is refused", async () => {
+    const at = new Date(Date.now() + 5 * 864e5).toISOString();
+    expect(readSubscription(env, sub())!.scheduled).toBeNull();
+    expect(readSubscription(env, sub({ pending_update: { product_id: P.POLAR_PRODUCT_PRO_YEAR, applies_at: at } }))!.scheduled).toEqual({ plan: "pro", interval: "year", at });
+    expect(readSubscription(env, sub({ pending_update: { product_id: randomUUID(), applies_at: at } }))!.scheduled).toBeNull();
+    expect(readSubscription(env, sub({ pending_update: { product_id: null, seats: 2, applies_at: at } }))!.scheduled).toBeNull();
+    await expect(changePlan(env, record({}, 409).f, "s", "pro", "month", false)).rejects.toThrow(/already scheduled/);
+  });
   it("reads only well-formed subscriptions of our products", () => {
     expect(readSubscription(env as PolarEnv, sub())).toMatchObject({ plan: "pro", interval: "month", payer: owner });
     for (const bad of [null, {}, sub({ product_id: "x" }), sub({ metadata: { org_id: "1 or 1=1" } })]) expect(readSubscription(env, bad)).toBeNull();

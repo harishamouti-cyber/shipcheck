@@ -14,7 +14,7 @@ function Note({ state }: { state: { error?: string; ok?: string } | undefined })
   return null;
 }
 
-export type Current = { plan: string; interval: Interval | null; paying: boolean; canceling: boolean; canPay: boolean; ready: boolean };
+export type Current = { plan: string; interval: Interval | null; paying: boolean; canceling: boolean; scheduled: { plan: string; interval: Interval } | null; canPay: boolean; ready: boolean };
 
 /** Plan cards with a monthly / yearly switch. */
 export function PlanPicker({ org, plans, current }: { org: string; plans: Plan[]; current: Current }) {
@@ -34,6 +34,7 @@ export function PlanPicker({ org, plans, current }: { org: string; plans: Plan[]
       <div className="grid gap-4 md:grid-cols-2">
         {plans.map((p) => {
           const isCurrent = current.plan === p.id && (!current.paying || current.interval === interval);
+          const isNext = current.scheduled?.plan === p.id && current.scheduled.interval === interval;
           const price = interval === "month" ? p.monthly! : p.yearly!;
           const label = !current.paying ? `Choose ${p.name}` : current.plan === p.id ? `Switch to ${interval === "year" ? "yearly" : "monthly"}` : rank(p.id) > rank(current.plan) ? `Upgrade to ${p.name}` : `Move down to ${p.name}`;
           const bill = interval === "month" ? `$${price} now, then $${price} every month` : `$${price * 12} now, then $${price * 12} every year`;
@@ -42,15 +43,15 @@ export function PlanPicker({ org, plans, current }: { org: string; plans: Plan[]
               <input type="hidden" name="org" value={org} />
               <input type="hidden" name="plan" value={p.id} />
               <input type="hidden" name="interval" value={interval} />
-              <p className="flex items-baseline justify-between"><b className="text-[18px]">{p.name}</b>{isCurrent && <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-violet">YOUR PLAN</span>}</p>
+              <p className="flex items-baseline justify-between"><b className="text-[18px]">{p.name}</b>{isCurrent && <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-violet">YOUR PLAN</span>}{isNext && <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-amber-text">SCHEDULED</span>}</p>
               <p className="mt-3"><span className="font-display text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular">${price}</span> <span className="text-[14px] text-ink-2">/ month{interval === "year" ? ", billed yearly" : ""}</span></p>
               <p className="mt-3 text-[14.5px] text-ink-2">{p.for}</p>
               <ul className="mt-4 flex-1 list-disc space-y-1.5 pl-5 text-[14.5px] text-ink-2">{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
-              {!isCurrent && current.canPay && (
+              {!isCurrent && current.canPay && !current.scheduled && (
                 <>
                   <Button type="submit" className="mt-6" disabled={pending || !current.ready}>{pending && <Loader2 className="animate-spin" />}{label}</Button>
                   <p className="mt-2 text-[12.5px] text-ink-3">
-                    {!current.ready ? "Payments aren't switched on yet." : !current.paying ? `${bill}, plus tax where it applies. Cancel any time.` : rank(p.id) > rank(current.plan) || (p.id === current.plan && interval === "year") ? "Applies now. You're charged the difference for the rest of this period." : "Starts when your paid period ends."}
+                    {!current.ready ? "Payments aren't switched on yet." : !current.paying ? `${bill}. Any tax is shown before you pay. Cancel any time.` : rank(p.id) > rank(current.plan) || (p.id === current.plan && interval === "year") ? "Applies now. You're charged the difference for the rest of this period." : "Starts when your paid period ends."}
                   </p>
                 </>
               )}

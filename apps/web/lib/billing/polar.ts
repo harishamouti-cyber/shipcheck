@@ -31,7 +31,8 @@ export function planForProduct(env: PolarEnv, productId: unknown): { plan: PaidP
 }
 
 export class PolarError extends Error {
-  constructor(message: string, readonly status: number) {
+  /** `detail` is Polar's raw answer: for our own decisions, never shown to people. */
+  constructor(message: string, readonly status: number, readonly detail = "") {
     super(message);
   }
 }
@@ -50,8 +51,13 @@ async function call(env: PolarEnv, f: Fetch, method: string, path: string, body?
     throw new PolarError("The payment service didn't answer. Try again in a minute.", 0);
   }
   if (!res.ok) {
-    console.error("polar", method, path.split("?")[0], res.status, (await res.text().catch(() => "")).slice(0, 300));
-    throw new PolarError(res.status === 402 ? "The card was declined. Update your payment method and try again." : "The payment service refused that. Try again, or contact support.", res.status);
+    const detail = (await res.text().catch(() => "")).slice(0, 2000);
+    console.error("polar", method, path.split("?")[0], res.status, detail.slice(0, 300));
+    throw new PolarError(
+      res.status === 402 ? "The card was declined. Update your payment method and try again."
+        : res.status === 409 ? "A plan change is already scheduled. Choose “Manage billing”, cancel that change, then try again."
+          : "The payment service refused that. Try again, or contact support.",
+      res.status, detail);
   }
   return res.json();
 }
@@ -62,13 +68,18 @@ const httpsUrl = (v: unknown): string => {
 };
 
 export async function createCheckout(env: PolarEnv, f: Fetch, a: { orgId: string; userId: string; email?: string; plan: PaidPlan; interval: Interval; returnUrl: string }): Promise<string> {
-  const r = (await call(env, f, "POST", "/v1/checkouts/", {
+  const create = (email?: string) => call(env, f, "POST", "/v1/checkouts/", {
     products: [productFor(env, a.plan, a.interval)],
     external_customer_id: a.userId,
-    ...(a.email ? { customer_email: a.email } : {}),
+    ...(email ? { customer_email: email } : {}),
     metadata: { org_id: a.orgId },
     success_url: `${a.returnUrl}?checkout=done`,
     return_url: a.returnUrl,
+  });
+  // Polar refuses addresses it can't deliver to; without one, its checkout page asks the buyer.
+  const r = (await create(a.email).catch((e: unknown) => {
+    if (a.email && e instanceof PolarError && e.status === 422 && e.detail.includes("customer_email")) return create();
+    throw e;
   })) as { url?: unknown };
   return httpsUrl(r.url);
 }
@@ -89,7 +100,9 @@ export async function listSubscriptions(env: PolarEnv, f: Fetch, orgId: string, 
   return (r.items ?? []).map((s) => readSubscription(env, s)).filter((s): s is PolarSubscription => s !== null && s.orgId === orgId);
 }
 
-export type PolarSubscription = { id: string; orgId: string; payer: string | null; plan: PaidPlan; interval: Interval; status: string; periodEnd: string | null; cancelAtPeriodEnd: boolean; modifiedAt: string };
+export type PolarSubscription = { id: string; orgId: string; payer: string | null; plan: PaidPlan; interval: Interval; status: string; periodEnd: string | null; cancelAtPeriodEnd: boolean; modifiedAt: string; scheduled: ScheduledChange | null };
+/** A move to another plan that Polar makes when the paid period ends. */
+export type ScheduledChange = { plan: PaidPlan; interval: Interval; at: string };
 
 /** The parts of a Polar subscription we use. Null when it isn't one of our products or names no organization. */
 export function readSubscription(env: PolarEnv, raw: unknown): PolarSubscription | null {
@@ -101,5 +114,8 @@ export function readSubscription(env: PolarEnv, raw: unknown): PolarSubscription
   const payer = (s.customer as { external_id?: unknown } | undefined)?.external_id;
   if (!p || !isUuid(orgId)) return null;
   const date = (v: unknown) => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? new Date(v).toISOString() : null);
-  return { id: s.id, orgId, payer: isUuid(payer) ? payer : null, ...p, status: s.status, periodEnd: date(s.current_period_end), cancelAtPeriodEnd: s.cancel_at_period_end === true, modifiedAt: date(s.modified_at) ?? date(s.created_at) ?? new Date(0).toISOString() };
+  const next = s.pending_update as { product_id?: unknown; applies_at?: unknown } | null | undefined;
+  const to = next ? planForProduct(env, next.product_id) : null;
+  const at = date(next?.applies_at) ?? date(s.current_period_end);
+  return { scheduled: to && at ? { ...to, at } : null, id: s.id, orgId, payer: isUuid(payer) ? payer : null, ...p, status: s.status, periodEnd: date(s.current_period_end), cancelAtPeriodEnd: s.cancel_at_period_end === true, modifiedAt: date(s.modified_at) ?? date(s.created_at) ?? new Date(0).toISOString() };
 }

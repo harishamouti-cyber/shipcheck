@@ -3,6 +3,13 @@ import { createServerClient } from "@supabase/ssr";
 
 /** Keeps the Supabase session cookie fresh and sends signed-out visitors to /login. */
 export async function proxy(request: NextRequest) {
+  // Polar adds a login code for its customer portal when it sends buyers back. We don't use it: drop it before
+  // it lands in the sign-in link, the browser history or a page.
+  if (request.nextUrl.searchParams.has("customer_session_token")) {
+    const clean = request.nextUrl.clone();
+    clean.searchParams.delete("customer_session_token");
+    return NextResponse.redirect(clean);
+  }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return NextResponse.next();
