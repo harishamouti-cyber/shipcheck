@@ -5,7 +5,7 @@ import { getOrg, getScan, listRejections, safeHttpsUrl, type FindingRow, type Se
 import { getScanOutcome } from "@/lib/learning/data";
 import { OutcomeForm } from "@/components/dashboard/outcome-form";
 import { DISTRIBUTION_LABEL, INPUT_LABEL, PLATFORM_LABEL, SOURCE_LABEL, fullDate } from "@/lib/format";
-import { ControlStrip, RegMark, SEVERITY, SeverityMark, VerdictStamp } from "@/components/proof/marks";
+import { ControlStrip, LogoMark, SEVERITY, SeverityMark, VerdictStamp } from "@/components/proof/marks";
 import { Score } from "@/components/dashboard/score";
 import { cn } from "@/lib/utils";
 import { ExplainFinding } from "@/components/dashboard/explain";
@@ -80,7 +80,7 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
       <section className="mt-5 overflow-hidden rounded-[6px] border border-ink bg-sheet">
         <div className="flex items-center justify-between gap-4 border-b border-ink px-5 py-2.5">
           <span className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.08em] text-ink-2">
-            <RegMark className="size-4 text-ink" /> PROOF · {PLATFORM_LABEL[app.platform].toUpperCase()} · {app.bundle_id}
+            <LogoMark className="size-4 text-ink" /> PROOF · {PLATFORM_LABEL[app.platform].toUpperCase()} · {app.bundle_id}
           </span>
           <ControlStrip className="hidden sm:flex" />
         </div>
@@ -199,7 +199,7 @@ export default async function ScanPage({ params }: { params: Promise<{ org: stri
       </section>
 
       <p className="mt-10 flex items-center gap-2 border-t border-rule pt-5 text-[13.5px] text-ink-2">
-        <RegMark className="size-4" /> Okayed reduces rejection risk. It can&apos;t guarantee approval.
+        <LogoMark className="size-4" /> Okayed reduces rejection risk. It can&apos;t guarantee approval.
       </p>
     </main>
   );
