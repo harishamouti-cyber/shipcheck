@@ -12,7 +12,7 @@ export const revalidate = 3600;
 
 const RULES = BUILTIN_RULES.map((r) => ({
   id: r.id,
-  platform: r.platform === "android" ? "Android" : "Apple",
+  platform: r.platform === "android" ? "Android" : r.platform === "all" ? "All" : "Apple",
   severity: r.severity,
   title: r.title,
   codes: r.storeCodes ?? [],
@@ -20,7 +20,7 @@ const RULES = BUILTIN_RULES.map((r) => ({
 
 const PLANS = [
   {
-    name: "Open source",
+    name: "Free",
     price: "$0",
     cadence: "forever",
     for: "CLI + GitHub Action, every built-in rule, runs locally.",
@@ -32,7 +32,7 @@ const PLANS = [
     price: "$29",
     cadence: "per month · $24 billed yearly",
     for: "Solo developers and small teams.",
-    features: ["5 apps in the dashboard", "Scan history and uploads", "Store declaration comparison", "200 AI explanations / month", "Remote rules, same-day updates"],
+    features: ["5 apps in the dashboard", "Scan history and uploads", "Store declaration comparison", "200 AI explanations / month", "Remote rule updates (coming soon)"],
     cta: { label: "Start with Pro", href: "/signup" },
   },
   {
@@ -40,7 +40,7 @@ const PLANS = [
     price: "$149",
     cadence: "per month · $124 billed yearly",
     for: "Agencies shipping client apps.",
-    features: ["30 apps", "Team members and roles", "Slack deadline alerts", "White-label PDF reports for clients"],
+    features: ["30 apps", "Team members and roles", "Reports for clients", "Slack deadline alerts (coming soon)"],
     cta: { label: "Start with Agency", href: "/signup" },
     featured: true,
   },
@@ -49,7 +49,7 @@ const PLANS = [
     price: "Custom",
     cadence: "",
     for: "Large portfolios and regulated teams.",
-    features: ["Unlimited apps", "SSO", "Self-hosted runner"],
+    features: ["Unlimited apps", "SSO (planned)", "Self-hosted runner (planned)"],
     cta: null,
   },
 ];
@@ -99,7 +99,7 @@ export default async function Landing() {
                 </Link>
               </Button>
             </div>
-            <p className="mt-5 text-[14px] text-cyan-ink">Free and open source · iOS, macOS and Android · runs on every pull request</p>
+            <p className="mt-5 text-[14px] text-cyan-ink">Free · iOS, macOS and Android · runs on every pull request</p>
           </div>
 
           <div className="min-w-0 lg:col-span-7 lg:pl-6 lg:pt-2">
@@ -117,7 +117,7 @@ export default async function Landing() {
                 Every mark comes with its evidence.
               </h2>
               <p className="mt-6 max-w-[30rem] text-[17px] leading-[1.6] text-ink-2">
-                Other checkers guess. Okayed shows why each finding fired, how sure it is, and where Apple or Google wrote the rule,
+                Okayed shows why each finding fired, how sure it is, and where Apple or Google wrote the rule,
                 so you can fix it in minutes or decide it doesn&apos;t apply.
               </p>
             </div>
@@ -151,7 +151,7 @@ export default async function Landing() {
               The rules that reject the most builds.
             </h2>
             <p className="max-w-[28rem] text-[17px] leading-[1.6] text-ink-2">
-              Readable code you can audit on GitHub. Deadlines and API levels live in config, so a policy change ships the same day.
+              Plain code, each rule linked to the official page it comes from. Deadlines and API levels live in config, so policy changes are quick to ship.
             </p>
           </div>
           <div className="relative mt-12 overflow-x-auto rounded-[4px] border border-ink">
@@ -233,7 +233,7 @@ export default async function Landing() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <h2 className="font-display text-[clamp(2.2rem,4vw,3.4rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">Rate card</h2>
             <p className="max-w-[30rem] text-[17px] leading-[1.6] text-ink-2">
-              The scanner stays free and open source. You pay for the team dashboard, store comparison and reports.
+              The scanner stays free and MIT licensed. You pay for the team dashboard, store comparison and reports.
             </p>
           </div>
           <div className="mt-12 grid overflow-hidden rounded-[4px] border border-ink bg-sheet md:grid-cols-2 xl:grid-cols-4">
@@ -272,7 +272,7 @@ export default async function Landing() {
             <span className="self-start rounded-[4px] bg-paper-2 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.08em] text-ink-2 sm:self-center">COMING SOON</span>
           </div>
           <p className="mt-4 text-[13.5px] text-ink-2">
-            AI explanations, store comparison, alerts and PDF reports are on the way. Paid plans aren&apos;t billed yet.
+            Paid plans aren&apos;t billed yet, so nothing is charged. Items marked coming soon or planned aren&apos;t built yet.
           </p>
         </div>
       </section>
