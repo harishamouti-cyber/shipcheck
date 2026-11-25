@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { AppFacts, DetectedSdk, Evidence, Framework, MacDistribution, PrivacyManifest } from "../types.js";
 import { DIRECT_PROJECT_NOTE, looksDirect, macProjectFacts } from "./mac-project.js";
@@ -10,6 +10,7 @@ import { REQUIRED_REASON_CATEGORIES } from "../knowledge/required-reason.js";
 import { findSignatureByNpm, findSignatureByPod, findSignatureByPub, findSignatureBySpm } from "../sdk-signatures.js";
 import { scanSources } from "./scan-code.js";
 import { readAppleListing, readAppleReviewInfo } from "./listing.js";
+import { transparentPixels } from "../util/png.js";
 import { mainAppTarget, mainTargetSettings, outOfScope } from "./pbxproj.js";
 
 const SOURCE_EXTS = [".swift", ".m", ".mm", ".h", ".c", ".cpp"];
@@ -50,7 +51,9 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
   const target = mainTarget ?? (pbx ? mainTargetSettings(pbx, iosDir, chosen ? rel(iosDir, chosen) : undefined) : undefined);
   if (target) {
     for (const [k, v] of Object.entries(target.settings)) {
-      const key = k.match(/^INFOPLIST_KEY_(\w+)$/)?.[1];
+      const cond = k.match(/^INFOPLIST_KEY_(\w+)(?:\[sdk=(iphone(?:os|simulator)|macosx)[^\]]*\])?$/);
+      // A setting can be limited to one SDK: INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*].
+      const key = cond && (!cond[2] || cond[2] === (platform === "macos" ? "macosx" : "iphoneos")) ? cond[1] : undefined;
       if (key && !(key in infoPlist)) {
         infoPlist[key] = target.resolve(v) ?? v;
         const idx = pbx!.indexOf(k);
@@ -102,6 +105,7 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
   // ---- code usage
   const sources = walk(iosDir, { exts: SOURCE_EXTS }).filter(inScope);
   const usesProtectedResources = scanSources(root, sources, IOS_PROTECTED_RESOURCES.map((r) => ({ key: r.id, patterns: r.patterns })));
+  const uiWebView = scanSources(root, sources.filter((f) => !/\/Pods\//.test(f)), [{ key: "UIWebView", patterns: [/\bUIWebView\s*\(|:\s*UIWebView\b|\bUIWebView\s*\*|\[UIWebView\b/] }]).map((u) => u.evidence);
   const usesRequiredReasonApis = scanSources(root, sources, REQUIRED_REASON_CATEGORIES.map((c) => ({ key: c.key, patterns: c.patterns })));
 
   // SDK-implied resources (Flutter / RN plugins call the APIs inside the plugin, not in app code).
@@ -170,8 +174,51 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
       usesRequiredReasonApis,
       usesProtectedResources,
       pbxprojText: pbx,
+      uiWebView,
+      deviceFamily: isMac ? undefined : deviceFamily(target),
+      appIcon: isMac || framework === "expo" ? undefined : appIcon(root, iosDir, target?.resolve(target.settings.ASSETCATALOG_COMPILER_APPICON_NAME), inScope),
     },
   };
+}
+
+/** TARGETED_DEVICE_FAMILY of an iPhone/iPad target. Undefined for tvOS, watchOS and visionOS targets, or when unknown. */
+function deviceFamily(target: { settings: Record<string, string>; resolve: (v: string | undefined) => string | undefined } | undefined): number[] | undefined {
+  if (!target) return undefined;
+  const sdk = target.resolve(target.settings.SDKROOT) ?? "";
+  if (/tvos|watchos|xros|macosx/.test(sdk)) return undefined;
+  const raw = target.resolve(target.settings.TARGETED_DEVICE_FAMILY);
+  const list = raw?.replace(/"/g, "").split(",").map((x) => Number(x.trim())).filter((n) => n > 0);
+  return list?.length ? list : undefined;
+}
+
+/** A problem with the App Store (1024×1024) icon of the app's icon set, if the project has one we can read. */
+function appIcon(root: string, iosDir: string, setName: string | undefined, inScope: (abs: string) => boolean): NonNullable<AppFacts["ios"]>["appIcon"] {
+  const name = setName && !/\$[({]/.test(setName) ? setName.replace(/"/g, "") : "AppIcon";
+  const sets = walk(iosDir, { exts: ["Contents.json"], assets: true }).filter((p) => p.endsWith(`/${name}.appiconset/Contents.json`) && inScope(p) && !NON_APP_TARGET.test(rel(iosDir, p)));
+  if (sets.length !== 1) return undefined; // none (Icon Composer, generated) or several: not ours to guess
+  if (walk(iosDir, { exts: ["icon.json"] }).some((p) => p.endsWith(`/${name}.icon/icon.json`))) return undefined;
+  let json: { images?: { size?: string; scale?: string; idiom?: string; platform?: string; filename?: string; appearances?: unknown }[] };
+  try {
+    json = JSON.parse(readText(sets[0]!) ?? "");
+  } catch {
+    return undefined;
+  }
+  // Dark and tinted variants (appearances) are meant to be transparent.
+  const store = (json.images ?? []).filter((i) => i.size === "1024x1024" && !i.appearances && (i.idiom === "ios-marketing" || (i.idiom === "universal" && i.platform === "ios")));
+  if (!store.length) return (json.images ?? []).some((i) => i.idiom === "iphone" || i.idiom === "ipad" || i.platform === "ios") ? { name, problem: "missing", evidence: { file: rel(root, sets[0]!), detail: "no 1024x1024 slot" } } : undefined;
+  const file = store.find((i) => i.filename)?.filename;
+  if (!file) return { name, problem: "missing", evidence: { file: rel(root, sets[0]!), detail: "the 1024x1024 slot has no image" } };
+  const path = join(dirname(sets[0]!), file);
+  if (!exists(path)) return undefined; // not in the repo (generated at build time)
+  const head = readFileSync(path);
+  if (head.length < 33 || head.readUInt32BE(0) !== 0x89504e47) return undefined;
+  const w = head.readUInt32BE(16);
+  const h = head.readUInt32BE(20);
+  const evidence = { file: rel(root, path) };
+  if (w !== 1024 || h !== 1024) return { name, problem: "size", size: `${w}×${h}`, evidence: { ...evidence, detail: `${w}×${h}` } };
+  // An opaque alpha channel is dropped when Xcode compiles the catalog; see-through pixels are not.
+  const clear = transparentPixels(head);
+  return clear ? { name, problem: "alpha", evidence: { ...evidence, detail: `${clear} see-through pixels` } } : undefined;
 }
 
 function findPbxproj(dir: string): string | undefined {

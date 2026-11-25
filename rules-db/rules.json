@@ -14,6 +14,20 @@
     "enabled": true
   },
   {
+    "id": "SEC-001",
+    "platform": "all",
+    "distribution": "any",
+    "title": "Secret key inside the app",
+    "guideline": "Apple 1.6 Data Security / Play: User Data",
+    "severity": "warning",
+    "confidence": "likely",
+    "fix": "Treat the key as leaked: revoke it and make a new one. Keep the new key on a server you control and have the app call that server (for AI and payment APIs too). Only publishable keys belong in an app.",
+    "sourceUrl": "https://developer.apple.com/app-store/review/guidelines/#data-security",
+    "lastVerified": "2026-11-25",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
     "id": "IOS-PERM-001",
     "platform": "apple",
     "distribution": "any",
@@ -277,6 +291,76 @@
     "enabled": true
   },
   {
+    "id": "IOS-PLIST-001",
+    "platform": "ios",
+    "title": "Info.plist value App Store Connect rejects",
+    "guideline": "App Store Connect upload validation",
+    "storeCodes": [
+      "ITMS-90060",
+      "ITMS-90474",
+      "ITMS-90475",
+      "ITMS-90713"
+    ],
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "Version: use one to three numbers (1.4.2) and keep words like \"beta\" for the build notes. iPad: support all four orientations, or set \"Requires full screen\" if the app truly can't rotate. Launch screen: add a launch storyboard or UILaunchScreen. Icon: put the app icon in an asset catalog so CFBundleIconName is written.",
+    "sourceUrl": "https://developer.apple.com/documentation/bundleresources/information-property-list",
+    "lastVerified": "2026-11-25",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-ICON-001",
+    "platform": "ios",
+    "title": "App Store icon is missing or transparent",
+    "guideline": "App Store Connect upload validation",
+    "storeCodes": [
+      "ITMS-90717",
+      "ITMS-90704"
+    ],
+    "severity": "blocker",
+    "confidence": "likely",
+    "fix": "Export the 1024×1024 icon as a PNG without an alpha channel (in Preview: File > Export and untick Alpha) and put it in the App Store slot of the AppIcon set.",
+    "sourceUrl": "https://developer.apple.com/design/human-interface-guidelines/app-icons",
+    "lastVerified": "2026-11-25",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-WEB-001",
+    "platform": "ios",
+    "title": "Uses UIWebView, which Apple no longer accepts",
+    "guideline": "Apple 2.5.1",
+    "storeCodes": [
+      "ITMS-90809"
+    ],
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "Replace UIWebView with WKWebView. If it comes from an SDK (the evidence shows which), update the SDK or remove it.",
+    "sourceUrl": "https://developer.apple.com/documentation/uikit/uiwebview",
+    "lastVerified": "2026-11-25",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "IOS-BUILD-001",
+    "platform": "ios",
+    "title": "This file can't be uploaded to the App Store",
+    "guideline": "App Store Connect upload validation",
+    "storeCodes": [
+      "ITMS-90087",
+      "ITMS-90161",
+      "ITMS-90046"
+    ],
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "In Xcode: Product > Archive, then Distribute App > App Store Connect. For simulator code inside a framework, use the .xcframework version of the SDK, or strip the x86_64 part with lipo.",
+    "sourceUrl": "https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases",
+    "lastVerified": "2026-11-25",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
     "id": "AND-SDK-001",
     "platform": "android",
     "title": "targetSdkVersion below Google Play's requirement",
@@ -425,6 +509,39 @@
     "fix": "Publish terms of use, add an in-app way to report objectionable content and a way to block other users, and moderate what's posted.",
     "sourceUrl": "https://support.google.com/googleplay/android-developer/answer/9876937",
     "lastVerified": "2026-11-23",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "AND-MAN-001",
+    "platform": "android",
+    "title": "Manifest setting that stops install or upload",
+    "guideline": "Android 12 behavior changes / Play Console upload checks",
+    "storeCodes": [
+      "Play Console: debuggable APK",
+      "INSTALL_PARSE_FAILED_MANIFEST_MALFORMED"
+    ],
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "Add android:exported (true only for components other apps must start, such as the launcher activity) to every component with an intent filter. Remove android:debuggable: the build type sets it. Upload the release build.",
+    "sourceUrl": "https://developer.android.com/about/versions/12/behavior-changes-12#exported",
+    "lastVerified": "2026-11-25",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
+    "id": "AND-64BIT-001",
+    "platform": "android",
+    "title": "32-bit native code without its 64-bit version",
+    "guideline": "Play: 64-bit requirement",
+    "storeCodes": [
+      "Play Console: 64-bit requirement"
+    ],
+    "severity": "blocker",
+    "confidence": "certain",
+    "fix": "Build native code for arm64-v8a (and x86_64 if you ship x86): add them to ndk.abiFilters, and update SDKs that only ship 32-bit .so files.",
+    "sourceUrl": "https://developer.android.com/google/play/requirements/64-bit",
+    "lastVerified": "2026-11-25",
     "times_seen": 0,
     "enabled": true
   },

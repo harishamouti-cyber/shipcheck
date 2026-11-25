@@ -1,6 +1,6 @@
 import { readdirSync, statSync } from "node:fs";
 import { attachDeclarationFiles } from "../declarations/load.js";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import type { AppFacts, Framework, MacDistribution, Platform } from "../types.js";
 import { dirname } from "node:path";
 import { ZipArchive } from "../util/zip.js";
@@ -9,7 +9,7 @@ import { findAppBundles, parseMacApp } from "./mac-app.js";
 import { parsePkg } from "./mac-pkg.js";
 import { readDistributionConfig } from "./mac-common.js";
 import { xcodePlatforms } from "./mac-project.js";
-import { exists, readText } from "../util/fs.js";
+import { exists, readText, VENDOR_DIRS } from "../util/fs.js";
 import { parseIosProject } from "./ios-project.js";
 import { parseAndroidProject, findAppModules } from "./android-project.js";
 import { parseIpa } from "./ipa.js";
@@ -48,6 +48,13 @@ export function parseInput(input: string, opts: DetectOptions = {}): AppFacts[] 
     return [parseMacApp(fs, findAppBundles(fs)[0] ?? path.split("/").pop()!, { root: path, inputKind: "mac-app", distribution })];
   }
 
+  // A monorepo keeps its app in a subfolder (mobile/, apps/ios…). One candidate: scan it. Several: ask which.
+  if (!findIosDir(path) && !findAndroidDir(path) && detectFramework(path) === "native" && !exists(join(path, "project.yml"))) {
+    const apps = findApps(path);
+    if (apps.length === 1) return parseInput(apps[0]!, opts);
+    if (apps.length > 1) throw new Error(`Found ${apps.length} apps in ${input}. Pass the one to scan: ${apps.slice(0, 8).map((a) => join(input, relative(path, a))).join(", ")}${apps.length > 8 ? ", …" : ""}`);
+  }
+
   const framework = detectFramework(path);
   const results: AppFacts[] = [];
   const wantIos = !opts.platform || opts.platform === "ios";
@@ -84,6 +91,10 @@ export function parseInput(input: string, opts: DetectOptions = {}): AppFacts[] 
     if (framework === "expo") {
       throw new Error("This looks like an Expo project, but no app.json was found. Add app.json, run `npx expo prebuild`, or scan the built .ipa/.aab.");
     }
+    if (exists(join(path, "project.yml")) || list(path).some((n) => /^project.*\.ya?ml$/.test(n)) || exists(join(path, "Project.swift"))) {
+      const tuist = exists(join(path, "Project.swift"));
+      throw new Error(`This project makes its .xcodeproj with ${tuist ? "Tuist" : "XcodeGen"}. Run \`${tuist ? "tuist generate --no-open" : "xcodegen generate"}\` first, then scan again (in CI, add it as a step before Okayed).`);
+    }
     throw new Error(`No iOS/macOS (.xcodeproj) or Android (com.android.application) project found in ${input}.`);
   }
   return results;
@@ -114,6 +125,29 @@ export function detectFramework(dir: string): Framework {
   if (deps["react-native"]) return "react-native";
   if (pubspec) return "flutter";
   return "native";
+}
+
+/** App folders below a repository root that isn't an app itself, up to three levels down. */
+function findApps(root: string): string[] {
+  const found: string[] = [];
+  let level = [root];
+  for (let depth = 0; depth < 3 && level.length; depth++) {
+    const next: string[] = [];
+    for (const dir of level) {
+      for (const name of list(dir).sort()) {
+        if (name.startsWith(".") || VENDOR_DIRS.has(name) || /^(?:examples?|samples?|demos?|tests?|e2e|docs?|fixtures?|templates?|third[_-]?party)$/i.test(name)) continue;
+        const d = join(dir, name);
+        if (!isDir(d)) continue;
+        // Only folders that are an app themselves: hasXcodeproj directly, an Android build, or a cross-platform project.
+        const fw = detectFramework(d);
+        if (fw !== "native" ? findIosDir(d) || findAndroidDir(d) || (fw === "expo" && readExpoConfig(d)) : hasXcodeproj(d) || findAndroidDir(d)) found.push(d);
+        else next.push(d);
+      }
+    }
+    if (found.length) return found;
+    level = next.slice(0, 400);
+  }
+  return found;
 }
 
 function findIosDir(root: string): string | undefined {

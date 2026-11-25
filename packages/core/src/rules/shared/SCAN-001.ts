@@ -4,6 +4,9 @@ import type { AppFacts, Rule } from "../../types.js";
 export function unreadable(facts: AppFacts): string[] {
   const out: string[] = [];
   const project = facts.inputKind === "xcode-project" || facts.inputKind === "android-project";
+  // app.config.js/ts is code; Okayed never runs it, so the settings inside it are unknown.
+  if (facts.inputKind === "expo-config" && !(facts.ios ? facts.ios.infoPlistPath : facts.android?.manifestPath))
+    out.push("app.config.js/ts (purpose strings, permissions and SDK versions weren't checked). Run `npx expo config --json > .okayed/expo-config.json` and scan again");
   if (facts.ios) {
     if (facts.inputKind !== "expo-config" && !Object.keys(facts.ios.infoPlist).length) out.push("the app's Info.plist (purpose strings, background modes and export compliance weren't checked)");
     if (!facts.bundleId && facts.inputKind !== "expo-config") out.push("the bundle identifier (the wrong target may have been scanned)");

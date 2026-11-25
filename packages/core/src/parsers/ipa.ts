@@ -5,6 +5,7 @@ import { parsePlist } from "../util/plist.js";
 import { IOS_PROTECTED_RESOURCES } from "../knowledge/ios-resources.js";
 import { REQUIRED_REASON_CATEGORIES } from "../knowledge/required-reason.js";
 import { findSignatureByFramework } from "../sdk-signatures.js";
+import { machOArchs } from "../util/macho.js";
 import { scanBinary } from "./scan-code.js";
 
 /** Parse a built .ipa (zip with Payload/<App>.app/). */
@@ -81,6 +82,30 @@ export function parseIpa(path: string, zip = ZipArchive.fromFile(path)): AppFact
     notAudited.push("Main executable not found in the IPA; code usage was not scanned.");
   }
 
+  // ---- how it was built: simulator slices, development/ad hoc signing, UIWebView
+  const uiWebView: Evidence[] = [];
+  const simulatorCode: Evidence[] = [];
+  const binaries = [exeEntry, ...[...fwNames].map((n) => zip.get(`${appDir}Frameworks/${n}.framework/${n}`))].filter((e): e is NonNullable<typeof e> => !!e);
+  for (const e of binaries) {
+    const bin = zip.read(e);
+    const sim = machOArchs(bin).filter((x) => x === "x86_64" || x === "x86");
+    if (sim.length) simulatorCode.push({ file: e.name, detail: `contains ${sim.join(" and ")}` });
+    if (bin.indexOf("_OBJC_CLASS_$_UIWebView\0", 0, "latin1") >= 0) uiWebView.push({ file: e.name, detail: "binary references UIWebView" });
+  }
+  let debuggable: Evidence | undefined = entitlements["get-task-allow"] === true ? { file: exeEntry?.name, detail: "get-task-allow = true" } : undefined;
+  let provisionedDevices: Evidence | undefined;
+  const profileEntry = zip.get(`${appDir}embedded.mobileprovision`);
+  if (profileEntry) {
+    // A CMS container around an XML plist.
+    const raw = zip.read(profileEntry);
+    const start = raw.indexOf("<?xml", 0, "latin1");
+    const end = raw.indexOf("</plist>", start, "latin1");
+    const profile = start >= 0 && end > start ? parsePlist(Buffer.from(raw.subarray(start, end + 8))) : undefined;
+    const ent = profile?.Entitlements as Record<string, unknown> | undefined;
+    if (ent?.["get-task-allow"] === true) debuggable ??= { file: profileEntry.name, detail: "get-task-allow = true" };
+    if (Array.isArray(profile?.ProvisionedDevices)) provisionedDevices = { file: profileEntry.name, detail: `profile lists ${profile.ProvisionedDevices.length} test devices` };
+  }
+
   // ---- framework of the built app
   const jsBundle = zip.get(`${appDir}main.jsbundle`);
   const expoMarker = [`${appDir}EXConstants.bundle/app.config`, `${appDir}Expo.plist`, `${appDir}EXUpdates.bundle/app.manifest`].find((n) => zip.has(n));
@@ -136,6 +161,9 @@ export function parseIpa(path: string, zip = ZipArchive.fromFile(path)): AppFact
       entitlements,
       usesRequiredReasonApis,
       usesProtectedResources,
+      deviceFamily: Array.isArray(infoPlist.UIDeviceFamily) ? infoPlist.UIDeviceFamily.map(Number) : undefined,
+      uiWebView,
+      build: { simulatorCode, debuggable, provisionedDevices },
     },
   };
 }

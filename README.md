@@ -63,6 +63,18 @@ jobs:
 One self-updating PR comment per app, inline annotations, code-scanning alerts, and a failed check on blockers.
 See [packages/action](packages/action/README.md).
 
+### For AI coding tools (Claude Code, Cursor, Windsurf…)
+
+Okayed is also an MCP server, so your AI assistant can check the app, look up a rule and apply the safe fixes.
+It runs on your machine and uploads nothing.
+
+```bash
+claude mcp add okayed -- npx -y okayed mcp
+```
+
+Other tools: add `{ "mcpServers": { "okayed": { "command": "npx", "args": ["-y", "okayed", "mcp"] } } }` to their MCP settings.
+`npx okayed rules ITMS-90717` looks a rule up by ID, store error code, guideline or words.
+
 ## What it checks today
 
 ### iPhone, iPad and Mac (shared Apple rules)
@@ -70,6 +82,7 @@ See [packages/action](packages/action/README.md).
 | Rule | What | Severity |
 |---|---|---|
 | SCAN-001 | Some checks couldn't run, so the result is incomplete (all platforms) | warning |
+| SEC-001 | Secret key inside the app (Stripe, OpenAI, AWS, Supabase service_role…; all platforms) | warning |
 | IOS-PERM-001 | Protected resource used without a purpose string (ITMS-90683) | blocker |
 | IOS-PERM-002 | Purpose string is empty, a placeholder, or too vague | warning |
 | IOS-PERM-003 | Purpose string for a resource the app doesn't seem to use | info |
@@ -89,6 +102,10 @@ See [packages/action](packages/action/README.md).
 | IOS-IAP-001 | In-app purchases without a way to restore them | warning |
 | IOS-BG-001 | Background mode declared but not used (iPhone/iPad only) | warning |
 | IOS-UGC-001 | User-generated content without report and block tools | warning |
+| IOS-PLIST-001 | Info.plist value App Store Connect rejects: version, launch screen, iPad orientations, icon (ITMS-90060/90474/90475/90713) (iPhone/iPad only) | blocker |
+| IOS-ICON-001 | App Store icon missing, wrong size or transparent (ITMS-90704/90717) (iPhone/iPad only) | blocker |
+| IOS-WEB-001 | Uses UIWebView (ITMS-90809) (iPhone/iPad only) | blocker |
+| IOS-BUILD-001 | Simulator code, or a development / ad hoc build (ITMS-90087) (iPhone/iPad only) | blocker |
 
 On macOS these use the Mac purpose-string keys (e.g. `NSLocationUsageDescription`), and the required-reason API
 rules stand down: Apple asks for those declarations on iOS, iPadOS, tvOS, visionOS and watchOS only.
@@ -135,6 +152,8 @@ it runs the same on Linux CI. Electron apps' own JavaScript (`app.asar`) is sear
 | AND-AI-001 | Generative AI without an in-app way to report content | warning |
 | AND-ACCT-001 | Account creation without in-app account deletion | warning |
 | AND-UGC-001 | User-generated content without report and block tools | warning |
+| AND-MAN-001 | Missing android:exported, or a debuggable build | blocker |
+| AND-64BIT-001 | 32-bit native code without its 64-bit version | blocker |
 
 IOS-PRIV-005 and AND-DS-001 compare the build with what you declared to the store. Neither store has an
 API that can read these declarations, so keep a copy next to your project (or add it in the dashboard):
@@ -152,7 +171,7 @@ Run `npx okayed --rules` for the full list. Deadlines and API levels live in
 ## Options
 
 ```
--f, --format    text | json | markdown | sarif
+-f, --format    text | json | markdown | sarif | junit
 -o, --output    write report to a file
     --sarif     also write SARIF (GitHub code scanning)
 -p, --platform  ios | macos | android
