@@ -14,6 +14,11 @@ export type OpenAICompatibleOptions = {
   /** Extra headers, e.g. {"X-Runcrate-Log":"off"} so the provider never stores prompts. */
   headers?: Record<string, string>;
   timeoutMs?: number;
+  /**
+   * Sent as `reasoning_effort`. Reasoning models can think for 20-50 s before a short JSON answer;
+   * "low" answered in 6-10 s in our tests with the same quality. Leave unset for providers that reject it.
+   */
+  reasoningEffort?: "none" | "low" | "medium" | "high";
 };
 
 /** Strip ```json fences or stray text around the JSON object some models add. */
@@ -35,16 +40,19 @@ export class OpenAICompatibleProvider implements AiProvider {
   readonly model: string;
   private client: OpenAI;
   private structured: "json_schema" | "prompt";
+  private reasoningEffort?: OpenAICompatibleOptions["reasoningEffort"];
 
   constructor(opts: OpenAICompatibleOptions) {
     this.model = opts.model;
     this.structured = opts.structured ?? "prompt";
+    this.reasoningEffort = opts.reasoningEffort;
     this.client = new OpenAI({
       apiKey: opts.apiKey,
       baseURL: opts.baseURL,
       defaultHeaders: opts.headers,
-      timeout: opts.timeoutMs ?? 120_000,
-      maxRetries: 2,
+      // One short retry: a person is waiting, and serverless hosts cut long requests off.
+      timeout: opts.timeoutMs ?? 50_000,
+      maxRetries: 1,
     });
   }
 
@@ -62,6 +70,7 @@ export class OpenAICompatibleProvider implements AiProvider {
           { role: "system", content: system },
           { role: "user", content: req.prompt },
         ],
+        ...(this.reasoningEffort ? { reasoning_effort: this.reasoningEffort as "low" } : {}),
         ...(this.structured === "json_schema"
           ? { response_format: { type: "json_schema" as const, json_schema: { name: `okayed_${req.kind}`, schema: req.schema, strict: true } } }
           : {}),
@@ -70,6 +79,7 @@ export class OpenAICompatibleProvider implements AiProvider {
       if (e instanceof OpenAI.AuthenticationError) throw new AiError("The AI provider rejected the API key.", "not_configured");
       if (e instanceof OpenAI.RateLimitError)
         throw new AiError("The AI provider's limit is used up for now (free allowances reset on a schedule). Try again later.", "upstream");
+      if (e instanceof OpenAI.APIConnectionTimeoutError) throw new AiError("The AI took too long to answer. Try again in a moment.", "upstream");
       if (e instanceof OpenAI.APIError) throw new AiError(`The AI provider returned an error (${e.status ?? "network"}).`, "upstream");
       throw e;
     }

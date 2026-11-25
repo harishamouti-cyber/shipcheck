@@ -23,7 +23,7 @@ const EXPLAIN: Record<string, Template> = {
     code: {
       language: "xml",
       fileHint: "Info.plist",
-      snippet: "<key>NSCameraUsageDescription</key>\n<string>Scan receipts with the camera to add expenses automatically.</string>",
+      snippet: "<key>NSCameraUsageDescription</key>\n<string>Use the camera to [what your users capture] so you can [what it does for them].</string>",
     },
     caveats: "If the call comes from an SDK you don't use for this feature, update or configure the SDK instead of adding a purpose string you can't honestly justify.",
   },
@@ -39,7 +39,7 @@ const EXPLAIN: Record<string, Template> = {
     code: {
       language: "xml",
       fileHint: "Info.plist",
-      snippet: "<key>NSLocationWhenInUseUsageDescription</key>\n<string>Show stores near you and how far away they are.</string>",
+      snippet: "<key>NSLocationWhenInUseUsageDescription</key>\n<string>Use your location to [what your app shows or does], for example [a concrete result for the user].</string>",
     },
     caveats: "This finding is \"likely\": the rule flags wording, not behaviour. If your text already names a specific feature and benefit, you can keep it.",
   },
@@ -86,7 +86,7 @@ const EXPLAIN: Record<string, Template> = {
       "Run pod install or resolve Swift packages, then rebuild.",
       "If no version includes a manifest, plan to replace the SDK.",
     ],
-    code: { language: "ruby", fileHint: "Podfile", snippet: "pod 'SDWebImage', '>= 5.19'" },
+    code: { language: "ruby", fileHint: "Podfile", snippet: "pod 'SDWebImage', '>= [a version that includes PrivacyInfo.xcprivacy]'" },
     caveats: "The sample version is for SDWebImage; check the right minimum version for the SDK named in your finding.",
   },
   "IOS-EXP-001": {

@@ -167,6 +167,16 @@ describe("Explain & fix", () => {
   });
 });
 
+describe("answers never invent what the app does", () => {
+  it("rejects a purpose string that claims a feature, accepts one with a blank to fill in", () => {
+    const base = { summary: "The camera text is missing from Info.plist.", why: "Apple rejects builds without it.", steps: ["Add the key."], caveats: "" };
+    const v = validateExplanation({ rule_id: "IOS-PERM-001", guideline: "Apple 5.1.1", store_codes: [] });
+    const snip = (t: string) => ({ ...base, code: { language: "xml", file: "Info.plist", snippet: `<key>NSCameraUsageDescription</key>\n<string>${t}</string>` } });
+    expect(v(snip("Scan receipts to add expenses."))).toMatchObject({ ok: false });
+    expect(v(snip("Use the camera to [what your users capture]."))).toMatchObject({ ok: true });
+  });
+});
+
 describe("demo answers (written ahead of time, no key needed)", () => {
   it("every built-in rule has a demo explanation that passes the same checks as a real answer", async () => {
     const demo = new DemoProvider();
@@ -229,6 +239,14 @@ describe("rejection parser", () => {
     expect(byGuideline).toContain("IOS-PERM-001");
     expect(byGuideline.every((id) => id.startsWith("IOS-"))).toBe(true);
     expect(matchRules({ platform: "android", guidelines: ["5.1.1"], storeCodes: [] })).toEqual([]);
+    // With the rejection's text, only rules about its topic are linked (seen live: 5.1.1 linked 7 rules, Play linked none).
+    const camera = matchRules({ platform: "ios", guidelines: ["5.1.1"], storeCodes: [], summary: "The camera purpose string was too vague.", rootCause: "The usage description doesn't sufficiently explain why the app needs camera access.", trigger: "", fix: "" });
+    expect(camera).toContain("IOS-PERM-002");
+    expect(camera).not.toContain("IOS-ACCT-001");
+    expect(camera).not.toContain("IOS-PRIV-006");
+    expect(matchRules({ platform: "android", guidelines: [], storeCodes: [], summary: "FOREGROUND_SERVICE_LOCATION was declared but the Play Console foreground service declaration was never filled out.", rootCause: "", trigger: "", fix: "" })).toEqual(["AND-FGS-001"]);
+    expect(matchRules({ platform: "ios", guidelines: ["2.1"], storeCodes: [], summary: "The app crashed on launch on iPad.", rootCause: "Launch crash.", trigger: "", fix: "" })).toEqual([]); // not something we check: no link, no inflated accuracy
+    expect(matchRules({ platform: "unknown", guidelines: [], storeCodes: [], summary: "Invoice attached.", rootCause: "No rejection.", trigger: "", fix: "" })).toEqual([]);
   });
 
   it("parses end to end with caching and drafts a reply that cites only the rejection's guideline", async () => {
