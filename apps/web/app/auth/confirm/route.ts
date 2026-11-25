@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
 
-/** Email confirmation link target (Supabase "Confirm signup" template uses token_hash). */
+/** Email confirmation link target: `code` from Supabase's default email, or `token_hash` from a custom template. */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const tokenHash = searchParams.get("token_hash");
@@ -13,6 +13,14 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     if (!error) return NextResponse.redirect(new URL(next, request.url));
+  }
+  const code = searchParams.get("code");
+  if (code) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) return NextResponse.redirect(new URL(next, request.url));
+    // Opened in another browser: Supabase already confirmed the email, only the automatic sign-in can't work here.
+    return NextResponse.redirect(new URL("/login?error=confirmed", request.url));
   }
   return NextResponse.redirect(new URL("/login?error=link", request.url));
 }
