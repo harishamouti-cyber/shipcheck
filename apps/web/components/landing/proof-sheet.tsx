@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import { ControlStrip, RegMark, SeverityMark, VerdictStamp } from "@/components/proof/marks";
+import { ControlStrip, LogoMark, SeverityMark, VerdictStamp } from "@/components/proof/marks";
 import { SAMPLE_FILE, SAMPLE_FINDINGS, SAMPLE_LINES, SAMPLE_SUMMARY } from "./sample";
 
 const PITCH = 28; // px per code line: the proof's line pitch
@@ -28,7 +28,7 @@ export function ProofSheet() {
       {/* sheet header: job line + control strip */}
       <div className="flex items-center justify-between gap-4 border-b border-ink px-5 py-3 sm:px-7">
         <div className="flex min-w-0 items-center gap-2.5 font-mono text-[11px] font-semibold tracking-[0.08em] text-ink-2">
-          <RegMark className="size-4 shrink-0 text-ink" />
+          <LogoMark className="size-4 shrink-0 text-ink" />
           <span className="truncate">PROOF · {SAMPLE_FILE}</span>
         </div>
         <ControlStrip className="hidden shrink-0 sm:flex" />

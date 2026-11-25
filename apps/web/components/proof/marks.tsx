@@ -13,20 +13,24 @@ export function ControlStrip({ className }: { className?: string }) {
   );
 }
 
-/** Registration target. */
-export function RegMark({ className }: { className?: string }) {
+/**
+ * The Okayed mark: two inks overprint into a tick, and where they meet they print solid.
+ * The joint uses currentColor, so it is ink on light and cyan, and white on dark.
+ */
+export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={cn("size-5", className)} aria-hidden fill="none" stroke="currentColor" strokeWidth="1">
-      <circle cx="12" cy="12" r="6.5" />
-      <path d="M12 1v22M1 12h22" />
+    <svg viewBox="0 0 64 64" className={cn("size-5 shrink-0", className)} aria-hidden fill="none" strokeLinecap="round" strokeWidth="21">
+      <path d="M11.5 33.5 25.5 48.5" stroke="#e6007e" />
+      <path d="M25.5 48.5 52.5 15.5" stroke="#ffd400" />
+      <path d="M33.18 41.34L24.98 32.55L17.37 41.85A10.5 10.5 0 1 0 33.18 41.34Z" fill="currentColor" />
     </svg>
   );
 }
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-display text-[21px] font-extrabold tracking-[-0.02em]", className)}>
-      <RegMark className="size-[18px]" />
+    <span className={cn("inline-flex items-center gap-2 font-display text-[24px] font-extrabold leading-none tracking-[-0.03em]", className)}>
+      <LogoMark className="size-[1.4em]" />
       Okayed
     </span>
   );

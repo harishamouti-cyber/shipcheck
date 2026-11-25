@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { BUILTIN_RULES } from "@okayed/core";
 import { Button } from "@/components/ui/button";
 import { CopyCommand } from "@/components/copy-command";
-import { ControlStrip, RegMark, SeverityMark, Wordmark } from "@/components/proof/marks";
+import { ControlStrip, LogoMark, SeverityMark, Wordmark } from "@/components/proof/marks";
 import { ProofSheet } from "@/components/landing/proof-sheet";
 import { publicAccuracyLine } from "@/lib/learning/public";
 
@@ -180,7 +180,7 @@ export default async function Landing() {
           </div>
           {accuracy && (
             <p className="mt-6 inline-flex items-center gap-2 rounded-[4px] border border-ink bg-paper px-3 py-2 text-[15px]">
-              <RegMark className="size-4" />
+              <LogoMark className="size-4" />
               <span className="font-bold">{accuracy}</span>
               <span className="text-ink-2">reported by Okayed users.</span>
             </p>
@@ -292,7 +292,7 @@ export default async function Landing() {
             </div>
           </div>
           <div className="mt-16 flex flex-col gap-4 border-t border-ink/25 pt-6 text-[14px] text-cyan-ink sm:flex-row sm:items-center sm:justify-between">
-            <span className="flex items-center gap-2"><RegMark className="size-4 text-ink" /> Okayed reduces rejection risk. It can&apos;t guarantee approval.</span>
+            <span className="flex items-center gap-2"><LogoMark className="size-4 text-ink" /> Okayed reduces rejection risk. It can&apos;t guarantee approval.</span>
             <span>MIT-licensed scanner · Not affiliated with Apple or Google</span>
           </div>
         </div>
