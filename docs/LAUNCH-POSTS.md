@@ -32,7 +32,7 @@ Read each subreddit's self-promotion rules before posting.
 
 ## X / Bluesky thread
 
-1. Got rejected by App Review for a missing permission string again? I built Okayed: `npx okayed ./MyApp` finds rejection risks before you submit. iOS, macOS, Android. Free & open source.
+1. Got rejected by App Review for a missing permission string again? I built Okayed: `npx okayed ./MyApp` finds rejection risks before you submit. iOS, macOS, Android. Free, MIT licensed.
 2. It reads the real build: binaries, entitlements, code signatures, privacy manifests. No Mac needed, runs on Linux CI.
 3. Every finding = file + line + the exact Apple/Google rule, and whether it's certain or likely. AI never decides pass/fail.
 4. `npx okayed fix --write` fixes what's safe (privacy manifest, Android FGS permissions) and lists the rest.

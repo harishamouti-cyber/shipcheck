@@ -70,4 +70,4 @@ export const SAMPLE_FINDINGS: SampleFinding[] = [
   },
 ];
 
-export const SAMPLE_SUMMARY = { score: 0, verdict: "RED" as const, blocker: 5, warning: 5, info: 1 };
+export const SAMPLE_SUMMARY = { score: 0, verdict: "RED" as const, blocker: 5, warning: 6, info: 3 };
