@@ -3,7 +3,7 @@ import { BUILTIN_RULES } from "./rules/index.js";
 import { buildDataUse } from "./declarations/data-use.js";
 import defaultPolicy from "./config/policy.json";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 export const DEFAULT_POLICY = defaultPolicy as unknown as Policy;
 
 /** notAudited notes for a build that handles data but had no store declaration to compare with. The dashboard compares instead. */

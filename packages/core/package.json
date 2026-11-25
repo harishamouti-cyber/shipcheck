@@ -1,6 +1,6 @@
 {
   "name": "@okayed/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Deterministic App Store / Google Play pre-submission rules engine",
   "license": "MIT",
   "type": "module",
