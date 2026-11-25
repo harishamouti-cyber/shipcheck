@@ -1,0 +1,120 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	objectVersion = 77;
+	objects = {
+		0000000000000000C000000C /* Mac */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Mac; sourceTree = "<group>"; };
+		0000000000000000C000000D /* iOS */ = {isa = PBXFileSystemSynchronizedRootGroup; path = iOS; sourceTree = "<group>"; };
+		0000000000000000C000000E /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
+		0000000000000000C000000F /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		0000000000000000C0000010 /* xcconfig */ = {isa = PBXFileSystemSynchronizedRootGroup; path = xcconfig; sourceTree = "<group>"; };
+		0000000000000000C0000011 = {
+			isa = PBXGroup;
+			children = (
+				0000000000000000C000000C /* Mac */,
+				0000000000000000C000000D /* iOS */,
+				0000000000000000C000000E /* Tests */,
+				0000000000000000C000000F /* Shared */,
+			);
+			sourceTree = "<group>";
+		};
+		0000000000000000C0000009 /* ReaderTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000C000000A /* list */;
+			buildPhases = (
+			);
+			fileSystemSynchronizedGroups = (
+				0000000000000000C000000E /* gtst */,
+			);
+			name = ReaderTests;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		0000000000000000C0000003 /* Reader */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000C0000004 /* list */;
+			buildPhases = (
+			);
+			fileSystemSynchronizedGroups = (
+				0000000000000000C000000C /* gmac */,
+			);
+			name = Reader;
+			productType = "com.apple.product-type.application";
+		};
+		0000000000000000C0000006 /* Reader-iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000C0000007 /* list */;
+			buildPhases = (
+			);
+			fileSystemSynchronizedGroups = (
+				0000000000000000C000000D /* gios */,
+			);
+			name = Reader-iOS;
+			productType = "com.apple.product-type.application";
+		};
+		0000000000000000C0000004 /* list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000C0000005 /* Release */,
+			);
+		};
+		0000000000000000C0000005 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 0000000000000000C0000010 /* xcconfig */;
+			baseConfigurationReferenceRelativePath = Reader_mac_target.xcconfig;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		0000000000000000C0000007 /* list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000C0000008 /* Release */,
+			);
+		};
+		0000000000000000C0000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 0000000000000000C0000010 /* xcconfig */;
+			baseConfigurationReferenceRelativePath = Reader_ios_target.xcconfig;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		0000000000000000C000000A /* list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000C000000B /* Release */,
+			);
+		};
+		0000000000000000C000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 0000000000000000C0000010 /* xcconfig */;
+			baseConfigurationReferenceRelativePath = Reader_tests_target.xcconfig;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		0000000000000000C0000001 /* list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000C0000002 /* Release */,
+			);
+		};
+		0000000000000000C0000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		0000000000000000C0000000 /* Project object */ = {
+			isa = PBXProject;
+			buildConfigurationList = 0000000000000000C0000001 /* list */;
+			mainGroup = 0000000000000000C0000011;
+			targets = (
+				0000000000000000C0000009,
+				0000000000000000C0000003,
+				0000000000000000C0000006,
+			);
+		};
+	};
+	rootObject = 0000000000000000C0000000;
+}

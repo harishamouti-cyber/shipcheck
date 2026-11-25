@@ -23,7 +23,7 @@ const EXPLAIN: Record<string, Template> = {
     code: {
       language: "xml",
       fileHint: "Info.plist",
-      snippet: "<key>NSCameraUsageDescription</key>\n<string>Scan receipts with the camera to add expenses automatically.</string>",
+      snippet: "<key>NSCameraUsageDescription</key>\n<string>Use the camera to [what your users capture] so you can [what it does for them].</string>",
     },
     caveats: "If the call comes from an SDK you don't use for this feature, update or configure the SDK instead of adding a purpose string you can't honestly justify.",
   },
@@ -39,7 +39,7 @@ const EXPLAIN: Record<string, Template> = {
     code: {
       language: "xml",
       fileHint: "Info.plist",
-      snippet: "<key>NSLocationWhenInUseUsageDescription</key>\n<string>Show stores near you and how far away they are.</string>",
+      snippet: "<key>NSLocationWhenInUseUsageDescription</key>\n<string>Use your location to [what your app shows or does], for example [a concrete result for the user].</string>",
     },
     caveats: "This finding is \"likely\": the rule flags wording, not behaviour. If your text already names a specific feature and benefit, you can keep it.",
   },
@@ -86,7 +86,7 @@ const EXPLAIN: Record<string, Template> = {
       "Run pod install or resolve Swift packages, then rebuild.",
       "If no version includes a manifest, plan to replace the SDK.",
     ],
-    code: { language: "ruby", fileHint: "Podfile", snippet: "pod 'SDWebImage', '>= 5.19'" },
+    code: { language: "ruby", fileHint: "Podfile", snippet: "pod 'SDWebImage', '>= [a version that includes PrivacyInfo.xcprivacy]'" },
     caveats: "The sample version is for SDWebImage; check the right minimum version for the SDK named in your finding.",
   },
   "IOS-EXP-001": {
@@ -343,6 +343,16 @@ const EXPLAIN: Record<string, Template> = {
     ],
     code: { language: "bash", fileHint: "Terminal", snippet: "codesign --verify --deep --strict --verbose=2 MyApp.app\ncodesign -dvv MyApp.app/Contents/Frameworks/Vendor.framework" },
     caveats: "A development build scanned by mistake looks ad-hoc signed; scan the exported build.",
+  },
+  "SCAN-001": {
+    summary: "Okayed couldn't read part of the project, so this result is incomplete.",
+    why: "Rules that need the missing part couldn't run. A high score here doesn't mean the app was fully checked.",
+    steps: [
+      "Scan the folder that contains the .xcodeproj or the Gradle settings file.",
+      "Or scan the built app (.ipa, .apk, .aab, .app or .pkg): it always contains the final values.",
+    ],
+    code: { language: "bash", fileHint: "Terminal", snippet: "npx okayed ./build/App.ipa" },
+    caveats: "If the project builds fine but Okayed still can't read it, please report it.",
   },
   "MAC-LOGIN-001": {
     summary: "The app can start at login without using SMAppService or without asking the user.",

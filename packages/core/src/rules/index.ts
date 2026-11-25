@@ -1,4 +1,5 @@
 import type { Rule } from "../types.js";
+import { SCAN_001 } from "./shared/SCAN-001.js";
 import { IOS_PERM_001 } from "./ios/IOS-PERM-001.js";
 import { IOS_PERM_002 } from "./ios/IOS-PERM-002.js";
 import { IOS_PRIV_001 } from "./ios/IOS-PRIV-001.js";
@@ -43,6 +44,7 @@ import { AND_UGC_001 } from "./android/AND-UGC-001.js";
 import { AND_ACCT_001 } from "./android/AND-ACCT-001.js";
 
 export const BUILTIN_RULES: Rule[] = [
+  SCAN_001,
   IOS_PERM_001, IOS_PERM_002, IOS_PERM_003, IOS_PRIV_001, IOS_PRIV_002, IOS_PRIV_003, IOS_PRIV_004, IOS_PRIV_005,
   IOS_ACCT_001, IOS_LOGIN_001, IOS_AI_001, IOS_EXP_001, IOS_META_001,
   IOS_SDK_001, IOS_DEMO_001, IOS_PRIV_006, IOS_IAP_001, IOS_BG_001, IOS_UGC_001,

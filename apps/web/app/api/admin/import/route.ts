@@ -3,6 +3,9 @@ import { getProvider } from "@/lib/ai";
 import { aiErrorResponse, json } from "@/lib/ai/http";
 import { ImportFetchError, importPublicStory } from "@/lib/learning/import";
 
+/** Seconds a hosted function may run (AI answers can take a while). */
+export const maxDuration = 60;
+
 /**
  * POST { url, text? } (Okayed staff only) → fetch a public rejection story (or use the pasted text),
  * paraphrase it, and add it to the review queue as a draft. Only our summary and the link are stored.

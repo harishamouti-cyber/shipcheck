@@ -3,6 +3,9 @@ import { getProvider } from "@/lib/ai";
 import { parseRejection } from "@/lib/ai/service";
 import { aiErrorResponse, json, supabaseRpc } from "@/lib/ai/http";
 
+/** Seconds a hosted function may run (AI answers can take a while). */
+export const maxDuration = 60;
+
 /** POST { orgId, text, appId? } → parse a pasted rejection, store a redacted summary, return its id. */
 export async function POST(request: Request) {
   const { supabase, user } = await getUser();

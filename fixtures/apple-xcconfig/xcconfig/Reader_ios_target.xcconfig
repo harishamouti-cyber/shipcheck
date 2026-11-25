@@ -1,0 +1,2 @@
+#include "./common/ios_common.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = $(ORGANIZATION_IDENTIFIER).reader.ios

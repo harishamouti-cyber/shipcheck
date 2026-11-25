@@ -3,6 +3,9 @@ import { BinaryScanError, parseDistribution, scanUploadedBinary } from "@/lib/sc
 
 const json = (status: number, body: unknown) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
+/** Seconds a hosted function may run (a large build takes a while to scan). */
+export const maxDuration = 60;
+
 /**
  * Browser upload of an .ipa/.apk/.aab, a zipped Mac .app or a .pkg. The raw file is the request body (no multipart buffering);
  * it is scanned on the server and deleted before the response is sent. Only findings are stored.

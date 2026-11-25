@@ -69,6 +69,7 @@ See [packages/action](packages/action/README.md).
 
 | Rule | What | Severity |
 |---|---|---|
+| SCAN-001 | Some checks couldn't run, so the result is incomplete (all platforms) | warning |
 | IOS-PERM-001 | Protected resource used without a purpose string (ITMS-90683) | blocker |
 | IOS-PERM-002 | Purpose string is empty, a placeholder, or too vague | warning |
 | IOS-PERM-003 | Purpose string for a resource the app doesn't seem to use | info |

@@ -3,6 +3,9 @@ import { getProvider } from "@/lib/ai";
 import { draftReply } from "@/lib/ai/service";
 import { aiErrorResponse, json, supabaseRpc } from "@/lib/ai/http";
 
+/** Seconds a hosted function may run (AI answers can take a while). */
+export const maxDuration = 60;
+
 /** POST { notes } → draft a Resolution Center reply for a stored rejection and save it. */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -279,10 +279,11 @@ describe("review form helpers", () => {
     expect(r.ok && r.value.detection).toContain("[email]");
   });
 
-  it("only shows an accuracy line once there's data", () => {
+  it("only shows an accuracy line once there's enough real data", () => {
     expect(accuracyLine(null)).toBeNull();
     expect(accuracyLine({ caught: 0, rejections: 0 })).toBeNull();
-    expect(accuracyLine({ caught: 1, rejections: 1 })).toBe("Caught 1 of the last 1 real rejection");
-    expect(accuracyLine({ caught: 7, rejections: 9 })).toBe("Caught 7 of the last 9 real rejections");
+    expect(accuracyLine({ caught: 1, rejections: 2 })).toBeNull(); // a handful of reports proves nothing
+    expect(accuracyLine({ caught: 19, rejections: 19 })).toBeNull();
+    expect(accuracyLine({ caught: 17, rejections: 24 })).toBe("Caught 17 of the last 24 real rejections");
   });
 });

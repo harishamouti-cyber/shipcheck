@@ -1,5 +1,19 @@
 [
   {
+    "id": "SCAN-001",
+    "platform": "all",
+    "distribution": "any",
+    "title": "Some checks couldn't run",
+    "guideline": "Okayed scan coverage",
+    "severity": "warning",
+    "confidence": "certain",
+    "fix": "Scan the folder that holds the .xcodeproj or Gradle settings, or scan the built app (.ipa, .apk, .aab, Mac .app/.pkg), which always contains the final values. If the project uses an unusual setup, please report it so Okayed can read it.",
+    "sourceUrl": "https://github.com/useokayed/action#readme",
+    "lastVerified": "2026-11-25",
+    "times_seen": 0,
+    "enabled": true
+  },
+  {
     "id": "IOS-PERM-001",
     "platform": "apple",
     "distribution": "any",

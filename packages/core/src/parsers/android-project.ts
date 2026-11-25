@@ -70,9 +70,10 @@ export function parseAndroidProject(root: string, androidDir: string, framework:
   // ---- SDK levels
   const target = resolveSdkLevel(gradle, "targetSdk", catalog, props, rootGradle);
   const min = resolveSdkLevel(gradle, "minSdk", catalog, props, rootGradle);
-  let targetSdk = target.value ?? manifest.usesSdk?.targetSdk;
-  let targetSdkSource: Evidence | undefined = target.value
-    ? { ...where(target.index), detail: target.raw }
+  const flutterDefault = /^flutter\./.test(target.raw ?? "") ? flutterSdkLevel(androidDir, "targetSdk") : undefined;
+  let targetSdk = target.value ?? flutterDefault ?? manifest.usesSdk?.targetSdk;
+  let targetSdkSource: Evidence | undefined = target.value || flutterDefault
+    ? { ...where(target.index), detail: flutterDefault ? `${target.raw} (${flutterDefault} in the installed Flutter SDK)` : target.raw }
     : manifest.usesSdk?.targetSdk
       ? { file: rel(root, manifestPath), detail: "uses-sdk targetSdkVersion" }
       : undefined;
@@ -151,6 +152,7 @@ export function parseAndroidProject(root: string, androidDir: string, framework:
       manifestPath: manifestText ? rel(root, manifestPath) : undefined,
       targetSdk,
       targetSdkSource,
+      targetSdkFromFlutter: targetSdk === undefined && /^flutter\./.test(target.raw ?? "") ? true : undefined,
       minSdk: min.value ?? manifest.usesSdk?.minSdk,
       formFactor: formFactorOf(manifest),
       permissions: manifest.permissions,
@@ -283,6 +285,19 @@ function readGradleProps(androidDir: string): Record<string, string> {
     if (m) out[m[1]!] = m[2]!;
   }
   return out;
+}
+
+/** `flutter.targetSdkVersion` is the installed Flutter SDK's default: read it there instead of guessing. */
+export function flutterSdkLevel(androidRoot: string, name: "targetSdk" | "minSdk"): number | undefined {
+  const local = readText(join(androidRoot, "local.properties"));
+  const sdk = local?.match(/^\s*flutter\.sdk\s*=\s*(.+?)\s*$/m)?.[1]?.replace(/\\(.)/g, "$1");
+  if (!sdk) return undefined;
+  const dir = join(sdk, "packages", "flutter_tools", "gradle", "src", "main");
+  for (const f of ["kotlin/FlutterExtension.kt", "groovy/FlutterExtension.groovy", "groovy/flutter.groovy"]) {
+    const v = readText(join(dir, f))?.match(new RegExp(`\\b${name}Version\\b\\s*(?::\\s*Int\\s*)?=\\s*(\\d+)`))?.[1];
+    if (v) return +v;
+  }
+  return undefined;
 }
 
 /** Resolve targetSdk/minSdk from a module build file, following simple indirections. */

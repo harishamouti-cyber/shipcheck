@@ -3,7 +3,7 @@ import type { FindingRow } from "../data";
 import { allText, inventedCitations } from "./guard";
 import { isObj, isStr, isStrArray, type Validation } from "./run";
 
-export const EXPLAIN_PROMPT_VERSION = "explain-v1";
+export const EXPLAIN_PROMPT_VERSION = "explain-v2";
 
 export type Explanation = {
   summary: string;
@@ -43,6 +43,9 @@ Rules:
 - Cite only the guideline and store codes given in <rule>. Never mention any other guideline number, section number, or ITMS code, even if you believe it applies.
 - Use the file and line from <evidence> when you say where to change something. Don't invent file names; leave "file" empty if the evidence has none.
 - Keep the code snippet minimal and specific to this app: a plist entry, a manifest line, a Gradle change, a privacy-manifest entry. Purpose strings must explain the user benefit in one concrete sentence, never "Needed" or "This app needs access".
+- You can't see the app's features. When you write text users will read (a purpose string, listing text, a support URL), never invent what the app does: put the unknown part in square brackets for the developer to fill in, e.g. "Take a photo of [what your users photograph] so you can [what it does for them]." Same for URLs and names: [your privacy policy URL].
+- Statements to a store (encryption, tracking, required-reason codes, collected data) are the developer's to make. If the snippet contains one, say in "caveats" to confirm it's true for this app first.
+- Never state an SDK version number that isn't in the finding; say "a version that includes a privacy manifest" instead.
 - If confidence is "likely", say in "caveats" what the developer should verify before changing anything.
 - Plain, direct English for a busy developer. No marketing, no hedging filler, no headings.`;
 
@@ -74,7 +77,19 @@ ${evidence || "- (no file evidence)"}
 Explain this finding and how to fix it in this specific app.`;
 }
 
-export function validateExplanation(f: Pick<FindingRow, "guideline" | "store_codes">) {
+/** Purpose strings in a snippet that claim a feature instead of leaving it for the developer to fill in. */
+function inventedPurposeString(snippet: string): boolean {
+  const strings = [...snippet.matchAll(/UsageDescription<\/key>\s*<string>([^<]*)<\/string>/g), ...snippet.matchAll(/UsageDescription["']?\s*[:=]\s*["']([^"']+)["']/g)].map((m) => m[1]!);
+  return strings.some((s) => s.trim().length > 0 && !/\[[^\]]+\]/.test(s));
+}
+
+/** Version numbers in an answer that the finding never mentioned (the model guessing a "fixed in" release). */
+function inventedVersions(json: { steps?: unknown; code?: unknown }, message: string): string[] {
+  const text = [...(Array.isArray(json.steps) ? json.steps : []), isObj(json.code) ? json.code.snippet : ""].join("\n");
+  return [...new Set(text.match(/\b\d+\.\d+(?:\.\d+)?\b/g) ?? [])].filter((v) => !message.includes(v));
+}
+
+export function validateExplanation(f: Pick<FindingRow, "guideline" | "store_codes"> & { rule_id?: string; message?: string }) {
   return (json: unknown): Validation<Explanation> => {
     const errors: string[] = [];
     if (!isObj(json)) return { ok: false, errors: ["answer must be a JSON object"] };
@@ -84,6 +99,9 @@ export function validateExplanation(f: Pick<FindingRow, "guideline" | "store_cod
     const c = json.code;
     if (!isObj(c) || !isStr(c.language, 0, 20) || !isStr(c.file, 0, 300) || !isStr(c.snippet, 0, 4000)) errors.push("code must have language, file and snippet strings");
     if (!isStr(json.caveats, 0, 1000)) errors.push("caveats must be a string");
+    if ((f.rule_id === "IOS-PERM-001" || f.rule_id === "IOS-PERM-002") && isObj(c) && typeof c.snippet === "string" && inventedPurposeString(c.snippet))
+      errors.push("the purpose string invents a feature: put the unknown part in [square brackets]");
+    if (f.rule_id === "IOS-PRIV-003" && f.message) for (const v of inventedVersions(json, f.message)) errors.push(`version ${v} isn't in the finding: say "a version that includes a privacy manifest" instead`);
     errors.push(...inventedCitations(allText(json), { guidelines: f.guideline ? [f.guideline] : [], storeCodes: f.store_codes }));
     return errors.length ? { ok: false, errors } : { ok: true, value: json as unknown as Explanation };
   };

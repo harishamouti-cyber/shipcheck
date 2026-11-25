@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { BUILTIN_RULES } from "@okayed/core";
+import { RULE_TOPICS } from "./rule-topics";
 import { allText, inventedCitations, numbersIn } from "./guard";
 import { isObj, isStr, isStrArray, type Validation } from "./run";
 
@@ -86,18 +87,29 @@ export function validateRejection(redacted: string) {
 }
 
 /**
- * Link a parsed rejection to Okayed rules, in code: a matching store code is a strong link;
- * otherwise rules on the same platform that cite the same guideline.
+ * Link a parsed rejection to Okayed rules, in code (never chosen by the AI):
+ * - a matching store code is a strong link;
+ * - with the rejection's text, a rule must be about what the text says (RULE_TOPICS), and cite the same
+ *   guideline when one is named. No topic match means no link: a wrong link would inflate the accuracy number;
+ * - without text (older rows), rules on the same platform that cite the same guideline.
  */
-export function matchRules(p: Pick<ParsedRejection, "platform" | "guidelines" | "storeCodes">): string[] {
+export function matchRules(p: Pick<ParsedRejection, "platform" | "guidelines" | "storeCodes"> & Partial<Pick<ParsedRejection, "summary" | "rootCause" | "trigger" | "fix">>): string[] {
   const apple = p.platform === "ios" || p.platform === "macos";
   const onPlatform = BUILTIN_RULES.filter((r) =>
     p.platform === "unknown" ? true : r.platform === p.platform || r.platform === "all" || (apple && r.platform === "apple"),
   );
   const byCode = onPlatform.filter((r) => (r.storeCodes ?? []).some((c) => p.storeCodes.includes(c)));
   if (byCode.length) return byCode.map((r) => r.id);
+  const cites = (r: (typeof BUILTIN_RULES)[number]) => numbersIn(r.guideline).some((n) => p.guidelines.some((g) => g === n || g.startsWith(`${n}(`)));
+  const text = [p.summary, p.rootCause, p.trigger, p.fix, ...p.storeCodes].filter(Boolean).join("\n");
+  if (text.trim()) {
+    const about = onPlatform.filter((r) => RULE_TOPICS[r.id]?.test(text));
+    // A named guideline narrows it (a 5.1.1 rejection isn't about 2.1), unless none of those rules cite it.
+    const both = p.guidelines.length ? about.filter(cites) : [];
+    return (both.length ? both : p.guidelines.length && p.platform !== "android" ? [] : about).map((r) => r.id);
+  }
   if (!p.guidelines.length) return [];
-  return onPlatform.filter((r) => numbersIn(r.guideline).some((n) => p.guidelines.some((g) => g === n || g.startsWith(`${n}(`)))).map((r) => r.id);
+  return onPlatform.filter(cites).map((r) => r.id);
 }
 
 export function rejectionCacheKey(orgId: string, redacted: string, ctx: { provider: string; model: string }): string {
