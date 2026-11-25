@@ -409,6 +409,8 @@ export type ScanReport = {
   findings: (Finding & { rule: Omit<Rule, "check"> })[];
   /** The build's data use, so the dashboard can compare it with a store declaration later. */
   dataUse?: DataUse;
+  /** Dated store requirements for this app and whether the build meets them. */
+  deadlines?: { date: string; title: string; status: "overdue" | "due" | "upcoming" | "ok" | "check"; detail: string; url?: string }[];
   /** Findings accepted in .okayed/baseline.json: shown, but not scored and not failing CI. */
   accepted?: (ScanReport["findings"][number] & { acceptedReason: string; acceptedUntil?: string })[];
   summary: {

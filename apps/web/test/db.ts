@@ -40,6 +40,11 @@ export async function as<T>(db: PGlite, who: Who, fn: (tx: Transaction) => Promi
 export const user = (uid: string): Who => ({ role: "authenticated", uid });
 export const anon: Who = { role: "anon" };
 
+/** Most tests aren't about plan limits: give an organization everything. */
+export async function unlimited(db: PGlite, org: string): Promise<void> {
+  await db.query("update public.organizations set plan = 'enterprise' where id = $1", [org]);
+}
+
 /** Expect a query to fail; returns the error message. */
 export async function rejects(p: Promise<unknown>): Promise<string> {
   try {

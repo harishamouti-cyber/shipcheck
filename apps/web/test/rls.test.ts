@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { anon, as, createUser, fixtureReports, freshDb, rejects, user } from "./db";
+import { anon, as, createUser, fixtureReports, freshDb, rejects, user, unlimited } from "./db";
 import { generateToken, hashToken } from "../lib/tokens";
 
 /**
@@ -15,6 +15,7 @@ let tokenA: string;
 
 async function createOrg(uid: string, name: string, slug: string) {
   const r = await as(db, user(uid), (tx) => tx.query<{ id: string }>("select public.create_organization($1, $2) as id", [name, slug]));
+  await unlimited(db, r.rows[0]!.id);
   return r.rows[0]!.id;
 }
 

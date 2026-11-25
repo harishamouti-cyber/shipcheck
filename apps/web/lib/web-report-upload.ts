@@ -1,3 +1,4 @@
+import { PLAN_LIMIT_CODE } from "./plans";
 import { validateReport, MAX_REPORTS } from "./report";
 
 export type IngestRpc = (args: { p_org: string; p_report: unknown; p_meta: Record<string, unknown> }) => Promise<{ data: unknown; error: { code?: string; message: string } | null }>;
@@ -33,6 +34,7 @@ export async function handleWebReport(req: Request, orgSlugOrNull: { id: string;
     const v = validateReport(r, `reports[${i}]`);
     if (!v.ok) return json(400, { error: `These results couldn't be saved (${v.error}).` });
     const { data, error } = await ingest({ p_org: orgSlugOrNull.id, p_report: v.value, p_meta: { scannedIn: "browser" } });
+    if (error?.code === PLAN_LIMIT_CODE) return json(402, { error: error.message });
     if (error) return json(error.code === "22023" ? 400 : 500, { error: "Scanned, but could not save the results. Try again." });
     const d = data as { scanId: string; appId: string };
     scans.push({ ...d, url: `/dashboard/${orgSlugOrNull.slug}/scans/${d.scanId}` });

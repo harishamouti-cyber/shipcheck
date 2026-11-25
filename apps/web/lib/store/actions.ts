@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { appleDataType, parseAppPrivacy, parseDataSafetyCsv, type StoreDeclaration } from "@okayed/core";
+import { planLimitMessage } from "../plans";
 import { createClient } from "../supabase/server";
 import { credentialsKey, CredentialsKeyError } from "./crypto";
 import { checkAsc, connectAsc, lookupAscApp, type StoreDeps, type StoreRpc } from "./service";
@@ -125,7 +126,7 @@ export async function saveAppPrivacy(_: StoreState, form: FormData): Promise<Sto
     decl = { source: "manual", collectsData: !none, dataTypes: none ? [] : types };
   }
   const error = await insertDeclaration(orgId, appId, "app_store", "manual", decl, { ...(file ? { file: file.name } : {}), ...(warnings.length ? { warnings } : {}) });
-  if (error) return { error: "Couldn't save the label. Only members of this organization can change it." };
+  if (error) return { error: planLimitMessage(error) ?? "Couldn't save the label. Only members of this organization can change it." };
   revalidatePath("/dashboard", "layout");
   return { ok: decl.collectsData ? `Saved: ${decl.dataTypes.length} data type${decl.dataTypes.length === 1 ? "" : "s"}.` : "Saved: Data Not Collected.", warnings };
 }
@@ -142,7 +143,7 @@ export async function uploadDataSafety(_: StoreState, form: FormData): Promise<S
   if (!r.ok) return { error: r.error };
   const d = r.declaration;
   const error = await insertDeclaration(orgId, appId, "google_play", "csv", d, { file: file.name, shared: d.shared ?? [], ...(r.warnings.length ? { warnings: r.warnings } : {}) });
-  if (error) return { error: "Couldn't save the form. Only members of this organization can change it." };
+  if (error) return { error: planLimitMessage(error) ?? "Couldn't save the form. Only members of this organization can change it." };
   revalidatePath("/dashboard", "layout");
   return {
     ok: d.collectsData ? `Read ${d.dataTypes.length} data type${d.dataTypes.length === 1 ? "" : "s"} from ${file.name}.` : `Read ${file.name}: no data collected or shared.`,

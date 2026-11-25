@@ -1,3 +1,4 @@
+import { planLimitMessage } from "../plans";
 import { AscError, findApp, listApps, validateCredentials, type AscApp, type AscCredentials, type FetchLike } from "./asc";
 import { decryptSecret, encryptSecret } from "./crypto";
 
@@ -45,7 +46,7 @@ export async function connectAsc(orgId: string, creds: AscCredentials, deps: Sto
     p_key_hint: keyHint(clean.keyId),
     p_ciphertext: ciphertext,
   });
-  if (error) return { ok: false, error: denied(error.code) ? "Only owners and admins can connect a store account." : "Couldn't save the connection. Try again." };
+  if (error) return { ok: false, error: planLimitMessage(error) ?? (denied(error.code) ? "Only owners and admins can connect a store account." : "Couldn't save the connection. Try again.") };
   return { ok: true, value: { connectionId: data as string, apps } };
 }
 

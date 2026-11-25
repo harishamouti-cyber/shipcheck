@@ -1,3 +1,4 @@
+import { deadlines } from "./assist/deadlines.js";
 import type { AppFacts, Finding, Policy, Rule, ScanReport } from "./types.js";
 import { BUILTIN_RULES } from "./rules/index.js";
 import { buildDataUse } from "./declarations/data-use.js";
@@ -65,6 +66,8 @@ export function runRules(facts: AppFacts, opts: RunOptions = {}): ScanReport {
     },
     findings,
     dataUse,
+    // Dated store requirements, kept with the scan so the dashboard can warn as a date gets close.
+    deadlines: facts.macos?.distribution === "direct" ? undefined : deadlines(facts, { policy: ctx.policy, now: ctx.now }),
     summary: summarize(findings),
   };
 }

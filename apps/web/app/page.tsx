@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { CopyCommand } from "@/components/copy-command";
 import { ControlStrip, LogoMark, SeverityMark, Wordmark } from "@/components/proof/marks";
 import { ProofSheet } from "@/components/landing/proof-sheet";
+import { polarEnv } from "@/lib/billing/polar";
+import { PLANS } from "@/lib/plans";
 import { publicAccuracyLine } from "@/lib/learning/public";
 
 // The accuracy line is refreshed at most once an hour.
@@ -18,41 +20,16 @@ const RULES = BUILTIN_RULES.map((r) => ({
   codes: r.storeCodes ?? [],
 }));
 
-const PLANS = [
-  {
-    name: "Free",
-    price: "$0",
-    cadence: "forever",
-    for: "CLI + GitHub Action, every built-in rule, runs locally.",
-    features: ["All built-in rules", "PR comments and annotations", "SARIF for code scanning", "MIT licensed"],
-    cta: { label: "npx okayed", href: "#run" },
-  },
-  {
-    name: "Pro",
-    price: "$29",
-    cadence: "per month · $24 billed yearly",
-    for: "Solo developers and small teams.",
-    features: ["5 apps in the dashboard", "Scan history and uploads", "Store declaration comparison", "200 AI explanations / month", "Remote rule updates (coming soon)"],
-    cta: { label: "Start with Pro", href: "/signup" },
-  },
-  {
-    name: "Agency",
-    price: "$149",
-    cadence: "per month · $124 billed yearly",
-    for: "Agencies shipping client apps.",
-    features: ["30 apps", "Team members and roles", "Reports for clients", "Slack deadline alerts (coming soon)"],
-    cta: { label: "Start with Agency", href: "/signup" },
-    featured: true,
-  },
-  {
-    name: "Enterprise",
-    price: "Custom",
-    cadence: "",
-    for: "Large portfolios and regulated teams.",
-    features: ["Unlimited apps", "SSO (planned)", "Self-hosted runner (planned)"],
-    cta: null,
-  },
-];
+const money = (n: number | null) => (n === null ? "Custom" : `$${n}`);
+const CARDS = PLANS.map((p) => ({
+  name: p.name,
+  price: money(p.monthly),
+  cadence: p.id === "free" ? "forever" : p.monthly === null ? "" : `per month · $${p.yearly} billed yearly`,
+  for: p.for,
+  features: p.features,
+  cta: p.id === "free" ? { label: "npx okayed", href: "#run" } : p.id === "enterprise" ? null : { label: `Start with ${p.name}`, href: "/signup" },
+  featured: p.id === "agency",
+}));
 
 const ACTION_YAML = `- uses: useokayed/action@v1
   with:
@@ -62,6 +39,7 @@ const ACTION_YAML = `- uses: useokayed/action@v1
 
 export default async function Landing() {
   const accuracy = await publicAccuracyLine();
+  const paymentsOn = polarEnv() !== null;
   return (
     <div className="overflow-x-clip">
       {/* ------------------------------------------------ first viewport: the press field */}
@@ -233,11 +211,11 @@ export default async function Landing() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <h2 className="font-display text-[clamp(2.2rem,4vw,3.4rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">Rate card</h2>
             <p className="max-w-[30rem] text-[17px] leading-[1.6] text-ink-2">
-              The scanner stays free and MIT licensed. You pay for the team dashboard, store comparison and reports.
+              The scanner stays free and MIT licensed. You pay for more apps, your team, store comparison, client reports and alerts.
             </p>
           </div>
           <div className="mt-12 grid overflow-hidden rounded-[4px] border border-ink bg-sheet md:grid-cols-2 xl:grid-cols-4">
-            {PLANS.map((p, i) => (
+            {CARDS.map((p, i) => (
               <div
                 key={p.name}
                 className={`relative flex flex-col p-7 ${i > 0 ? "border-t border-ink md:border-t-0" : ""} ${i % 2 === 1 ? "md:border-l" : ""} ${
@@ -272,7 +250,7 @@ export default async function Landing() {
             <span className="self-start rounded-[4px] bg-paper-2 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.08em] text-ink-2 sm:self-center">COMING SOON</span>
           </div>
           <p className="mt-4 text-[13.5px] text-ink-2">
-            Paid plans aren&apos;t billed yet, so nothing is charged. Items marked coming soon or planned aren&apos;t built yet.
+            {paymentsOn ? "Cancel any time. Tax may be added where it applies. " : "Payments aren\u2019t switched on yet, so nothing is charged. "}Items marked planned aren&apos;t built yet.
           </p>
         </div>
       </section>

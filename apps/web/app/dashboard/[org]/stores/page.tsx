@@ -7,6 +7,8 @@ import { disconnectStore } from "@/lib/store/actions";
 import { hasCredentialsKey } from "@/lib/store/crypto";
 import { fullDate, timeAgo } from "@/lib/format";
 import { CheckAppleButton, ConnectAppleForm } from "@/components/dashboard/store-forms";
+import { UpgradeNote } from "@/components/dashboard/upgrade-note";
+import { getEntitlements } from "@/lib/billing/data";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Store accounts" };
@@ -14,7 +16,7 @@ export const metadata: Metadata = { title: "Store accounts" };
 export default async function StoresPage({ params }: { params: Promise<{ org: string }> }) {
   const { org: slug } = await params;
   const org = await getOrg(slug);
-  const [connections, apps] = await Promise.all([getStoreConnections(org.id), listApps(org.id)]);
+  const [connections, apps, ent] = await Promise.all([getStoreConnections(org.id), listApps(org.id), getEntitlements(org.id)]);
   const asc = connections.find((c) => c.type === "asc");
   const canManage = org.role === "owner" || org.role === "admin";
   const serverReady = hasCredentialsKey();
@@ -29,6 +31,10 @@ export default async function StoresPage({ params }: { params: Promise<{ org: st
           Data safety form. It only ever reads. It never writes anything to Apple or Google.
         </p>
       </header>
+
+      {!ent.storeComparison && (
+        <UpgradeNote slug={slug} plan="Pro" title="Store comparison is part of Pro" body="Every scan is checked against your App Store privacy label and Google Play Data safety form." />
+      )}
 
       {/* ------------------------------------------------ Apple */}
       <section aria-labelledby="apple-h" className="overflow-hidden rounded-[6px] border border-ink bg-sheet">
@@ -78,7 +84,7 @@ export default async function StoresPage({ params }: { params: Promise<{ org: st
             <p role="alert" className="rounded-[6px] border border-red bg-red-tint px-3 py-2 text-[14px] text-red-text">{asc.last_error}</p>
           )}
 
-          {!canManage ? (
+          {!ent.storeComparison ? null : !canManage ? (
             <p className="text-[14.5px] text-ink-2">Only owners and admins of {org.name} can connect or change the App Store Connect key.</p>
           ) : !serverReady ? (
             <p role="alert" className="rounded-[6px] border border-red bg-red-tint px-3 py-2 text-[14px] text-red-text">

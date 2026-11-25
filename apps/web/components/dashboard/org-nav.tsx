@@ -12,6 +12,7 @@ export function OrgNav({ slug }: { slug: string }) {
     { href: `${base}/rejections`, label: "Rejections", active: path.startsWith(`${base}/rejections`) },
     { href: `${base}/stores`, label: "Store accounts", active: path.startsWith(`${base}/stores`) },
     { href: `${base}/rules`, label: "Rules", active: path.startsWith(`${base}/rules`) },
+    { href: `${base}/billing`, label: "Plan", active: path.startsWith(`${base}/billing`) },
     { href: `${base}/settings`, label: "Tokens & team", active: path.startsWith(`${base}/settings`) },
   ];
   return (

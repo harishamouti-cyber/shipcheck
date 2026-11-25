@@ -55,6 +55,12 @@ export function validateReport(input: unknown, where = "report"): Result<ScanRep
         return bad(`${at}.rule.storeCodes must be strings`);
     }
   }
+  if ("deadlines" in input) {
+    const list = Array.isArray(input.deadlines) ? input.deadlines.slice(0, 20) : [];
+    input.deadlines = list
+      .filter((d): d is Record<string, unknown> => isObj(d) && isStr(d.date, 10) && /^\d{4}-\d\d-\d\d$/.test(d.date) && isStr(d.title, 120) && isStr(d.detail, 500) && ["overdue", "due", "upcoming", "ok", "check"].includes(String(d.status)))
+      .map((d) => ({ date: d.date, title: d.title, detail: d.detail, status: d.status, ...(isStr(d.url, 500) && /^https:\/\//.test(d.url) ? { url: d.url } : {}) }));
+  }
   // Accepted findings stay on the sender's machine; a summary is already in notAudited.
   if ("accepted" in input) delete input.accepted;
   // The build's data use (SDK and data-type names) is kept only in a clean, bounded shape.

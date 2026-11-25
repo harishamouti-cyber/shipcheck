@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { toUploadPayload } from "@okayed/core";
-import { as, createUser, fixtureReports, freshDb, pgliteRpc, user } from "./db";
+import { as, createUser, fixtureReports, freshDb, pgliteRpc, user, unlimited } from "./db";
 import { handleScanUpload, MAX_UPLOAD_BYTES, type Rpc } from "../lib/upload-api";
 import { generateToken } from "../lib/tokens";
 
@@ -29,6 +29,7 @@ beforeAll(async () => {
   rpc = pgliteRpc(db);
   owner = await createUser(db, "owner@a.test");
   orgId = (await as(db, user(owner), (tx) => tx.query<{ id: string }>("select public.create_organization('A', 'org-a') as id"))).rows[0]!.id;
+  await unlimited(db, orgId);
   const t = generateToken();
   token = t.token;
   await as(db, user(owner), (tx) =>

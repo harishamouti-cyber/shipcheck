@@ -17473,6 +17473,45 @@ function isDir4(p) {
     return false;
   }
 }
+var days = (a, b) => Math.round((b.getTime() - a.getTime()) / 864e5);
+function deadlines(facts, opts = {}) {
+  const policy = opts.policy ?? DEFAULT_POLICY;
+  const now = opts.now ?? /* @__PURE__ */ new Date();
+  const out = [];
+  const add = (date, title, fails, detail, url) => {
+    const left = days(now, new Date(date));
+    const status = fails === void 0 ? "check" : fails === false ? "ok" : left < 0 ? "overdue" : left <= 90 ? "due" : "upcoming";
+    out.push({ date, title, status, detail, url });
+  };
+  if (facts.android) {
+    const t = policy.android.targetSdk;
+    const ff = facts.android.formFactor;
+    const need = t[ff] ?? t.phone;
+    const have = facts.android.targetSdk;
+    add(t.effectiveDate, `Target Android ${need} (${facts.android.formFactor})`, have === void 0 ? void 0 : have < need, have === void 0 ? "targetSdk could not be read." : `This build targets ${have}; Play needs ${need}${t.extensionUntil ? ` (extension until ${t.extensionUntil})` : ""}.`, t.sourceUrl);
+    const n = policy.android.nextTargetSdk;
+    if (n) {
+      const nneed = n[facts.android.formFactor] ?? n.phone;
+      add(n.effectiveDate, `Next: target Android ${nneed}`, have === void 0 ? void 0 : have < nneed, have === void 0 ? "targetSdk could not be read." : `This build targets ${have}.`, t.sourceUrl);
+    }
+    const b = policy.android.billing;
+    const major = facts.android.playBillingVersion ? parseInt(facts.android.playBillingVersion, 10) : void 0;
+    if (major !== void 0) add(b.effectiveDate, `Play Billing Library ${b.minMajor}+`, major < b.minMajor, `This build uses Billing ${facts.android.playBillingVersion}.`, b.sourceUrl);
+    const libs = facts.android.nativeLibs.filter((l) => /arm64|x86_64/.test(l.abi));
+    if (libs.length) {
+      const bad = libs.filter((l) => l.zipMisaligned16k || l.minLoadAlign !== void 0 && l.minLoadAlign < 16384);
+      add(policy.android.pageSize16k.enforcementDate, "16 KB memory pages", bad.length > 0, bad.length ? `${bad.length} native librar${bad.length === 1 ? "y isn't" : "ies aren't"} 16 KB aligned: ${bad.slice(0, 3).map((l) => l.path.split("/").pop()).join(", ")}.` : "Native libraries are 16 KB aligned.", policy.android.pageSize16k.sourceUrl);
+    }
+  }
+  if (facts.ios && facts.platform === "ios" && policy.apple) {
+    const sdk = facts.ios.infoPlist.DTSDKName;
+    const m = typeof sdk === "string" ? sdk.match(/^([a-z]+?)(\d+)/) : null;
+    const need = m ? policy.apple.minSdk[m[1]] : policy.apple.minSdk.iphoneos;
+    const bad = m && need ? Number(m[2]) < need : void 0;
+    add(policy.apple.minSdkEffectiveDate, `Build with Xcode ${policy.apple.minXcode} / iOS ${need} SDK`, bad, m ? `This build was made with ${sdk}.` : "Scan a built .ipa to see which SDK it was made with.", policy.apple.minSdkSourceUrl);
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
 function unreadable(facts) {
   const out = [];
   const project = facts.inputKind === "xcode-project" || facts.inputKind === "android-project";
@@ -19664,6 +19703,8 @@ function runRules(facts, opts = {}) {
     },
     findings,
     dataUse,
+    // Dated store requirements, kept with the scan so the dashboard can warn as a date gets close.
+    deadlines: facts.macos?.distribution === "direct" ? void 0 : deadlines(facts, { policy: ctx.policy, now: ctx.now }),
     summary: summarize(findings)
   };
 }

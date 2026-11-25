@@ -10,6 +10,9 @@ import { DeclarationPanel } from "@/components/dashboard/declaration-panel";
 import { getLatestDeclaration, getScanDataUse, getStoreConnections } from "@/lib/store/data";
 import { rowToDeclaration } from "@/lib/store/declarations";
 import { liveScores } from "@/lib/store/live-scores";
+import { UpgradeNote } from "@/components/dashboard/upgrade-note";
+import { RemoveAppForm } from "@/components/dashboard/plan-forms";
+import { getEntitlements } from "@/lib/billing/data";
 import { compareDeclaration } from "@okayed/core";
 
 export const metadata: Metadata = { title: "Scan history" };
@@ -18,9 +21,10 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
   const { org: slug, appId } = await params;
   const org = await getOrg(slug);
   const { app, scans } = await getApp(org.id, appId);
-  const [declaration, connections] = await Promise.all([
+  const [declaration, connections, ent] = await Promise.all([
     getLatestDeclaration(app.id, app.platform === "android" ? "google_play" : "app_store"),
     getStoreConnections(org.id),
+    getEntitlements(org.id),
   ]);
   const latestUse = scans[0] && declaration ? await getScanDataUse(scans[0].id) : null;
   const latestMismatches = latestUse && declaration ? compareDeclaration(latestUse, rowToDeclaration(declaration)) : null;
@@ -79,13 +83,17 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
         </figure>
       )}
 
-      <DeclarationPanel org={org} app={app} declaration={declaration} asc={connections.find((c) => c.type === "asc")}
-        latest={
-          latestMismatches
-            ? { scanId: scans[0]!.id, missing: latestMismatches.length, blockers: latestMismatches.filter((m) => m.severity === "blocker").length }
-            : null
-        }
-      />
+      {ent.storeComparison ? (
+        <DeclarationPanel org={org} app={app} declaration={declaration} asc={connections.find((c) => c.type === "asc")}
+          latest={
+            latestMismatches
+              ? { scanId: scans[0]!.id, missing: latestMismatches.length, blockers: latestMismatches.filter((m) => m.severity === "blocker").length }
+              : null
+          }
+        />
+      ) : (
+        <UpgradeNote slug={slug} plan="Pro" className="mt-10" title={app.platform === "android" ? "Compare with your Data safety form" : "Compare with your privacy label"} body="Pro checks every scan against what you told the store, one of the most common privacy rejections." />
+      )}
 
       <h2 className="mt-10 text-[18px] font-bold">Scan history</h2>
       {scans.length === 0 ? (
@@ -141,6 +149,7 @@ export default async function AppPage({ params }: { params: Promise<{ org: strin
           </table>
         </div>
       )}
+      {org.role !== "member" && <RemoveAppForm org={slug} appId={app.id} bundleId={app.bundle_id} />}
     </main>
   );
 }

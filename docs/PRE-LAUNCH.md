@@ -54,7 +54,13 @@ delete the user in Supabase → Authentication, if no one should keep using it.
 - **Hosting** for `apps/web` (e.g. Vercel's free plan). Builds dropped into the dashboard are scanned in the
   browser and only the results (a few KB) are sent, so the 4.5 MB request limit doesn't matter.
 - **The paused, unused Supabase project `shipcheck`** (`wpqmmbxjpornrulhfnwt`). It is safe to delete once you agree.
-- **Billing and alerts (Phase 7)**: Stripe plans and email/Slack alerts. On hold for now.
+- **Payments (Polar)**: plans, limits, checkout, webhooks, Slack alerts and report branding are built. To switch payments on:
+  1. Create a free account at sandbox.polar.sh (test money) and later at polar.sh (real money; identity and payout details, Pakistan is on
+     Polar's payout list). Polar charges 5% + 50¢ per sale on its free plan, +1.5% for non-US cards.
+  2. Settings → Developers → new access token, then `POLAR_ACCESS_TOKEN=... node scripts/polar-setup.mjs sandbox` (or `production`).
+  3. Add everything in `apps/web/.env.polar.local` to Vercel → Settings → Environment Variables, and redeploy.
+  4. Buy Pro with card 4242 4242 4242 4242 in the sandbox, then cancel it, before switching to production.
+- The Agency plan promises 1,000 AI requests a month: move to a paid AI plan before selling it (runcrate's free allowance is limited).
 
 ## 4. Publish the CLI and the Action
 
