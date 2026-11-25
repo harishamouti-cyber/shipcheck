@@ -250,7 +250,7 @@ export default async function Landing() {
             <span className="self-start rounded-[4px] bg-paper-2 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.08em] text-ink-2 sm:self-center">COMING SOON</span>
           </div>
           <p className="mt-4 text-[13.5px] text-ink-2">
-            {paymentsOn ? "Cancel any time. Tax may be added where it applies. " : "Payments aren\u2019t switched on yet, so nothing is charged. "}Items marked planned aren&apos;t built yet.
+            {paymentsOn ? "Cancel any time. Any tax is shown before you pay. " : "Payments aren\u2019t switched on yet, so nothing is charged. "}Items marked planned aren&apos;t built yet.
           </p>
         </div>
       </section>

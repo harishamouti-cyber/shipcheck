@@ -35,7 +35,7 @@ for (const [key, name, interval, cents] of PLANS) {
   console.log(`${found ? "found " : "made  "} ${name}  $${cents / 100} / ${interval}`);
 }
 const org = (await api("GET", "/v1/organizations/?limit=1")).items[0];
-await api("PATCH", `/v1/organizations/${org.id}`, { subscription_settings: { ...org.subscription_settings, allow_multiple_subscriptions: true, allow_customer_updates: false } });
+await api("PATCH", `/v1/organizations/${org.id}`, { subscription_settings: { ...org.subscription_settings, allow_multiple_subscriptions: true, allow_customer_updates: false }, customer_portal_settings: { ...org.customer_portal_settings, subscription: { ...org.customer_portal_settings?.subscription, update_plan: false } } });
 console.log("set    one customer may pay for several organizations; plan changes happen in Okayed");
 const url = `${site}/api/webhooks/polar`;
 const events = ["subscription.created", "subscription.active", "subscription.updated", "subscription.canceled", "subscription.uncanceled", "subscription.past_due", "subscription.revoked"];
