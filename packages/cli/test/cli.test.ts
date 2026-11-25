@@ -102,4 +102,18 @@ describe("okayed CLI", () => {
     run("init", mac, "--outside-store");
     expect(readFileSync(join(mac, ".github", "workflows", "okayed.yml"), "utf8")).toMatch(/distribution: direct/);
   });
+
+  it("privacy, notes, deadlines and baseline commands", () => {
+    expect(run("privacy", join(FIX, "ios-declared-fail")).stdout).toMatch(/Privacy form draft: App Privacy/);
+    expect(run("notes", join(FIX, "ios-social-ai-fail")).stdout).toMatch(/App Review notes draft/);
+    expect(run("deadlines", join(FIX, "android-fail")).stdout).toMatch(/OVERDUE.*Target Android/);
+    const dir = mkdtempSync(join(tmpdir(), "sc-base-"));
+    cpSync(join(FIX, "ios-fail"), dir, { recursive: true });
+    expect(run("baseline", dir).stderr).toMatch(/--reason/);
+    expect(run("baseline", dir, "--reason", "known").stdout).toMatch(/Accepted \d+ findings? of/);
+    const r = run(dir);
+    expect(r.status).toBe(0); // everything accepted: CI passes, but it says so
+    expect(r.stdout).toMatch(/Accepted in \.okayed\/baseline\.json/);
+    expect(run(dir, "--no-baseline").status).toBe(1);
+  });
 });

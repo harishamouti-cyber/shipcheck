@@ -1,6 +1,6 @@
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { parseInput, runRules, toMarkdown, toSarif, type MacDistribution, type Platform, type ScanReport } from "@okayed/core";
+import { applyBaseline, loadBaseline, parseInput, runRules, toMarkdown, toSarif, type MacDistribution, type Platform, type ScanReport } from "@okayed/core";
 import { annotations, fitComment, rebaseEvidence, upsertComment } from "./github.js";
 import { uploadReports } from "./upload.js";
 
@@ -24,7 +24,9 @@ async function main(): Promise<void> {
 
   let reports: ScanReport[];
   try {
-    reports = parseInput(target, { platform, distribution }).map((facts) => runRules(facts, { disabled }));
+    // Accepted findings (.okayed/baseline.json in the scanned folder, else the repo root) are shown but don't fail the check.
+    const baseline = loadBaseline(target) ?? loadBaseline(workspace);
+    reports = parseInput(target, { platform, distribution }).map((facts) => applyBaseline(runRules(facts, { disabled }), baseline));
   } catch (e) {
     process.stdout.write(`::error title=Okayed::${(e as Error).message}\n`);
     process.exitCode = 1;

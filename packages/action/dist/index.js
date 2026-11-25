@@ -10903,8 +10903,8 @@ var require_bplistParser = __commonJS({
 });
 
 // src/index.ts
-import { appendFileSync, readFileSync as readFileSync7, writeFileSync } from "fs";
-import { join as join12, relative as relative2, resolve as resolve2 } from "path";
+import { appendFileSync, readFileSync as readFileSync8, writeFileSync as writeFileSync2 } from "fs";
+import { join as join13, relative as relative2, resolve as resolve2 } from "path";
 
 // ../core/dist/index.js
 var import_plist = __toESM(require_plist(), 1);
@@ -12553,6 +12553,8 @@ import { readdirSync as readdirSync5, statSync as statSync4 } from "fs";
 import { basename as basename4, dirname as dirname2, join as join9 } from "path";
 import { readFileSync as readFileSync6 } from "fs";
 import { join as join10 } from "path";
+import { existsSync as existsSync2, mkdirSync, readFileSync as readFileSync7, writeFileSync } from "fs";
+import { dirname as dirname4, join as join12 } from "path";
 var import_plist2 = __toESM(require_plist(), 1);
 import { basename as basename6 } from "path";
 var BUILT_INPUT_KINDS = ["ipa", "apk", "aab", "mac-app", "pkg"];
@@ -17774,11 +17776,11 @@ var AND_SDK_002 = {
     const next = policy.android.nextTargetSdk;
     if (!a || a.targetSdk === void 0 || !next) return [];
     const date = new Date(next.effectiveDate);
-    const days = Math.ceil((date.getTime() - now.getTime()) / 864e5);
-    if (days < 0 || days > 90) return [];
+    const days2 = Math.ceil((date.getTime() - now.getTime()) / 864e5);
+    if (days2 < 0 || days2 > 90) return [];
     const required = next[a.formFactor];
     if (a.targetSdk >= required) return [];
-    return [{ severity: "info", confidence: "certain", message: `In ${days} days (${next.effectiveDate}) Play will require targetSdk ${required}; this app targets ${a.targetSdk}.`, evidence: ev(a.targetSdkSource) }];
+    return [{ severity: "info", confidence: "certain", message: `In ${days2} days (${next.effectiveDate}) Play will require targetSdk ${required}; this app targets ${a.targetSdk}.`, evidence: ev(a.targetSdkSource) }];
   }
 };
 var TYPE_PERMISSION = {
@@ -19065,6 +19067,41 @@ function summarize(findings) {
   score = Math.max(0, Math.round(score));
   return { blocker, warning, info, score, verdict: blocker ? "RED" : warning ? "YELLOW" : "GREEN" };
 }
+var BASELINE_FILE = ".okayed/baseline.json";
+function baselineKey(ruleId, file, message) {
+  return `${ruleId}|${file ?? ""}|${message.replace(/\d+/g, "#").replace(/\s+/g, " ").slice(0, 200)}`;
+}
+var keyOf = (f) => baselineKey(f.ruleId, f.evidence.find((e) => e.file)?.file, f.message);
+function loadBaseline(root) {
+  const p = join12(root, BASELINE_FILE);
+  if (!existsSync2(p)) return void 0;
+  try {
+    const j = JSON.parse(readFileSync7(p, "utf8"));
+    return j.version === 1 && Array.isArray(j.accepted) ? j : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function applyBaseline(report, baseline, now = /* @__PURE__ */ new Date()) {
+  if (!baseline?.accepted.length) return report;
+  const live = /* @__PURE__ */ new Map();
+  for (const e of baseline.accepted) {
+    if (e.expires && new Date(e.expires) < now) continue;
+    live.set(baselineKey(e.ruleId, e.file, e.message), e);
+  }
+  const accepted = [];
+  const findings = report.findings.filter((f) => {
+    const hit = live.get(keyOf(f));
+    if (!hit) return true;
+    accepted.push({ ...f, acceptedReason: hit.reason, acceptedUntil: hit.expires });
+    return false;
+  });
+  if (!accepted.length) return report;
+  const counts = /* @__PURE__ */ new Map();
+  for (const a of accepted) counts.set(a.ruleId, (counts.get(a.ruleId) ?? 0) + 1);
+  const note = `${accepted.length} finding${accepted.length === 1 ? "" : "s"} accepted in ${BASELINE_FILE}, not scored: ${[...counts].map(([r, n]) => n > 1 ? `${r} \xD7${n}` : r).join(", ")}.`.slice(0, 480);
+  return { ...report, facts: { ...report.facts, notAudited: [...report.facts.notAudited, note] }, findings, accepted, summary: summarize(findings) };
+}
 var useColor = () => !process.env.NO_COLOR && process.env.FORCE_COLOR !== "0" && (process.stdout.isTTY || !!process.env.FORCE_COLOR);
 var c = (code) => (s) => useColor() ? `\x1B[${code}m${s}\x1B[0m` : s;
 var red = c("31");
@@ -19105,6 +19142,13 @@ function toMarkdown(reports) {
       out.push(`- **${x.ruleId} \xB7 ${x.rule.title}** \u2014 ${esc(x.rule.fix)} (${x.rule.guideline})`);
     }
     out.push("\n</details>");
+    if (r.accepted?.length) {
+      out.push(`
+<details><summary>${r.accepted.length} accepted in .okayed/baseline.json (not scored)</summary>
+`);
+      for (const a of r.accepted) out.push(`- **${a.ruleId} \xB7 ${a.rule.title}** \u2014 ${esc(a.message)} _Reason: ${esc(a.acceptedReason)}${a.acceptedUntil ? `, until ${a.acceptedUntil}` : ""}_`);
+      out.push("\n</details>");
+    }
     if (f.notAudited.length) {
       out.push("\n<details><summary>Not audited</summary>\n");
       for (const n of f.notAudited) out.push(`- ${esc(n)}`);
@@ -19165,7 +19209,8 @@ function toSarif(reports) {
 function toUploadPayload(reports, meta) {
   const clean = Object.fromEntries(Object.entries(meta).filter(([, v]) => v !== void 0 && v !== ""));
   return {
-    reports: reports.map((r) => ({ ...r, facts: { ...r.facts, root: basename6(r.facts.root) } })),
+    // Accepted findings are summarised in notAudited; the full list stays local.
+    reports: reports.map(({ accepted: _accepted, ...r }) => ({ ...r, facts: { ...r.facts, root: basename6(r.facts.root) } })),
     meta: clean
   };
 }
@@ -19277,7 +19322,8 @@ async function main() {
   const disabled = env("SC_DISABLE").split(",").map((s) => s.trim()).filter(Boolean);
   let reports;
   try {
-    reports = parseInput(target, { platform, distribution }).map((facts) => runRules(facts, { disabled }));
+    const baseline = loadBaseline(target) ?? loadBaseline(workspace);
+    reports = parseInput(target, { platform, distribution }).map((facts) => applyBaseline(runRules(facts, { disabled }), baseline));
   } catch (e) {
     process.stdout.write(`::error title=Okayed::${e.message}
 `);
@@ -19288,8 +19334,8 @@ async function main() {
   const key = `${inputPath}${platform ? `:${platform}` : ""}`;
   const marker = `<!-- okayed-report:${key} -->`;
   let markdown = toMarkdown(reports).replace("<!-- okayed-report -->", marker);
-  const sarifFile = join12(env("RUNNER_TEMP", workspace), `okayed-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
-  writeFileSync(sarifFile, JSON.stringify(toSarif(reports), null, 2));
+  const sarifFile = join13(env("RUNNER_TEMP", workspace), `okayed-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
+  writeFileSync2(sarifFile, JSON.stringify(toSarif(reports), null, 2));
   const summaryFile = env("GITHUB_STEP_SUMMARY");
   if (summaryFile) appendFileSync(summaryFile, markdown.replace(marker, "") + "\n");
   if (env("SC_ANNOTATIONS", "true") === "true") for (const line of annotations(reports)) process.stdout.write(line + "\n");
@@ -19373,7 +19419,7 @@ function headSha() {
   const path = env("GITHUB_EVENT_PATH");
   if (!path) return void 0;
   try {
-    return JSON.parse(readFileSync7(path, "utf8")).pull_request?.head?.sha;
+    return JSON.parse(readFileSync8(path, "utf8")).pull_request?.head?.sha;
   } catch {
     return void 0;
   }
@@ -19382,7 +19428,7 @@ function pullRequestNumber() {
   const path = env("GITHUB_EVENT_PATH");
   if (!path) return void 0;
   try {
-    const ev2 = JSON.parse(readFileSync7(path, "utf8"));
+    const ev2 = JSON.parse(readFileSync8(path, "utf8"));
     return ev2.pull_request?.number ?? (ev2.issue?.pull_request ? ev2.issue.number : void 0);
   } catch {
     return void 0;

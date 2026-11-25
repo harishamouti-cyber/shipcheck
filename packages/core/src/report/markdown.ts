@@ -34,6 +34,11 @@ export function toMarkdown(reports: ScanReport[]): string {
       out.push(`- **${x.ruleId} · ${x.rule.title}** — ${esc(x.rule.fix)} (${x.rule.guideline})`);
     }
     out.push("\n</details>");
+    if (r.accepted?.length) {
+      out.push(`\n<details><summary>${r.accepted.length} accepted in .okayed/baseline.json (not scored)</summary>\n`);
+      for (const a of r.accepted) out.push(`- **${a.ruleId} · ${a.rule.title}** — ${esc(a.message)} _Reason: ${esc(a.acceptedReason)}${a.acceptedUntil ? `, until ${a.acceptedUntil}` : ""}_`);
+      out.push("\n</details>");
+    }
     if (f.notAudited.length) {
       out.push("\n<details><summary>Not audited</summary>\n");
       for (const n of f.notAudited) out.push(`- ${esc(n)}`);

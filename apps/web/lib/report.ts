@@ -55,6 +55,8 @@ export function validateReport(input: unknown, where = "report"): Result<ScanRep
         return bad(`${at}.rule.storeCodes must be strings`);
     }
   }
+  // Accepted findings stay on the sender's machine; a summary is already in notAudited.
+  if ("accepted" in input) delete input.accepted;
   // The build's data use (SDK and data-type names) is kept only in a clean, bounded shape.
   if ("dataUse" in input) {
     const clean = sanitizeDataUse(input.dataUse);
