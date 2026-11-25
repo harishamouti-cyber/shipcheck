@@ -12,3 +12,5 @@ dist/
 
 # Built from packages/core (in-browser scanner)
 apps/web/public/okayed-scanner.js
+
+*.tgz
