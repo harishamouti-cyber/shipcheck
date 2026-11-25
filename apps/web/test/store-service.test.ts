@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { generateKeyPairSync, randomBytes } from "node:crypto";
-import { as, createUser, fixtureReports, freshDb, user } from "./db";
+import { as, createUser, fixtureReports, freshDb, user, unlimited } from "./db";
 import { checkAsc, connectAsc, keyHint, lookupAscApp, type StoreRpc } from "../lib/store/service";
 import { sanitizeDataUse } from "../lib/store/declarations";
 import { validateReport } from "../lib/report";
@@ -50,6 +50,7 @@ beforeAll(async () => {
   owner = await createUser(db, "owner@n.test");
   member = await createUser(db, "member@n.test");
   orgId = (await as(db, user(owner), (tx) => tx.query<{ r: string }>("select public.create_organization('Northwind', 'northwind') as r"))).rows[0]!.r;
+  await unlimited(db, orgId);
   await as(db, user(owner), (tx) => tx.query("select public.add_member($1, 'member@n.test', 'member')", [orgId]));
 });
 

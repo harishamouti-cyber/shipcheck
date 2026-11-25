@@ -26,8 +26,8 @@ Developers run `npx okayed` locally, or the GitHub Action posts one self-updatin
 - Ship Score 0–100 and a GREEN / YELLOW / RED verdict per scan; severities blocker / warning / info.
 - Organizations with owner / admin / member roles; apps; scan history; API tokens.
 - Store deadlines and API levels live in config, not code.
-- Pricing (docs/STRATEGY.md §G): Open source $0; Pro $29/mo ($24 yearly); Agency $149/mo ($124 yearly); Enterprise custom; Rejection Rescue $19 one-time. Billing is not built yet (Phase 7).
-- Not yet built: AI explanations (Phase 4), store comparison (Phase 6), alerts and billing (Phase 7).
+- Pricing (docs/STRATEGY.md §G): Open source $0; Pro $29/mo ($24 yearly); Agency $149/mo ($124 yearly); Enterprise custom; Rejection Rescue $19 one-time. Plans and limits are enforced in the database; payments run through Polar once its keys are set.
+- Not yet built: SSO, self-hosted runner, Rejection Rescue checkout.
 
 ## Brand Commitments
 - Name: Okayed. Plain-English voice, no hype, no false certainty.

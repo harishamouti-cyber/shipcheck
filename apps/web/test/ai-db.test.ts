@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { anon, as, createUser, freshDb, rejects, user } from "./db";
+import { anon, as, createUser, freshDb, rejects, user, unlimited } from "./db";
 
 /** Phase 4 tables: monthly AI limits, per-org cache, usage log and rejections, all behind RLS. */
 
@@ -25,7 +25,9 @@ beforeAll(async () => {
   carol = await createUser(db, "carol@a.test");
   orgA = await createOrg(alice, "org-a");
   orgB = await createOrg(bob, "org-b");
+  await unlimited(db, orgA); // Free has one seat
   await as(db, user(alice), (tx) => tx.query("select public.add_member($1, 'carol@a.test')", [orgA]));
+  await db.query("update public.organizations set plan = 'free' where id = $1", [orgA]);
 });
 
 describe("AI limits and usage", () => {

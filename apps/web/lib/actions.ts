@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { appUrl } from "./env";
 import { safeNext } from "./safe-next";
+import { planLimitMessage } from "./plans";
 import { createClient } from "./supabase/server";
 import { generateToken } from "./tokens";
 
@@ -48,7 +49,7 @@ export async function createOrganization(_: FormState, form: FormData): Promise<
   if (slug.length < 1) return { error: "Choose a URL name using letters and numbers." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("create_organization", { p_name: name, p_slug: slug });
-  if (error) return { error: error.code === "23505" ? `The URL name "${slug}" is taken. Try another.` : "Could not create the organization." };
+  if (error) return { error: planLimitMessage(error) ?? (error.code === "23505" ? `The URL name "${slug}" is taken. Try another.` : "Could not create the organization.") };
   redirect(`/dashboard/${slug}`);
 }
 
@@ -94,7 +95,7 @@ export async function createApp(_: FormState, form: FormData): Promise<FormState
   if (!/^[A-Za-z0-9._-]{3,255}$/.test(bundleId)) return { error: "Enter the bundle ID or application ID, e.g. com.acme.app." };
   const supabase = await createClient();
   const { data, error } = await supabase.from("apps").insert({ org_id: orgId, name, platform, bundle_id: bundleId }).select("id").single();
-  if (error) return { error: error.code === "23505" ? "This organization already has an app with that ID." : "Could not add the app." };
+  if (error) return { error: planLimitMessage(error) ?? (error.code === "23505" ? "This organization already has an app with that ID." : "Could not add the app.") };
   const slug = str(form, "orgSlug");
   redirect(`/dashboard/${slug}/apps/${data.id}`);
 }

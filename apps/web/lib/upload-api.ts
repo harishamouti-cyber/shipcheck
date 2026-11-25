@@ -1,4 +1,5 @@
 import { validateMeta, validateReport, MAX_REPORTS } from "./report";
+import { PLAN_LIMIT_CODE } from "./plans";
 import { looksLikeToken } from "./tokens";
 
 /** Postgres-style error as returned by supabase-js (`code` is the SQLSTATE). */
@@ -54,6 +55,7 @@ export async function handleScanUpload(req: Request, rpc: Rpc, opts: { appUrl?: 
   for (const report of reports) {
     const { data, error } = await rpc("ingest_scan_with_token", { p_token: token, p_report: report, p_source: source, p_meta: rest });
     if (error) {
+      if (error.code === PLAN_LIMIT_CODE) return json(402, { error: error.message, ...(scans.length ? { scans } : {}) });
       if (error.code === "28000") return json(401, { error: "Invalid or revoked API token" });
       if (error.code === "22023" || error.code === "22P02" || error.code === "23514")
         return json(400, { error: `Report rejected: ${error.message}` });

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { anon, as, createUser, fixtureReports, freshDb, rejects, user } from "./db";
+import { anon, as, createUser, fixtureReports, freshDb, rejects, user, unlimited } from "./db";
 
 /**
  * Phase 5: platform admins (Okayed staff), the review queue, rule specs,
@@ -42,6 +42,8 @@ beforeAll(async () => {
   await db.query("insert into private.platform_admins (user_id, note) values ($1, 'rules team')", [staff]);
   orgA = await one<string>(alice, "select public.create_organization('Org A', 'org-a') as r");
   orgB = await one<string>(bob, "select public.create_organization('Org B', 'org-b') as r");
+  await unlimited(db, orgA);
+  await unlimited(db, orgB);
 
   const token = "sc_test_learning_token_a";
   await db.query("insert into public.api_tokens (org_id, name, token_hash, token_prefix) values ($1, 'ci', encode(sha256(convert_to($2, 'UTF8')), 'hex'), 'sc_test')", [orgA, token]);

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { anon, as, createUser, freshDb, rejects, user } from "./db";
+import { anon, as, createUser, freshDb, rejects, user, unlimited } from "./db";
 
 /**
  * Phase 6: store connections and declarations, enforced in Postgres.
@@ -29,6 +29,8 @@ beforeAll(async () => {
   dave = await createUser(db, "dave@a.test"); // admin of A
   orgA = await one<string>(alice, "select public.create_organization('Org A', 'org-a') as r");
   orgB = await one<string>(bob, "select public.create_organization('Org B', 'org-b') as r");
+  await unlimited(db, orgA);
+  await unlimited(db, orgB);
   await q(alice, "select public.add_member($1, 'carol@a.test', 'member')", [orgA]);
   await q(alice, "select public.add_member($1, 'dave@a.test', 'admin')", [orgA]);
   appA = (await q<{ id: string }>(alice, "insert into public.apps (org_id, platform, bundle_id, name) values ($1, 'ios', 'com.a.app', 'A') returning id", [orgA]))[0]!.id;

@@ -1,4 +1,5 @@
 import { getUser } from "@/lib/supabase/server";
+import { PLAN_LIMIT_CODE } from "@/lib/plans";
 import { BinaryScanError, parseDistribution, scanUploadedBinary } from "@/lib/scan-binary";
 
 const json = (status: number, body: unknown) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
   const scans: { scanId: string; appId: string }[] = [];
   for (const report of reports) {
     const { data, error } = await supabase.rpc("ingest_web_scan", { p_org: orgId, p_report: report, p_meta: {} });
+    if (error?.code === PLAN_LIMIT_CODE) return json(402, { error: error.message });
     if (error) return json(500, { error: "Scanned, but could not save the results. Try again." });
     scans.push(data as { scanId: string; appId: string });
   }

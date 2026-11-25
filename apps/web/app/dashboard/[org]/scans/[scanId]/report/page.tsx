@@ -8,6 +8,9 @@ import { SeverityMark, VerdictStamp } from "@/components/proof/marks";
 import { Score } from "@/components/dashboard/score";
 import { PrintButton } from "@/components/dashboard/print-button";
 import { getLatestDeclaration, getScanDataUse } from "@/lib/store/data";
+import { UpgradeNote } from "@/components/dashboard/upgrade-note";
+import { getEntitlements } from "@/lib/billing/data";
+import { getBranding } from "@/lib/branding";
 import { rowToDeclaration } from "@/lib/store/declarations";
 
 export const metadata: Metadata = { title: "Client report" };
@@ -24,11 +27,20 @@ type Item = { key: string; severity: Severity; confidence: "certain" | "likely";
 export default async function ClientReport({ params }: { params: Promise<{ org: string; scanId: string }> }) {
   const { org: slug, scanId } = await params;
   const org = await getOrg(slug);
+  if (!(await getEntitlements(org.id)).clientReports)
+    return (
+      <main className="mx-auto max-w-[860px] space-y-6 px-4 py-10 sm:px-6">
+        <Link href={`/dashboard/${slug}/scans/${scanId}`} className="inline-flex items-center gap-1 text-[14px] text-ink-2 hover:text-ink"><ChevronLeft className="size-4" /> Back to the scan</Link>
+        <UpgradeNote slug={slug} plan="Agency" title="Client reports are part of Agency" body="A clean PDF for your client with your logo and color: every finding in plain words, how to fix it, and the official source." />
+      </main>
+    );
   const { scan, app, findings } = await getScan(org.id, scanId);
-  const [dataUse, declaration] = await Promise.all([
+  const [dataUse, declaration, brand] = await Promise.all([
     getScanDataUse(scan.id),
     getLatestDeclaration(app.id, app.platform === "android" ? "google_play" : "app_store"),
+    getBranding(org.id),
   ]);
+  const by = brand?.display_name ?? org.name;
   const decl = declaration ? rowToDeclaration(declaration) : null;
   const mismatches = scan.distribution !== "direct" && dataUse && decl ? compareDeclaration(dataUse, decl) : [];
   const items: Item[] = [
@@ -67,10 +79,14 @@ export default async function ClientReport({ params }: { params: Promise<{ org: 
         <PrintButton />
       </div>
 
-      <article className="rounded-[6px] border border-ink bg-sheet p-6 sm:p-10 print:border-0 print:p-0">
+      <article className="rounded-[6px] border border-ink bg-sheet p-6 sm:p-10 print:border-0 print:p-0" style={brand ? { borderTop: `6px solid ${brand.accent}` } : undefined}>
+        {brand?.logo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={brand.logo} alt={by} className="mb-6 max-h-16 max-w-[240px] object-contain" />
+        )}
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-ink pb-6">
           <div className="min-w-0">
-            <p className="font-mono text-[11px] font-semibold tracking-[0.12em] text-ink-3 uppercase">Pre-submission report · {org.name}</p>
+            <p className="font-mono text-[11px] font-semibold tracking-[0.12em] text-ink-3 uppercase">Pre-submission report · {by}</p>
             <h1 className="mt-2 font-display text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere]">{app.name}</h1>
             <p className="mt-2 text-[14px] text-ink-2 [overflow-wrap:anywhere]">
               {PLATFORM_LABEL[app.platform]}
@@ -140,7 +156,7 @@ export default async function ClientReport({ params }: { params: Promise<{ org: 
         )}
 
         <footer className="mt-10 border-t border-rule pt-4 text-[12px] leading-relaxed text-ink-3">
-          Prepared by {org.name}. Checks run with Okayed against the current App Store Review Guidelines and Google Play policies; each finding links to its official source.
+          Prepared by {by}.{brand?.contact ? ` ${brand.contact}.` : ""} Checked {brand ? "" : "with Okayed "}against the current App Store Review Guidelines and Google Play policies; each finding links to its official source.
           A clean report lowers the risk of rejection but can&rsquo;t guarantee approval.
         </footer>
       </article>
