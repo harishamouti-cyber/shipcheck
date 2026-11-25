@@ -89,6 +89,18 @@ export function parseMachO(buf: Buffer): MachO | undefined {
   return s ? { slices: [s] } : undefined;
 }
 
+/** Architectures in a Mach-O file, read from its header only. */
+export function machOArchs(buf: Buffer): string[] {
+  if (buf.length < 8 || !isMachO(buf)) return [];
+  const be = buf.readUInt32BE(0);
+  const name = (c: number) => CPU[c] ?? `cpu${c}`;
+  if (be !== 0xcafebabe && be !== 0xcafebabf) return [name(buf.readUInt32LE(4))];
+  const step = be === 0xcafebabf ? 32 : 20;
+  const out: string[] = [];
+  for (let i = 0; i < buf.readUInt32BE(4) && 12 + i * step <= buf.length; i++) out.push(name(buf.readUInt32BE(8 + i * step)));
+  return out;
+}
+
 /** The slice to report on: arm64 first (what new Macs run), else the first. */
 export function primarySlice(m: MachO): MachOSlice {
   return m.slices.find((s) => s.cpu === "arm64") ?? m.slices[0]!;

@@ -35,7 +35,7 @@ export const IOS_PRIV_001: Rule = {
         severity: strong ? "blocker" : "warning",
         confidence: strong ? (usesRequired.some((u) => u.origin === "code") ? "certain" : "likely") : "likely",
         message: strong
-          ? `No app-level PrivacyInfo.xcprivacy found, and the app uses required-reason APIs (${[...new Set(usesRequired.map((u) => u.key.replace("NSPrivacyAccessedAPICategory", "")))].join(", ")}). App Store Connect will reject the build.`
+          ? `No app-level PrivacyInfo.xcprivacy found, and the app uses required-reason APIs (${[...new Set(usesRequired.map((u) => u.key.replace("NSPrivacyAccessedAPICategory", "")))].join(", ")}). Apple doesn't accept builds that leave these undeclared (ITMS-91053).`
           : "No app-level PrivacyInfo.xcprivacy found. Apple expects every app to describe its data use; it becomes mandatory as soon as you use a required-reason API (UserDefaults counts).",
         evidence: limit(usesRequired.map((u) => u.evidence), 3),
       });

@@ -3,7 +3,7 @@ import type { DetectedSdk, Evidence, MacCode, MacDistribution, MacFacts, Signal 
 import { exists, lineOf, readText, rel } from "../util/fs.js";
 import { parsePlist } from "../util/plist.js";
 import { AUTO_UPDATERS, SANDBOX } from "../knowledge/mac.js";
-import { parseTargets, type PbxTarget } from "./pbxproj.js";
+import { buildsForIos, buildsForMac, mainAppTarget, parseTargets, type PbxTarget } from "./pbxproj.js";
 import { chooseDistribution, entitlementsFromBuildSettings, readScreenshots, temporaryExceptions } from "./mac-common.js";
 import { emptyMacSignals, scanMacText } from "./mac-signals.js";
 import type { TextSource } from "./app-code.js";
@@ -22,14 +22,12 @@ const ROLE_BY_TYPE: Record<string, MacCode["role"]> = {
 };
 
 export function isMacTarget(t: Pick<PbxTarget, "settings" | "resolve">): boolean {
-  const sdk = t.resolve(t.settings.SDKROOT) ?? "";
-  const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
-  return sdk === "macosx" || /\bmacosx\b/.test(supported) || isCatalyst(t);
+  return buildsForMac(t);
 }
 
 /** An iOS target with "Mac (Mac Catalyst)" turned on: it also ships to the Mac App Store. */
 export function isCatalyst(t: Pick<PbxTarget, "settings" | "resolve">): boolean {
-  return /^YES$/i.test(t.resolve(t.settings.SUPPORTS_MACCATALYST) ?? "") && (t.resolve(t.settings.SDKROOT) ?? "") !== "macosx";
+  return /^YES$/i.test(t.resolve(t.settings.SUPPORTS_MACCATALYST) ?? "") && (t.resolve(t.settings.SDKROOT) ?? "") !== "macosx" && buildsForIos(t);
 }
 
 /** The target as Xcode builds it for the Mac: `KEY[sdk=macosx*]` settings override `KEY`. */
@@ -46,12 +44,11 @@ function forMac(t: PbxTarget): PbxTarget {
 export function xcodePlatforms(pbx: string, iosDir: string): ("ios" | "macos")[] {
   const apps = parseTargets(pbx, iosDir).filter((t) => t.productType === "com.apple.product-type.application");
   const out = new Set<"ios" | "macos">();
+  const iosApp = mainAppTarget(pbx, iosDir, "ios");
   for (const t of apps) {
-    const sdk = t.resolve(t.settings.SDKROOT) ?? "";
-    const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
-    if (isMacTarget(t)) out.add("macos");
-    if (isCatalyst(t)) out.add("ios");
-    if (sdk === "iphoneos" || /\biphoneos\b/.test(supported) || (!sdk && !supported)) out.add("ios");
+    // Catalyst counts only for the app itself, not for an example target that inherits the project setting.
+    if (isMacTarget(t) && (!isCatalyst(t) || t.id === iosApp?.id)) out.add("macos");
+    if (isCatalyst(t) || buildsForIos(t)) out.add("ios");
   }
   return out.size ? (["ios", "macos"] as const).filter((p) => out.has(p)) : ["ios"];
 }

@@ -242,12 +242,15 @@ const TEST_TYPE = /bundle\.(?:unit-test|ui-testing)/;
 export function buildsForIos(t: Pick<PbxTarget, "settings" | "resolve">): boolean {
   const sdk = t.resolve(t.settings.SDKROOT) ?? "";
   const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
-  if (sdk === "iphoneos" || /\biphoneos\b/.test(supported)) return true;
-  return !sdk && !supported;
+  // SUPPORTED_PLATFORMS wins: a watch app can inherit SDKROOT = iphoneos.
+  if (supported) return /\biphoneos\b/.test(supported);
+  return !sdk || sdk === "iphoneos" || sdk === "auto";
 }
 export function buildsForMac(t: Pick<PbxTarget, "settings" | "resolve">): boolean {
   const sdk = t.resolve(t.settings.SDKROOT) ?? "";
-  return sdk === "macosx" || /\bmacosx\b/.test(t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "") || /^YES$/i.test(t.resolve(t.settings.SUPPORTS_MACCATALYST) ?? "");
+  const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
+  if (supported ? /\bmacosx\b/.test(supported) : sdk === "macosx") return true;
+  return /^YES$/i.test(t.resolve(t.settings.SUPPORTS_MACCATALYST) ?? "") && buildsForIos(t);
 }
 
 /**
@@ -261,7 +264,8 @@ export function mainAppTarget(pbx: string, dir: string, platform: "ios" | "macos
   const id = (t: PbxTarget) => t.resolve(t.settings.PRODUCT_BUNDLE_IDENTIFIER) ?? "";
   return [...apps].sort((a, b) => {
     if (platform === "macos" && store(a) !== store(b)) return (store(a) === (distribution !== "direct") ? -1 : 1);
-    return id(a).length - id(b).length || a.name.length - b.name.length;
+    const variant = (t: PbxTarget) => (/alpha|beta|staging|dev(?:elop\w*)?\b|debug|nightly|canary|internal|demo|sample|example|local|experimental/i.test(t.name) ? 1 : 0);
+    return variant(a) - variant(b) || id(a).length - id(b).length || a.name.length - b.name.length;
   })[0];
 }
 

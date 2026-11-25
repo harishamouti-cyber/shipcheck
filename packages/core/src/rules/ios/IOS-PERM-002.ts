@@ -3,7 +3,7 @@ import { VERIFIED, type F } from "../helpers.js";
 
 const PLACEHOLDER = /\b(todo|tbd|fixme|lorem|ipsum|placeholder|test(ing)?|xxx+|asdf|foo|bar|description here|change me)\b/i;
 const VAR_ONLY = /^\s*\$\([A-Z0-9_]+\)\s*$/;
-const PURPOSE = /\b(to|so|for|when|while|lets?|allows?|enables?|helps?|in order|used|uses|use|so that|because|scan|share|save|upload|record|take|find|show|attach|connect|track|measure|verify)\b/i;
+const PURPOSE = /\b(to|so|for|when|while|lets?|allows?|enables?|helps?|in order|used|uses|use|so that|because|scan|share|save|upload|record|take|find|show|attach|connect|track|measure|verify|based on|get|see|view|play|import|export|add|choose|pick|select|detect|locate|nearby|recommend\w*|suggest\w*|personali[sz]\w*|send|receive|sync|unlock|search|explore|discover|navigate|remind\w*|identify|provide)\b/i;
 const GENERIC = /^(this app|the app|app|\$\(PRODUCT_NAME\)|we)\s+(needs?|requires?|wants?|would like|is requesting)\s+(to\s+)?(access|permission|use)(\s+(to|of))?(\s+(your|the))?\s+[\w\s]{0,20}\.?$/i;
 
 export const IOS_PERM_002: Rule = {

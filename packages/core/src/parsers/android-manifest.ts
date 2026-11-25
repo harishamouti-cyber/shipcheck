@@ -40,7 +40,18 @@ export function manifestFromTree(root: XmlNode): AndroidManifestFacts {
   facts.versionName = str(a(manifest, "versionName"));
 
   const visit = (n: XmlNode, inApp: boolean) => {
+    if (/^(?:activity|activity-alias|service|receiver)$/.test(n.tag) && inApp && n.attrs["tools:node"] !== "remove") {
+      const name = str(a(n, "name")) ?? n.tag;
+      if (a(n, "exported") === undefined && n.children.some((c) => c.tag === "intent-filter")) (facts.missingExported ??= []).push(name);
+      const bound = str(a(n, "permission"));
+      if (n.tag === "service" && bound && /\.BIND_(?:ACCESSIBILITY|VPN)_SERVICE$/.test(bound)) (facts.boundServices ??= []).push({ name, permission: bound });
+    }
     switch (n.tag) {
+      case "application": {
+        const d = a(n, "debuggable");
+        if (d === true || d === "true") facts.debuggable = true;
+        break;
+      }
       case "uses-sdk": {
         facts.usesSdk = { minSdk: num(a(n, "minSdkVersion")), targetSdk: num(a(n, "targetSdkVersion")) };
         break;

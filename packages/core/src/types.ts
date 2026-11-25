@@ -97,6 +97,11 @@ export type AndroidManifestFacts = {
   launcherCategories: string[];
   /** Where each permission is declared (source manifests only). */
   permissionEvidence?: Record<string, Evidence>;
+  /** Components with an intent filter and no android:exported. */
+  missingExported?: string[];
+  debuggable?: boolean;
+  /** Services bound by a system permission Play restricts (accessibility, VPN). */
+  boundServices?: { name: string; permission: string }[];
 };
 
 export type NativeLib = {
@@ -175,6 +180,8 @@ export type AppSignals = {
   privacyLink?: Signal[];
   /** Code that uses a background mode; id = the UIBackgroundModes value. */
   backgroundUses?: Signal[];
+  /** Private keys found in the app's text. Evidence never contains the key itself. */
+  secrets?: Signal[];
 };
 
 /** One piece of code in a Mac app: the app itself, a helper, or a framework (built bundle), or an Xcode target. */
@@ -278,6 +285,13 @@ export type AppFacts = {
     entitlements: Record<string, unknown>;
     usesRequiredReasonApis: CodeUsage[];
     usesProtectedResources: CodeUsage[];
+    /** 1 = iPhone, 2 = iPad. Undefined when it can't be read. */
+    deviceFamily?: number[];
+    /** Problem with the 1024×1024 App Store icon in the asset catalog (project scans). */
+    appIcon?: { name: string; problem: "missing" | "alpha" | "size"; size?: string; evidence: Evidence };
+    uiWebView?: Evidence[];
+    /** How a built .ipa was made. */
+    build?: { simulatorCode: Evidence[]; debuggable?: Evidence; provisionedDevices?: Evidence };
     /** Raw pbxproj text if present, used to check file membership. */
     pbxprojText?: string;
   };

@@ -2,6 +2,7 @@
 import { parseArgs } from "node:util";
 import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import { ruleLookup, serveMcp } from "./mcp.js";
 import { uploadReports, gitMeta } from "./upload.js";
 import {
   BUILTIN_RULES,
@@ -16,6 +17,7 @@ import {
   VERSION,
   parseInput,
   runRules,
+  toJunit,
   toMarkdown,
   toSarif,
   toText,
@@ -35,12 +37,14 @@ Usage
   npx okayed notes [path] [--write]     Draft App Review notes (demo account, entitlements, AI, deletion…)
   npx okayed deadlines [path]           Store requirement dates that affect this app
   npx okayed baseline [path] --reason "why" [--rule ID]   Accept current findings; CI then fails only on new ones
+  npx okayed rules [query]              Look up rules by ID, ITMS code, guideline or words
+  npx okayed mcp                        Run as an MCP server for AI coding tools (Claude Code, Cursor…)
 
   path            Project folder (Xcode, Android, Flutter, React Native, Expo), .ipa, .apk, .aab,
                   a macOS .app (or a .zip of one) or .pkg. Default: .
 
 Options
-  -f, --format    text | json | markdown | sarif   (default: text)
+  -f, --format    text | json | markdown | sarif | junit   (default: text)
   -o, --output    Write the report to a file instead of stdout
       --sarif     Also write a SARIF file to this path (for GitHub code scanning)
   -p, --platform  ios | macos | android   Only scan one platform of a multi-platform repo
@@ -105,7 +109,7 @@ async function main(): Promise<number> {
     return 0;
   }
   const format = String(o.format);
-  if (!["text", "json", "markdown", "sarif"].includes(format)) return fail(`Unknown --format ${format}`);
+  if (!["text", "json", "markdown", "sarif", "junit"].includes(format)) return fail(`Unknown --format ${format}`);
   const failOn = String(o["fail-on"]);
   if (!["blocker", "warning", "never"].includes(failOn)) return fail(`Unknown --fail-on ${failOn}`);
   const platform = o.platform as Platform | undefined;
@@ -116,6 +120,8 @@ async function main(): Promise<number> {
   const command = args.positionals[0];
   if (command === "privacy" || command === "notes" || command === "deadlines" || command === "baseline")
     return runAssist(command, args.positionals[1] ?? ".", { platform, distribution, write: !!o.write, reason: o.reason ? String(o.reason) : undefined, rule: o.rule ? String(o.rule) : undefined });
+  if (command === "mcp") return serveMcp();
+  if (command === "rules") return print(ruleLookup(args.positionals.slice(1).join(" ") || undefined)), 0;
   if (args.positionals[0] === "init") return runInit(args.positionals[1] ?? ".", { force: !!o.force, distribution });
   if (args.positionals[0] === "fix") return runFix(args.positionals[1] ?? ".", { platform, distribution, write: !!o.write });
   const target = args.positionals[0] ?? ".";
@@ -140,6 +146,7 @@ async function main(): Promise<number> {
   const body =
     format === "json" ? JSON.stringify(reports.length === 1 ? reports[0] : reports, null, 2)
     : format === "markdown" ? toMarkdown(reports)
+    : format === "junit" ? toJunit(reports)
     : format === "sarif" ? JSON.stringify(toSarif(reports), null, 2)
     : toText(reports);
 

@@ -8,6 +8,8 @@ export const VERIFIED_P8 = "2026-11-23";
 export const VERIFIED_P9 = "2026-11-23";
 /** Phase 10 rules (top rejection reasons), checked on this date. */
 export const VERIFIED_P10 = "2026-11-23";
+/** Upload-validation and security rules, checked on this date. */
+export const VERIFIED_P11 = "2026-11-25";
 export const GUIDELINES_URL = "https://developer.apple.com/app-store/review/guidelines/";
 
 /** Path inside a Mac bundle shown to people: "Contents/XPCServices/Foo.xpc" rather than the full scan path. */

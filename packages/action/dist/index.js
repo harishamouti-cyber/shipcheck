@@ -10903,8 +10903,8 @@ var require_bplistParser = __commonJS({
 });
 
 // src/index.ts
-import { appendFileSync, readFileSync as readFileSync8, writeFileSync as writeFileSync2 } from "fs";
-import { join as join14, relative as relative2, resolve as resolve2 } from "path";
+import { appendFileSync, readFileSync as readFileSync9, writeFileSync as writeFileSync2 } from "fs";
+import { join as join14, relative as relative3, resolve as resolve2 } from "path";
 
 // ../core/dist/index.js
 var import_plist = __toESM(require_plist(), 1);
@@ -10913,7 +10913,7 @@ import { readdirSync as readdirSync6, statSync as statSync5 } from "fs";
 import { join as join2 } from "path";
 import { readdirSync, statSync, readFileSync, existsSync } from "fs";
 import { join, relative, sep } from "path";
-import { join as join12, resolve } from "path";
+import { join as join12, relative as relative2, resolve } from "path";
 import { dirname as dirname4 } from "path";
 import { readFileSync as readFileSync2 } from "fs";
 import { constants, inflateRawSync } from "zlib";
@@ -12545,15 +12545,16 @@ var XMLParser = class {
 // ../core/dist/index.js
 import { join as join7 } from "path";
 import { basename as basename2, dirname, join as join6 } from "path";
-import { readdirSync as readdirSync4, statSync as statSync3 } from "fs";
+import { readFileSync as readFileSync6, readdirSync as readdirSync4, statSync as statSync3 } from "fs";
 import { basename as basename3, dirname as dirname2, join as join9 } from "path";
 import { readdirSync as readdirSync3, statSync as statSync2 } from "fs";
 import { join as join8 } from "path";
+import { inflateSync as inflateSync2 } from "zlib";
 import { readdirSync as readdirSync5, statSync as statSync4 } from "fs";
 import { basename as basename4, dirname as dirname3, join as join10 } from "path";
-import { readFileSync as readFileSync6 } from "fs";
+import { readFileSync as readFileSync7 } from "fs";
 import { join as join11 } from "path";
-import { existsSync as existsSync2, mkdirSync, readFileSync as readFileSync7, writeFileSync } from "fs";
+import { existsSync as existsSync2, mkdirSync, readFileSync as readFileSync8, writeFileSync } from "fs";
 import { dirname as dirname5, join as join13 } from "path";
 var import_plist2 = __toESM(require_plist(), 1);
 import { basename as basename6 } from "path";
@@ -12603,7 +12604,7 @@ function walk(root, opts = {}) {
         continue;
       }
       if (st.isDirectory()) {
-        if (skip.has(name) || name.endsWith(".xcassets")) continue;
+        if (skip.has(name) || !opts.assets && name.endsWith(".xcassets")) continue;
         stack.push(full);
       } else if (st.isFile()) {
         if (st.size > maxSize) continue;
@@ -13253,6 +13254,16 @@ function parseMachO(buf) {
   }
   const s = parseThin(buf);
   return s ? { slices: [s] } : void 0;
+}
+function machOArchs(buf) {
+  if (buf.length < 8 || !isMachO(buf)) return [];
+  const be = buf.readUInt32BE(0);
+  const name = (c2) => CPU[c2] ?? `cpu${c2}`;
+  if (be !== 3405691582 && be !== 3405691583) return [name(buf.readUInt32LE(4))];
+  const step = be === 3405691583 ? 32 : 20;
+  const out = [];
+  for (let i = 0; i < buf.readUInt32BE(4) && 12 + i * step <= buf.length; i++) out.push(name(buf.readUInt32BE(8 + i * step)));
+  return out;
 }
 function primarySlice(m) {
   return m.slices.find((s) => s.cpu === "arm64") ?? m.slices[0];
@@ -14231,6 +14242,49 @@ var BACKGROUND_MODES = {
   fetch: { label: "refresh content in the background", code: /\bsetMinimumBackgroundFetchInterval\b|\bBGAppRefreshTask\b|\bperformFetchWithCompletionHandler\b|\.appRefresh\b|\bBackgroundFetch\b|\bregisterTaskAsync\b/, deps: /background[-_]?fetch|workmanager|background[-_]?task/i },
   processing: { label: "run long background tasks", code: /\bBGProcessingTask(?:Request)?\b|\bBGTaskScheduler\b|\bregisterTaskAsync\b/, deps: /background|workmanager/i }
 };
+var SECRET_FORMATS = [
+  { id: "stripe", name: "Stripe secret key", re: /\b[sr]k_live_[0-9A-Za-z]{20,}/ },
+  { id: "openai", name: "OpenAI API key", re: /\bsk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{40,}|\bsk-[A-Za-z0-9]{20}T3BlbkFJ[A-Za-z0-9]{20}/ },
+  { id: "anthropic", name: "Anthropic API key", re: /\bsk-ant-(?:api|admin)\d\d-[A-Za-z0-9_-]{60,}/ },
+  { id: "aws", name: "AWS access key", re: /\bAKIA[0-9A-Z]{16}\b/, check: (m) => !/EXAMPLE$/.test(m) },
+  { id: "github", name: "GitHub token", re: /\bgh[pousr]_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{60,}/ },
+  { id: "slack", name: "Slack token", re: /\bxox[abp]-\d{8,}-[A-Za-z0-9-]{20,}/ },
+  { id: "sendgrid", name: "SendGrid API key", re: /\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b/ },
+  { id: "private-key", name: "private key", re: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----(?:\\n|\s)+[A-Za-z0-9+/=]{48,}/ },
+  { id: "supabase", name: "Supabase service_role key", re: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/, check: isServiceRole }
+];
+function isServiceRole(jwt) {
+  try {
+    const p = JSON.parse(Buffer.from(jwt.split(".")[1], "base64url").toString("utf8"));
+    return p.role === "service_role";
+  } catch {
+    return false;
+  }
+}
+var NOT_APP = /(?:^|\/)(?:[^/]*tests?|__mocks__|mocks?|fixtures?|examples?|samples?|docs?)\//i;
+function findSecrets(sources, binary) {
+  const out = [];
+  for (const f of SECRET_FORMATS) {
+    let n = 0;
+    for (const src of sources) {
+      if (n >= 3) break;
+      if (!binary && NOT_APP.test(src.file)) continue;
+      const g = new RegExp(f.re.source, "g");
+      let m;
+      let guard = 0;
+      while ((m = g.exec(src.text)) && guard++ < 200) {
+        if (f.check && !f.check(m[0])) continue;
+        if (src.code && src.lines && isCommentLine(src.text, m.index)) continue;
+        const shown = f.id === "private-key" ? "-----BEGIN \u2026 PRIVATE KEY-----" : `${m[0].slice(0, f.id === "supabase" ? 4 : 8)}\u2026 (hidden)`;
+        const evidence = src.lines ? { file: src.file, line: lineOf(src.text, m.index), detail: shown } : { file: src.file, detail: shown };
+        out.push({ id: f.id, name: f.name, evidence, via: binary ? "binary" : "code" });
+        n++;
+        break;
+      }
+    }
+  }
+  return out;
+}
 var LANG_BY_EXT = [
   [".swift", "Swift"],
   [".m", "Objective-C"],
@@ -14247,6 +14301,7 @@ var LANG_BY_EXT = [
 var STRING_EXTS = [".strings", ".xcstrings", ".storyboard", ".xib", ".arb"];
 var JS_EXTS = [".js", ".jsx", ".ts", ".tsx", ".mjs"];
 var JS_SKIP = /* @__PURE__ */ new Set([...VENDOR_DIRS, "ios", "android", "web-build", "coverage", "__tests__", "__mocks__", "e2e", "scripts", "server", "backend", "functions", "supabase", "docs", ".storybook", "storybook"]);
+var TEST_SRC = /\/src\/(?:test|androidTest|testFixtures|sharedTest)\w*\//;
 function collectAppCode(root, framework, native) {
   const files = /* @__PURE__ */ new Set();
   if (native.iosDir) {
@@ -14254,7 +14309,7 @@ function collectAppCode(root, framework, native) {
     for (const f of walk(native.iosDir, { exts: STRING_EXTS, maxSize: 16 * 1024 * 1024 })) files.add(f);
   }
   for (const d of native.androidSrcDirs ?? []) {
-    for (const f of walk(d, { exts: [".kt", ".java"] })) files.add(f);
+    for (const f of walk(d, { exts: [".kt", ".java"] })) if (!TEST_SRC.test(f)) files.add(f);
     for (const f of walk(d, { exts: [".xml"] })) if (/\/res\/values[^/]*\/strings\.xml$/.test(f)) files.add(f);
   }
   if (framework === "flutter") {
@@ -14284,7 +14339,8 @@ function readSources(root, files) {
   const out = [];
   for (const f of files) {
     const text = readText(f);
-    if (text) out.push({ file: rel(root, f), text, lines: true, code: LANG_BY_EXT.some(([e]) => f.endsWith(e)) });
+    const shown = text && /\.(?:swift|mm?)$/.test(f) ? text.replace(/\bcomment:\s*"(?:[^"\\\n]|\\.)*"/g, (c2) => " ".repeat(c2.length)) : text;
+    if (shown) out.push({ file: rel(root, f), text: shown, lines: true, code: LANG_BY_EXT.some(([e]) => f.endsWith(e)) });
   }
   return out;
 }
@@ -14387,6 +14443,7 @@ function scanSignals(sources, deps, opts) {
     if (UGC_DEPS.test(d.name)) ugc.push({ id: "chat-dep", name: `${d.name} (chat between users)`, evidence: d.evidence, via: "dependency" });
   }
   return {
+    secrets: findSecrets(sources, !!opts.binary),
     signIn: find(SIGN_IN, 2),
     purchases,
     subscriptions: find(SUBSCRIPTION, 2),
@@ -15223,12 +15280,14 @@ var TEST_TYPE = /bundle\.(?:unit-test|ui-testing)/;
 function buildsForIos(t) {
   const sdk = t.resolve(t.settings.SDKROOT) ?? "";
   const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
-  if (sdk === "iphoneos" || /\biphoneos\b/.test(supported)) return true;
-  return !sdk && !supported;
+  if (supported) return /\biphoneos\b/.test(supported);
+  return !sdk || sdk === "iphoneos" || sdk === "auto";
 }
 function buildsForMac(t) {
   const sdk = t.resolve(t.settings.SDKROOT) ?? "";
-  return sdk === "macosx" || /\bmacosx\b/.test(t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "") || /^YES$/i.test(t.resolve(t.settings.SUPPORTS_MACCATALYST) ?? "");
+  const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
+  if (supported ? /\bmacosx\b/.test(supported) : sdk === "macosx") return true;
+  return /^YES$/i.test(t.resolve(t.settings.SUPPORTS_MACCATALYST) ?? "") && buildsForIos(t);
 }
 function mainAppTarget(pbx, dir, platform, distribution) {
   const apps = parseTargets(pbx, dir).filter((t) => t.productType === APP_TYPE && (platform === "macos" ? buildsForMac(t) : buildsForIos(t)));
@@ -15236,7 +15295,8 @@ function mainAppTarget(pbx, dir, platform, distribution) {
   const id = (t) => t.resolve(t.settings.PRODUCT_BUNDLE_IDENTIFIER) ?? "";
   return [...apps].sort((a, b) => {
     if (platform === "macos" && store(a) !== store(b)) return store(a) === (distribution !== "direct") ? -1 : 1;
-    return id(a).length - id(b).length || a.name.length - b.name.length;
+    const variant = (t) => /alpha|beta|staging|dev(?:elop\w*)?\b|debug|nightly|canary|internal|demo|sample|example|local|experimental/i.test(t.name) ? 1 : 0;
+    return variant(a) - variant(b) || id(a).length - id(b).length || a.name.length - b.name.length;
   })[0];
 }
 function groupPaths(objs) {
@@ -15291,12 +15351,10 @@ var ROLE_BY_TYPE = {
   "com.apple.product-type.bundle": "framework"
 };
 function isMacTarget(t) {
-  const sdk = t.resolve(t.settings.SDKROOT) ?? "";
-  const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
-  return sdk === "macosx" || /\bmacosx\b/.test(supported) || isCatalyst(t);
+  return buildsForMac(t);
 }
 function isCatalyst(t) {
-  return /^YES$/i.test(t.resolve(t.settings.SUPPORTS_MACCATALYST) ?? "") && (t.resolve(t.settings.SDKROOT) ?? "") !== "macosx";
+  return /^YES$/i.test(t.resolve(t.settings.SUPPORTS_MACCATALYST) ?? "") && (t.resolve(t.settings.SDKROOT) ?? "") !== "macosx" && buildsForIos(t);
 }
 function forMac(t) {
   const settings = { ...t.settings };
@@ -15309,12 +15367,10 @@ function forMac(t) {
 function xcodePlatforms(pbx, iosDir) {
   const apps = parseTargets(pbx, iosDir).filter((t) => t.productType === "com.apple.product-type.application");
   const out = /* @__PURE__ */ new Set();
+  const iosApp = mainAppTarget(pbx, iosDir, "ios");
   for (const t of apps) {
-    const sdk = t.resolve(t.settings.SDKROOT) ?? "";
-    const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
-    if (isMacTarget(t)) out.add("macos");
-    if (isCatalyst(t)) out.add("ios");
-    if (sdk === "iphoneos" || /\biphoneos\b/.test(supported) || !sdk && !supported) out.add("ios");
+    if (isMacTarget(t) && (!isCatalyst(t) || t.id === iosApp?.id)) out.add("macos");
+    if (isCatalyst(t) || buildsForIos(t)) out.add("ios");
   }
   return out.size ? ["ios", "macos"].filter((p) => out.has(p)) : ["ios"];
 }
@@ -15536,6 +15592,60 @@ function isDir(p) {
     return false;
   }
 }
+function transparentPixels(png) {
+  if (png.length < 33 || png.readUInt32BE(0) !== 2303741511) return 0;
+  const w = png.readUInt32BE(16);
+  const h = png.readUInt32BE(20);
+  const depth = png[24];
+  const color = png[25];
+  const channels = color === 6 ? 4 : color === 4 ? 2 : 0;
+  if (!channels || depth !== 8 && depth !== 16 || png[28] !== 0 || w * h > 4096 * 4096) return 0;
+  const idat = [];
+  for (let p = 8; p + 12 <= png.length; ) {
+    const len = png.readUInt32BE(p);
+    const type = png.toString("latin1", p + 4, p + 8);
+    if (type === "IDAT") idat.push(png.subarray(p + 8, p + 8 + len));
+    if (type === "IEND") break;
+    p += 12 + len;
+  }
+  let raw;
+  try {
+    raw = inflateSync2(Buffer.concat(idat));
+  } catch {
+    return 0;
+  }
+  const bpp = channels * depth / 8;
+  const stride = w * bpp;
+  if (raw.length < (stride + 1) * h) return 0;
+  let prev = new Uint8Array(stride);
+  let clear = 0;
+  for (let y = 0; y < h; y++) {
+    const at = y * (stride + 1);
+    const filter = raw[at];
+    const row = new Uint8Array(stride);
+    for (let x = 0; x < stride; x++) {
+      const left = x >= bpp ? row[x - bpp] : 0;
+      const up = prev[x];
+      const corner = x >= bpp ? prev[x - bpp] : 0;
+      let add = 0;
+      if (filter === 1) add = left;
+      else if (filter === 2) add = up;
+      else if (filter === 3) add = left + up >> 1;
+      else if (filter === 4) {
+        const e = left + up - corner;
+        const a = Math.abs(e - left);
+        const b = Math.abs(e - up);
+        const c2 = Math.abs(e - corner);
+        add = a <= b && a <= c2 ? left : b <= c2 ? up : corner;
+      }
+      row[x] = raw[at + 1 + x] + add & 255;
+    }
+    const alphaAt = bpp - depth / 8;
+    for (let x = alphaAt; x < stride; x += bpp) if (row[x] < 250) clear++;
+    prev = row;
+  }
+  return clear;
+}
 var SOURCE_EXTS = [".swift", ".m", ".mm", ".h", ".c", ".cpp"];
 var NON_APP_TARGET = /(Tests?|UITests|Extension|Widget|Watch|Intents|Clip|NotificationService|Share|Keyboard)(\b|\/|$)/i;
 function parseIosProject(root, iosDir, framework, opts = {}) {
@@ -15565,7 +15675,8 @@ function parseIosProject(root, iosDir, framework, opts = {}) {
   const target = mainTarget ?? (pbx ? mainTargetSettings(pbx, iosDir, chosen ? rel(iosDir, chosen) : void 0) : void 0);
   if (target) {
     for (const [k, v] of Object.entries(target.settings)) {
-      const key = k.match(/^INFOPLIST_KEY_(\w+)$/)?.[1];
+      const cond = k.match(/^INFOPLIST_KEY_(\w+)(?:\[sdk=(iphone(?:os|simulator)|macosx)[^\]]*\])?$/);
+      const key = cond && (!cond[2] || cond[2] === (platform === "macos" ? "macosx" : "iphoneos")) ? cond[1] : void 0;
       if (key && !(key in infoPlist)) {
         infoPlist[key] = target.resolve(v) ?? v;
         const idx = pbx.indexOf(k);
@@ -15604,6 +15715,7 @@ function parseIosProject(root, iosDir, framework, opts = {}) {
   }
   const sources = walk(iosDir, { exts: SOURCE_EXTS }).filter(inScope);
   const usesProtectedResources = scanSources(root, sources, IOS_PROTECTED_RESOURCES.map((r) => ({ key: r.id, patterns: r.patterns })));
+  const uiWebView = scanSources(root, sources.filter((f) => !/\/Pods\//.test(f)), [{ key: "UIWebView", patterns: [/\bUIWebView\s*\(|:\s*UIWebView\b|\bUIWebView\s*\*|\[UIWebView\b/] }]).map((u) => u.evidence);
   const usesRequiredReasonApis = scanSources(root, sources, REQUIRED_REASON_CATEGORIES.map((c2) => ({ key: c2.key, patterns: c2.patterns })));
   for (const sdk of linkedSdks) {
     const sig = findSignatureByPub(sdk.name) ?? findSignatureByNpm(sdk.name);
@@ -15661,9 +15773,46 @@ function parseIosProject(root, iosDir, framework, opts = {}) {
       entitlements,
       usesRequiredReasonApis,
       usesProtectedResources,
-      pbxprojText: pbx
+      pbxprojText: pbx,
+      uiWebView,
+      deviceFamily: isMac ? void 0 : deviceFamily(target),
+      appIcon: isMac || framework === "expo" ? void 0 : appIcon(root, iosDir, target?.resolve(target.settings.ASSETCATALOG_COMPILER_APPICON_NAME), inScope)
     }
   };
+}
+function deviceFamily(target) {
+  if (!target) return void 0;
+  const sdk = target.resolve(target.settings.SDKROOT) ?? "";
+  if (/tvos|watchos|xros|macosx/.test(sdk)) return void 0;
+  const raw = target.resolve(target.settings.TARGETED_DEVICE_FAMILY);
+  const list2 = raw?.replace(/"/g, "").split(",").map((x) => Number(x.trim())).filter((n) => n > 0);
+  return list2?.length ? list2 : void 0;
+}
+function appIcon(root, iosDir, setName, inScope) {
+  const name = setName && !/\$[({]/.test(setName) ? setName.replace(/"/g, "") : "AppIcon";
+  const sets = walk(iosDir, { exts: ["Contents.json"], assets: true }).filter((p) => p.endsWith(`/${name}.appiconset/Contents.json`) && inScope(p) && !NON_APP_TARGET.test(rel(iosDir, p)));
+  if (sets.length !== 1) return void 0;
+  if (walk(iosDir, { exts: ["icon.json"] }).some((p) => p.endsWith(`/${name}.icon/icon.json`))) return void 0;
+  let json;
+  try {
+    json = JSON.parse(readText(sets[0]) ?? "");
+  } catch {
+    return void 0;
+  }
+  const store = (json.images ?? []).filter((i) => i.size === "1024x1024" && !i.appearances && (i.idiom === "ios-marketing" || i.idiom === "universal" && i.platform === "ios"));
+  if (!store.length) return (json.images ?? []).some((i) => i.idiom === "iphone" || i.idiom === "ipad" || i.platform === "ios") ? { name, problem: "missing", evidence: { file: rel(root, sets[0]), detail: "no 1024x1024 slot" } } : void 0;
+  const file = store.find((i) => i.filename)?.filename;
+  if (!file) return { name, problem: "missing", evidence: { file: rel(root, sets[0]), detail: "the 1024x1024 slot has no image" } };
+  const path = join9(dirname2(sets[0]), file);
+  if (!exists(path)) return void 0;
+  const head = readFileSync6(path);
+  if (head.length < 33 || head.readUInt32BE(0) !== 2303741511) return void 0;
+  const w = head.readUInt32BE(16);
+  const h = head.readUInt32BE(20);
+  const evidence = { file: rel(root, path) };
+  if (w !== 1024 || h !== 1024) return { name, problem: "size", size: `${w}\xD7${h}`, evidence: { ...evidence, detail: `${w}\xD7${h}` } };
+  const clear = transparentPixels(head);
+  return clear ? { name, problem: "alpha", evidence: { ...evidence, detail: `${clear} see-through pixels` } } : void 0;
 }
 function findPbxproj(dir) {
   const candidates = [];
@@ -15860,7 +16009,18 @@ function manifestFromTree(root) {
   facts.packageName = str3(manifest.attrs.package);
   facts.versionName = str3(a(manifest, "versionName"));
   const visit = (n, inApp) => {
+    if (/^(?:activity|activity-alias|service|receiver)$/.test(n.tag) && inApp && n.attrs["tools:node"] !== "remove") {
+      const name = str3(a(n, "name")) ?? n.tag;
+      if (a(n, "exported") === void 0 && n.children.some((c2) => c2.tag === "intent-filter")) (facts.missingExported ??= []).push(name);
+      const bound = str3(a(n, "permission"));
+      if (n.tag === "service" && bound && /\.BIND_(?:ACCESSIBILITY|VPN)_SERVICE$/.test(bound)) (facts.boundServices ??= []).push({ name, permission: bound });
+    }
     switch (n.tag) {
+      case "application": {
+        const d = a(n, "debuggable");
+        if (d === true || d === "true") facts.debuggable = true;
+        break;
+      }
       case "uses-sdk": {
         facts.usesSdk = { minSdk: num(a(n, "minSdkVersion")), targetSdk: num(a(n, "targetSdkVersion")) };
         break;
@@ -16106,9 +16266,10 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   );
   const target = resolveSdkLevel(gradle, "targetSdk", catalog, props, rootGradle);
   const min = resolveSdkLevel(gradle, "minSdk", catalog, props, rootGradle);
+  const convention = target.value === void 0 && !target.raw ? conventionSdkLevel(androidDir, "targetSdk", catalog) : void 0;
   const flutterDefault = /^flutter\./.test(target.raw ?? "") ? flutterSdkLevel(androidDir, "targetSdk") : void 0;
-  let targetSdk = target.value ?? flutterDefault ?? manifest.usesSdk?.targetSdk;
-  let targetSdkSource = target.value || flutterDefault ? { ...where(target.index), detail: flutterDefault ? `${target.raw} (${flutterDefault} in the installed Flutter SDK)` : target.raw } : manifest.usesSdk?.targetSdk ? { file: rel(root, manifestPath), detail: "uses-sdk targetSdkVersion" } : void 0;
+  let targetSdk = target.value ?? convention?.value ?? flutterDefault ?? manifest.usesSdk?.targetSdk;
+  let targetSdkSource = convention ? { file: rel(root, convention.file), line: convention.line, detail: `targetSdk ${convention.value}` } : target.value || flutterDefault ? { ...where(target.index), detail: flutterDefault ? `${target.raw} (${flutterDefault} in the installed Flutter SDK)` : target.raw } : manifest.usesSdk?.targetSdk ? { file: rel(root, manifestPath), detail: "uses-sdk targetSdkVersion" } : void 0;
   if (targetSdk === void 0) {
     notAudited.push(
       target.raw ? `targetSdk is set indirectly (${target.raw}) and could not be resolved. Scan the built APK to check it.` : "targetSdk could not be found in the app module build file."
@@ -16130,7 +16291,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   }));
   linkedSdks.push(...crossPlatformSdks(root, root));
   const billing = deps.find((d) => d.coord === "com.android.billingclient:billing" || d.coord === "com.android.billingclient:billing-ktx");
-  const sources = [moduleDir, ...localModules].flatMap((m) => walk(join10(m, "src"), { exts: [".kt", ".java"] }));
+  const sources = [moduleDir, ...localModules].flatMap((m) => walk(join10(m, "src"), { exts: [".kt", ".java"] })).filter((f) => !TEST_SRC.test(f));
   const startForegroundClasses = [];
   for (const f of sources) {
     const t = readText(f);
@@ -16148,7 +16309,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
     const abi = basename4(dirname3(so));
     let minAlign;
     try {
-      minAlign = minLoadAlignment(readFileSync6(so));
+      minAlign = minLoadAlignment(readFileSync7(so));
     } catch {
     }
     nativeLibs.push({ path: rel(root, so), abi, minLoadAlign: minAlign });
@@ -16186,13 +16347,16 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   };
 }
 var APP_PLUGIN = /(com\.android\.application|plugins\.android\.application|android\.application)/;
+var BUILD_LOGIC = /^(?:buildSrc|build-?(?:logic|plugins?|conventions?|tools?)|gradle-?plugins?|convention(?:-plugins?)?|plugins?)$/i;
 function isAppModule(dir) {
+  if (BUILD_LOGIC.test(basename4(dir))) return false;
   for (const f of ["build.gradle.kts", "build.gradle"]) {
     const t = readText(join10(dir, f));
     if (!t) continue;
     for (const line of t.split("\n")) {
       if (APP_PLUGIN.test(line) && !/apply\s*\(?\s*false/.test(line) && !/^\s*\/\//.test(line)) return true;
     }
+    if (/^\s*applicationId\s*(?:=|\(|\s)\s*["']/m.test(t) && /\bandroid\s*\{|\bandroidComponents\b/.test(t)) return true;
   }
   return false;
 }
@@ -16204,7 +16368,9 @@ function findAppModules(androidDir) {
   for (const name of safeList3(androidDir)) {
     if (!name.startsWith(".") && name !== "build" && name !== "gradle") dirs.add(join10(androidDir, name));
   }
-  const apps = [...dirs].filter((d) => isDir3(d) && isAppModule(d));
+  let apps = [...dirs].filter((d) => isDir3(d) && isAppModule(d));
+  const real = apps.filter((d) => !/(?:^|[/_-])(?:demos?|samples?|examples?|playground|catalog|benchmarks?|\w*tests?)(?=$|[/_-])/i.test(rel(androidDir, d)));
+  if (real.length) apps = real;
   apps.sort((a, b) => basename4(a) === "app" ? -1 : basename4(b) === "app" ? 1 : a.localeCompare(b));
   return apps;
 }
@@ -16282,6 +16448,31 @@ function readGradleProps(androidDir) {
     if (m) out[m[1]] = m[2];
   }
   return out;
+}
+function conventionSdkLevel(androidDir, name, catalog) {
+  const files = safeList3(androidDir).filter((d) => BUILD_LOGIC.test(d) && isDir3(join10(androidDir, d))).flatMap((d) => walk(join10(androidDir, d), { exts: [".kt", ".kts", ".gradle", ".java"], skipDirs: /* @__PURE__ */ new Set(["build", ".gradle", ".git"]) }));
+  const texts = files.map((f) => ({ file: f, text: readText(f) ?? "" }));
+  const found = [];
+  for (const { file, text } of texts) {
+    if (/test|benchmark|baselineprofile|sample|lint/i.test(basename4(file))) continue;
+    for (const m of text.matchAll(new RegExp(`\\b${name}(?:Version)?\\s*(?:=|\\(|\\.set\\()\\s*([^\\n)}]+)`, "g"))) {
+      const raw = m[1].trim();
+      let value = /^\d+$/.test(raw) ? +raw : void 0;
+      const lib = raw.match(/libs\.versions\.([\w.]+?)\.get|findVersion\(\s*"([\w.-]+)"/);
+      if (value === void 0 && lib) {
+        const want = normAlias(lib[1] ?? lib[2]);
+        const key = Object.keys(catalog.versions).find((k) => normAlias(k) === want);
+        if (key) value = parseInt(catalog.versions[key], 10);
+      }
+      const ident = raw.match(/^(?:\w+\.)*([A-Za-z_]\w*)$/)?.[1];
+      if (value === void 0 && ident) {
+        const all = new Set(texts.flatMap((t) => [...t.text.matchAll(new RegExp(`\\b${ident}\\b\\s*(?::\\s*Int\\s*)?=\\s*(\\d+)\\b`, "g"))].map((x) => +x[1])));
+        if (all.size === 1) value = [...all][0];
+      }
+      if (value !== void 0 && Number.isFinite(value)) found.push({ value, file, line: lineOf(text, m.index) });
+    }
+  }
+  return new Set(found.map((f) => f.value)).size === 1 ? found[0] : void 0;
 }
 function flutterSdkLevel(androidRoot, name) {
   const local = readText(join10(androidRoot, "local.properties"));
@@ -16479,6 +16670,27 @@ function parseIpa(path, zip = ZipArchive.fromFile(path)) {
   } else {
     notAudited.push("Main executable not found in the IPA; code usage was not scanned.");
   }
+  const uiWebView = [];
+  const simulatorCode = [];
+  const binaries = [exeEntry, ...[...fwNames].map((n) => zip.get(`${appDir}Frameworks/${n}.framework/${n}`))].filter((e) => !!e);
+  for (const e of binaries) {
+    const bin = zip.read(e);
+    const sim = machOArchs(bin).filter((x) => x === "x86_64" || x === "x86");
+    if (sim.length) simulatorCode.push({ file: e.name, detail: `contains ${sim.join(" and ")}` });
+    if (bin.indexOf("_OBJC_CLASS_$_UIWebView\0", 0, "latin1") >= 0) uiWebView.push({ file: e.name, detail: "binary references UIWebView" });
+  }
+  let debuggable = entitlements["get-task-allow"] === true ? { file: exeEntry?.name, detail: "get-task-allow = true" } : void 0;
+  let provisionedDevices;
+  const profileEntry = zip.get(`${appDir}embedded.mobileprovision`);
+  if (profileEntry) {
+    const raw = zip.read(profileEntry);
+    const start = raw.indexOf("<?xml", 0, "latin1");
+    const end = raw.indexOf("</plist>", start, "latin1");
+    const profile = start >= 0 && end > start ? parsePlist(Buffer.from(raw.subarray(start, end + 8))) : void 0;
+    const ent = profile?.Entitlements;
+    if (ent?.["get-task-allow"] === true) debuggable ??= { file: profileEntry.name, detail: "get-task-allow = true" };
+    if (Array.isArray(profile?.ProvisionedDevices)) provisionedDevices = { file: profileEntry.name, detail: `profile lists ${profile.ProvisionedDevices.length} test devices` };
+  }
   const jsBundle = zip.get(`${appDir}main.jsbundle`);
   const expoMarker = [`${appDir}EXConstants.bundle/app.config`, `${appDir}Expo.plist`, `${appDir}EXUpdates.bundle/app.manifest`].find((n) => zip.has(n));
   let framework = "native";
@@ -16529,7 +16741,10 @@ function parseIpa(path, zip = ZipArchive.fromFile(path)) {
       linkedSdks,
       entitlements,
       usesRequiredReasonApis,
-      usesProtectedResources
+      usesProtectedResources,
+      deviceFamily: Array.isArray(infoPlist.UIDeviceFamily) ? infoPlist.UIDeviceFamily.map(Number) : void 0,
+      uiWebView,
+      build: { simulatorCode, debuggable, provisionedDevices }
     }
   };
 }
@@ -17127,6 +17342,11 @@ function parseInput(input, opts = {}) {
     const fs = new DirBundleFS(dirname4(path), path);
     return [parseMacApp(fs, findAppBundles(fs)[0] ?? path.split("/").pop(), { root: path, inputKind: "mac-app", distribution })];
   }
+  if (!findIosDir(path) && !findAndroidDir(path) && detectFramework(path) === "native" && !exists(join12(path, "project.yml"))) {
+    const apps = findApps(path);
+    if (apps.length === 1) return parseInput(apps[0], opts);
+    if (apps.length > 1) throw new Error(`Found ${apps.length} apps in ${input}. Pass the one to scan: ${apps.slice(0, 8).map((a) => join12(input, relative2(path, a))).join(", ")}${apps.length > 8 ? ", \u2026" : ""}`);
+  }
   const framework = detectFramework(path);
   const results = [];
   const wantIos = !opts.platform || opts.platform === "ios";
@@ -17155,6 +17375,10 @@ function parseInput(input, opts = {}) {
     if (framework === "expo") {
       throw new Error("This looks like an Expo project, but no app.json was found. Add app.json, run `npx expo prebuild`, or scan the built .ipa/.aab.");
     }
+    if (exists(join12(path, "project.yml")) || list(path).some((n) => /^project.*\.ya?ml$/.test(n)) || exists(join12(path, "Project.swift"))) {
+      const tuist = exists(join12(path, "Project.swift"));
+      throw new Error(`This project makes its .xcodeproj with ${tuist ? "Tuist" : "XcodeGen"}. Run \`${tuist ? "tuist generate --no-open" : "xcodegen generate"}\` first, then scan again (in CI, add it as a step before Okayed).`);
+    }
     throw new Error(`No iOS/macOS (.xcodeproj) or Android (com.android.application) project found in ${input}.`);
   }
   return results;
@@ -17179,6 +17403,26 @@ function detectFramework(dir) {
   if (deps["react-native"]) return "react-native";
   if (pubspec) return "flutter";
   return "native";
+}
+function findApps(root) {
+  const found = [];
+  let level = [root];
+  for (let depth = 0; depth < 3 && level.length; depth++) {
+    const next = [];
+    for (const dir of level) {
+      for (const name of list(dir).sort()) {
+        if (name.startsWith(".") || VENDOR_DIRS.has(name) || /^(?:examples?|samples?|demos?|tests?|e2e|docs?|fixtures?|templates?|third[_-]?party)$/i.test(name)) continue;
+        const d = join12(dir, name);
+        if (!isDir4(d)) continue;
+        const fw = detectFramework(d);
+        if (fw !== "native" ? findIosDir(d) || findAndroidDir(d) || fw === "expo" && readExpoConfig(d) : hasXcodeproj(d) || findAndroidDir(d)) found.push(d);
+        else next.push(d);
+      }
+    }
+    if (found.length) return found;
+    level = next.slice(0, 400);
+  }
+  return found;
 }
 function findIosDir(root) {
   for (const dir of [root, join12(root, "ios"), join12(root, "iOS")]) {
@@ -17232,6 +17476,8 @@ function isDir4(p) {
 function unreadable(facts) {
   const out = [];
   const project = facts.inputKind === "xcode-project" || facts.inputKind === "android-project";
+  if (facts.inputKind === "expo-config" && !(facts.ios ? facts.ios.infoPlistPath : facts.android?.manifestPath))
+    out.push("app.config.js/ts (purpose strings, permissions and SDK versions weren't checked). Run `npx expo config --json > .okayed/expo-config.json` and scan again");
   if (facts.ios) {
     if (facts.inputKind !== "expo-config" && !Object.keys(facts.ios.infoPlist).length) out.push("the app's Info.plist (purpose strings, background modes and export compliance weren't checked)");
     if (!facts.bundleId && facts.inputKind !== "expo-config") out.push("the bundle identifier (the wrong target may have been scanned)");
@@ -17279,6 +17525,7 @@ var VERIFIED = "2026-11-22";
 var VERIFIED_P8 = "2026-11-23";
 var VERIFIED_P9 = "2026-11-23";
 var VERIFIED_P10 = "2026-11-23";
+var VERIFIED_P11 = "2026-11-25";
 var GUIDELINES_URL = "https://developer.apple.com/app-store/review/guidelines/";
 function shortPath(p) {
   const i = p.indexOf(".app/Contents/");
@@ -17288,6 +17535,9 @@ function names(list2, max = 3) {
   const u = [...new Set(list2)];
   if (u.length <= max) return u.length > 1 ? `${u.slice(0, -1).join(", ")} and ${u[u.length - 1]}` : u[0] ?? "";
   return `${u.slice(0, max).join(", ")} and ${u.length - max} more`;
+}
+function plural(n, word, pluralWord = word + "s") {
+  return `${n} ${n === 1 ? word : pluralWord}`;
 }
 function limit(arr, n = 5) {
   return arr.slice(0, n);
@@ -17300,6 +17550,202 @@ function majorOf(version2) {
   const m = version2.match(/^\D*(\d+)/);
   return m ? parseInt(m[1], 10) : NaN;
 }
+var SEC_001 = {
+  id: "SEC-001",
+  platform: "all",
+  distribution: "any",
+  title: "Secret key inside the app",
+  guideline: "Apple 1.6 Data Security / Play: User Data",
+  severity: "warning",
+  confidence: "likely",
+  fix: "Treat the key as leaked: revoke it and make a new one. Keep the new key on a server you control and have the app call that server (for AI and payment APIs too). Only publishable keys belong in an app.",
+  sourceUrl: "https://developer.apple.com/app-store/review/guidelines/#data-security",
+  lastVerified: VERIFIED_P11,
+  check(facts) {
+    const found = facts.signals?.secrets ?? [];
+    if (!found.length) return [];
+    return [{
+      severity: "warning",
+      confidence: "likely",
+      message: `The app contains what looks like a ${names(found.map((s) => s.name))}. Anyone who downloads the app can extract it and use it at your cost, or read your users' data.`,
+      evidence: limit(found.map((s) => s.evidence))
+    }];
+  }
+};
+var ORIENTATIONS = ["Portrait", "PortraitUpsideDown", "LandscapeLeft", "LandscapeRight"].map((o) => `UIInterfaceOrientation${o}`);
+var IOS_PLIST_001 = {
+  id: "IOS-PLIST-001",
+  platform: "ios",
+  title: "Info.plist value App Store Connect rejects",
+  guideline: "App Store Connect upload validation",
+  storeCodes: ["ITMS-90060", "ITMS-90474", "ITMS-90475", "ITMS-90713"],
+  severity: "blocker",
+  confidence: "certain",
+  fix: `Version: use one to three numbers (1.4.2) and keep words like "beta" for the build notes. iPad: support all four orientations, or set "Requires full screen" if the app truly can't rotate. Launch screen: add a launch storyboard or UILaunchScreen. Icon: put the app icon in an asset catalog so CFBundleIconName is written.`,
+  sourceUrl: "https://developer.apple.com/documentation/bundleresources/information-property-list",
+  lastVerified: VERIFIED_P11,
+  check(facts) {
+    const ios = facts.ios;
+    const built = facts.inputKind === "ipa";
+    if (!ios || !built && facts.inputKind !== "xcode-project" || !Object.keys(ios.infoPlist).length) return [];
+    const p = ios.infoPlist;
+    const at = (k) => ios.infoPlistKeyEvidence?.[k] ?? { file: ios.infoPlistPath };
+    const out = [];
+    const add = (message, key, detail) => out.push({ severity: "blocker", confidence: built ? "certain" : "likely", message, evidence: [{ ...at(key), detail }] });
+    const v = facts.version;
+    if (v !== void 0 && !/\$[({]/.test(v) && !/^\d+(?:\.\d+){0,2}$/.test(v))
+      add(`The app version "${v}" isn't one to three numbers separated by periods, so App Store Connect rejects the upload (ITMS-90060).`, "CFBundleShortVersionString", `CFBundleShortVersionString = ${v}`);
+    const family = ios.deviceFamily;
+    if (!family?.some((f) => f === 1 || f === 2)) return out;
+    const launch = Object.keys(p).some((k) => /^UILaunch(?:StoryboardName|Storyboards|Screens?)\b/.test(k) || k === "UILaunchScreen_Generation");
+    if (!launch) add("No launch screen is set (UILaunchStoryboardName or UILaunchScreen). Apple requires one for every iPhone and iPad app, and rejects iPad builds without it (ITMS-90475).", "UILaunchScreen", "no launch screen key");
+    const listKey = ["UISupportedInterfaceOrientations~ipad", "UISupportedInterfaceOrientations_iPad", "UISupportedInterfaceOrientations"].find((k) => k in p);
+    const raw = listKey ? p[listKey] : void 0;
+    const list2 = Array.isArray(raw) ? raw.map(String) : typeof raw === "string" && !raw.includes("$") ? raw.split(/\s+/).filter(Boolean) : void 0;
+    const full = p.UIRequiresFullScreen === true || /^(?:YES|true)$/i.test(String(p.UIRequiresFullScreen ?? ""));
+    if (family.includes(2) && list2?.length && !full) {
+      const missing = ORIENTATIONS.filter((o) => !list2.includes(o));
+      if (missing.length)
+        add(`The app runs on iPad but doesn't support every orientation (missing ${missing.map((m) => m.replace("UIInterfaceOrientation", "")).join(", ")}). iPad multitasking needs all four unless the app requires full screen (ITMS-90474).`, listKey, `${listKey} has ${list2.length} of 4 orientations`);
+    }
+    if (built && !p.CFBundleIconName) add("CFBundleIconName is missing, so the app icon isn't in an asset catalog. App Store Connect rejects builds without it (ITMS-90713).", "CFBundleIconName", "CFBundleIconName not set");
+    return out;
+  }
+};
+var IOS_ICON_001 = {
+  id: "IOS-ICON-001",
+  platform: "ios",
+  title: "App Store icon is missing or transparent",
+  guideline: "App Store Connect upload validation",
+  storeCodes: ["ITMS-90717", "ITMS-90704"],
+  severity: "blocker",
+  confidence: "likely",
+  fix: "Export the 1024\xD71024 icon as a PNG without an alpha channel (in Preview: File > Export and untick Alpha) and put it in the App Store slot of the AppIcon set.",
+  sourceUrl: "https://developer.apple.com/design/human-interface-guidelines/app-icons",
+  lastVerified: VERIFIED_P11,
+  check(facts) {
+    const icon = facts.ios?.appIcon;
+    if (!icon || facts.platform !== "ios") return [];
+    if (icon.problem === "missing")
+      return [{ severity: "blocker", confidence: "likely", message: `The app icon set ${icon.name} has no 1024\xD71024 App Store icon. App Store Connect rejects builds without one (ITMS-90704).`, evidence: [icon.evidence] }];
+    if (icon.problem === "alpha")
+      return [{ severity: "blocker", confidence: "likely", message: "The 1024\xD71024 App Store icon is partly transparent. App Store Connect doesn't accept icons with transparency (ITMS-90717).", evidence: [icon.evidence] }];
+    if (icon.problem === "size")
+      return [{ severity: "blocker", confidence: "likely", message: `The App Store icon is ${icon.size} pixels; it must be 1024\xD71024 (ITMS-90704).`, evidence: [icon.evidence] }];
+    return [];
+  }
+};
+var IOS_WEB_001 = {
+  id: "IOS-WEB-001",
+  platform: "ios",
+  title: "Uses UIWebView, which Apple no longer accepts",
+  guideline: "Apple 2.5.1",
+  storeCodes: ["ITMS-90809"],
+  severity: "blocker",
+  confidence: "certain",
+  fix: "Replace UIWebView with WKWebView. If it comes from an SDK (the evidence shows which), update the SDK or remove it.",
+  sourceUrl: "https://developer.apple.com/documentation/uikit/uiwebview",
+  lastVerified: VERIFIED_P11,
+  check(facts) {
+    const use = facts.ios?.uiWebView ?? [];
+    if (!use.length) return [];
+    const built = facts.inputKind === "ipa";
+    return [{
+      severity: "blocker",
+      confidence: built ? "certain" : "likely",
+      message: `${built ? "The build references" : "The code uses"} UIWebView. App Store Connect rejects new apps and updates that use it (ITMS-90809).`,
+      evidence: limit(use)
+    }];
+  }
+};
+var IOS_BUILD_001 = {
+  id: "IOS-BUILD-001",
+  platform: "ios",
+  title: "This file can't be uploaded to the App Store",
+  guideline: "App Store Connect upload validation",
+  storeCodes: ["ITMS-90087", "ITMS-90161", "ITMS-90046"],
+  severity: "blocker",
+  confidence: "certain",
+  fix: "In Xcode: Product > Archive, then Distribute App > App Store Connect. For simulator code inside a framework, use the .xcframework version of the SDK, or strip the x86_64 part with lipo.",
+  sourceUrl: "https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases",
+  lastVerified: VERIFIED_P11,
+  check(facts) {
+    const b = facts.ios?.build;
+    if (!b) return [];
+    const out = [];
+    if (b.simulatorCode.length)
+      out.push({ severity: "blocker", confidence: "certain", message: `${b.simulatorCode.length === 1 ? "A binary contains" : `${b.simulatorCode.length} binaries contain`} simulator code (x86_64 or i386). App Store Connect rejects it as an unsupported architecture (ITMS-90087).`, evidence: limit(b.simulatorCode) });
+    if (b.debuggable || b.provisionedDevices)
+      out.push({
+        severity: "warning",
+        confidence: "certain",
+        message: `This is a ${b.debuggable ? "development" : "ad hoc"} build, not an App Store export: ${b.debuggable ? "it's signed with get-task-allow (a debugger can attach)" : "its provisioning profile lists test devices"}. App Store Connect won't accept this file.`,
+        evidence: [b.debuggable ?? b.provisionedDevices]
+      });
+    return out;
+  }
+};
+var AND_MAN_001 = {
+  id: "AND-MAN-001",
+  platform: "android",
+  title: "Manifest setting that stops install or upload",
+  guideline: "Android 12 behavior changes / Play Console upload checks",
+  storeCodes: ["Play Console: debuggable APK", "INSTALL_PARSE_FAILED_MANIFEST_MALFORMED"],
+  severity: "blocker",
+  confidence: "certain",
+  fix: "Add android:exported (true only for components other apps must start, such as the launcher activity) to every component with an intent filter. Remove android:debuggable: the build type sets it. Upload the release build.",
+  sourceUrl: "https://developer.android.com/about/versions/12/behavior-changes-12#exported",
+  lastVerified: VERIFIED_P11,
+  check(facts) {
+    const a = facts.android;
+    if (!a) return [];
+    const out = [];
+    const built = facts.inputKind !== "android-project";
+    const missing = (a.targetSdk ?? 0) >= 31 ? a.manifest.missingExported ?? [] : [];
+    if (missing.length)
+      out.push({
+        severity: "blocker",
+        confidence: "certain",
+        message: `${plural(missing.length, "component")} with an intent filter ${missing.length === 1 ? "doesn't" : "don't"} set android:exported (${names(missing.map((m) => m.split(".").pop()))}). From Android 12 (target 31) the app doesn't build or install without it.`,
+        evidence: limit(missing.map((m) => ({ file: a.manifestPath, detail: m })))
+      });
+    if (a.manifest.debuggable)
+      out.push({
+        severity: built ? "warning" : "blocker",
+        confidence: "certain",
+        message: built ? "This is a debug build (android:debuggable is true). Play Console doesn't accept debuggable builds: upload the release build." : 'The manifest sets android:debuggable="true", so release builds are debuggable too. Play Console rejects them.',
+        evidence: [{ file: a.manifestPath, detail: "android:debuggable = true" }]
+      });
+    return out;
+  }
+};
+var PAIR = { "armeabi-v7a": "arm64-v8a", armeabi: "arm64-v8a", x86: "x86_64" };
+var AND_64BIT_001 = {
+  id: "AND-64BIT-001",
+  platform: "android",
+  title: "32-bit native code without its 64-bit version",
+  guideline: "Play: 64-bit requirement",
+  storeCodes: ["Play Console: 64-bit requirement"],
+  severity: "blocker",
+  confidence: "certain",
+  fix: "Build native code for arm64-v8a (and x86_64 if you ship x86): add them to ndk.abiFilters, and update SDKs that only ship 32-bit .so files.",
+  sourceUrl: "https://developer.android.com/google/play/requirements/64-bit",
+  lastVerified: VERIFIED_P11,
+  check(facts) {
+    const a = facts.android;
+    if (!a || a.formFactor !== "phone") return [];
+    const abis = new Set(a.nativeLibs.map((l) => l.abi));
+    const lonely = [...abis].filter((x) => PAIR[x] && !abis.has(PAIR[x]));
+    if (!lonely.length) return [];
+    const sure = facts.inputKind === "aab";
+    return [{
+      severity: sure ? "blocker" : "warning",
+      confidence: sure ? "certain" : "likely",
+      message: `Native code ships for ${lonely.join(" and ")} without ${[...new Set(lonely.map((x) => PAIR[x]))].join(" and ")}. Google Play requires a 64-bit version of every 32-bit architecture${sure ? "" : " (ignore this if you upload separate APKs per architecture)"}.`,
+      evidence: limit(a.nativeLibs.filter((l) => lonely.includes(l.abi)).map((l) => ({ file: l.path, detail: l.abi })))
+    }];
+  }
+};
 var IOS_PERM_001 = {
   id: "IOS-PERM-001",
   platform: "apple",
@@ -17348,7 +17794,7 @@ function hasValue(v) {
 }
 var PLACEHOLDER = /\b(todo|tbd|fixme|lorem|ipsum|placeholder|test(ing)?|xxx+|asdf|foo|bar|description here|change me)\b/i;
 var VAR_ONLY = /^\s*\$\([A-Z0-9_]+\)\s*$/;
-var PURPOSE = /\b(to|so|for|when|while|lets?|allows?|enables?|helps?|in order|used|uses|use|so that|because|scan|share|save|upload|record|take|find|show|attach|connect|track|measure|verify)\b/i;
+var PURPOSE = /\b(to|so|for|when|while|lets?|allows?|enables?|helps?|in order|used|uses|use|so that|because|scan|share|save|upload|record|take|find|show|attach|connect|track|measure|verify|based on|get|see|view|play|import|export|add|choose|pick|select|detect|locate|nearby|recommend\w*|suggest\w*|personali[sz]\w*|send|receive|sync|unlock|search|explore|discover|navigate|remind\w*|identify|provide)\b/i;
 var GENERIC = /^(this app|the app|app|\$\(PRODUCT_NAME\)|we)\s+(needs?|requires?|wants?|would like|is requesting)\s+(to\s+)?(access|permission|use)(\s+(to|of))?(\s+(your|the))?\s+[\w\s]{0,20}\.?$/i;
 var IOS_PERM_002 = {
   id: "IOS-PERM-002",
@@ -17426,7 +17872,7 @@ var IOS_PRIV_001 = {
       out.push({
         severity: strong ? "blocker" : "warning",
         confidence: strong ? usesRequired.some((u) => u.origin === "code") ? "certain" : "likely" : "likely",
-        message: strong ? `No app-level PrivacyInfo.xcprivacy found, and the app uses required-reason APIs (${[...new Set(usesRequired.map((u) => u.key.replace("NSPrivacyAccessedAPICategory", "")))].join(", ")}). App Store Connect will reject the build.` : "No app-level PrivacyInfo.xcprivacy found. Apple expects every app to describe its data use; it becomes mandatory as soon as you use a required-reason API (UserDefaults counts).",
+        message: strong ? `No app-level PrivacyInfo.xcprivacy found, and the app uses required-reason APIs (${[...new Set(usesRequired.map((u) => u.key.replace("NSPrivacyAccessedAPICategory", "")))].join(", ")}). Apple doesn't accept builds that leave these undeclared (ITMS-91053).` : "No app-level PrivacyInfo.xcprivacy found. Apple expects every app to describe its data use; it becomes mandatory as soon as you use a required-reason API (UserDefaults counts).",
         evidence: limit(usesRequired.map((u) => u.evidence), 3)
       });
       return out;
@@ -18040,6 +18486,15 @@ var AND_PERM_001 = {
     for (const p of a.permissions) {
       const why = SENSITIVE[p];
       if (why) out.push({ severity: "warning", confidence: "certain", message: `${p.replace("android.permission.", "")}: ${why}`, evidence: [a.manifest.permissionEvidence?.[p] ?? { file: a.manifestPath, detail: p }] });
+    }
+    for (const s of a.manifest.boundServices ?? []) {
+      const vpn = /VPN/.test(s.permission);
+      out.push({
+        severity: "warning",
+        confidence: "certain",
+        message: vpn ? `${s.name.split(".").pop()} is a VPN service: only apps whose core feature is a VPN (or parental control, security\u2026) may use it, and Play needs the VPN service declaration.` : `${s.name.split(".").pop()} is an accessibility service: Play needs the AccessibilityService declaration, a prominent disclosure and consent in the app.`,
+        evidence: [{ file: a.manifestPath, detail: `${s.name} (${s.permission})` }]
+      });
     }
     return out;
   }
@@ -19048,6 +19503,7 @@ var AND_ACCT_001 = {
 };
 var BUILTIN_RULES = [
   SCAN_001,
+  SEC_001,
   IOS_PERM_001,
   IOS_PERM_002,
   IOS_PERM_003,
@@ -19067,6 +19523,10 @@ var BUILTIN_RULES = [
   IOS_IAP_001,
   IOS_BG_001,
   IOS_UGC_001,
+  IOS_PLIST_001,
+  IOS_ICON_001,
+  IOS_WEB_001,
+  IOS_BUILD_001,
   AND_SDK_001,
   AND_SDK_002,
   AND_FGS_001,
@@ -19078,6 +19538,8 @@ var BUILTIN_RULES = [
   AND_AI_001,
   AND_ACCT_001,
   AND_UGC_001,
+  AND_MAN_001,
+  AND_64BIT_001,
   MAC_SBX_001,
   MAC_SBX_002,
   MAC_SBX_003,
@@ -19230,7 +19692,7 @@ function loadBaseline(root) {
   const p = join13(root, BASELINE_FILE);
   if (!existsSync2(p)) return void 0;
   try {
-    const j = JSON.parse(readFileSync7(p, "utf8"));
+    const j = JSON.parse(readFileSync8(p, "utf8"));
     return j.version === 1 && Array.isArray(j.accepted) ? j : void 0;
   } catch {
     return void 0;
@@ -19285,7 +19747,7 @@ function toMarkdown(reports) {
     for (const x of r.findings) {
       const e = x.evidence[0];
       const where = e?.file ? `\`${e.file}${e.line ? `:${e.line}` : ""}\`` : "";
-      out.push(`| ${EMOJI[x.severity]} | [${x.ruleId}](${x.rule.sourceUrl}) | ${esc(x.message)}${x.confidence === "likely" ? " _(likely)_" : ""} | ${where} |`);
+      out.push(`| ${EMOJI[x.severity]} | [${x.ruleId}](${x.rule.sourceUrl}) | ${esc2(x.message)}${x.confidence === "likely" ? " _(likely)_" : ""} | ${where} |`);
     }
     out.push("");
     out.push("<details><summary>How to fix</summary>\n");
@@ -19293,19 +19755,19 @@ function toMarkdown(reports) {
     for (const x of r.findings) {
       if (seen.has(x.ruleId)) continue;
       seen.add(x.ruleId);
-      out.push(`- **${x.ruleId} \xB7 ${x.rule.title}** \u2014 ${esc(x.rule.fix)} (${x.rule.guideline})`);
+      out.push(`- **${x.ruleId} \xB7 ${x.rule.title}** \u2014 ${esc2(x.rule.fix)} (${x.rule.guideline})`);
     }
     out.push("\n</details>");
     if (r.accepted?.length) {
       out.push(`
 <details><summary>${r.accepted.length} accepted in .okayed/baseline.json (not scored)</summary>
 `);
-      for (const a of r.accepted) out.push(`- **${a.ruleId} \xB7 ${a.rule.title}** \u2014 ${esc(a.message)} _Reason: ${esc(a.acceptedReason)}${a.acceptedUntil ? `, until ${a.acceptedUntil}` : ""}_`);
+      for (const a of r.accepted) out.push(`- **${a.ruleId} \xB7 ${a.rule.title}** \u2014 ${esc2(a.message)} _Reason: ${esc2(a.acceptedReason)}${a.acceptedUntil ? `, until ${a.acceptedUntil}` : ""}_`);
       out.push("\n</details>");
     }
     if (f.notAudited.length) {
       out.push("\n<details><summary>Not audited</summary>\n");
-      for (const n of f.notAudited) out.push(`- ${esc(n)}`);
+      for (const n of f.notAudited) out.push(`- ${esc2(n)}`);
       out.push("\n</details>");
     }
   }
@@ -19313,7 +19775,7 @@ function toMarkdown(reports) {
   out.push("<sub>Okayed reduces rejection risk; it can't guarantee approval.</sub>");
   return out.join("\n");
 }
-function esc(s) {
+function esc2(s) {
   return s.replace(/\|/g, "\\|").replace(/\n/g, " ");
 }
 var LEVEL = { blocker: "error", warning: "warning", info: "note" };
@@ -19484,7 +19946,7 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  reports = rebaseEvidence(reports, relative2(workspace, target));
+  reports = rebaseEvidence(reports, relative3(workspace, target));
   const key = `${inputPath}${platform ? `:${platform}` : ""}`;
   const marker = `<!-- okayed-report:${key} -->`;
   let markdown = toMarkdown(reports).replace("<!-- okayed-report -->", marker);
@@ -19573,7 +20035,7 @@ function headSha() {
   const path = env("GITHUB_EVENT_PATH");
   if (!path) return void 0;
   try {
-    return JSON.parse(readFileSync8(path, "utf8")).pull_request?.head?.sha;
+    return JSON.parse(readFileSync9(path, "utf8")).pull_request?.head?.sha;
   } catch {
     return void 0;
   }
@@ -19582,7 +20044,7 @@ function pullRequestNumber() {
   const path = env("GITHUB_EVENT_PATH");
   if (!path) return void 0;
   try {
-    const ev2 = JSON.parse(readFileSync8(path, "utf8"));
+    const ev2 = JSON.parse(readFileSync9(path, "utf8"));
     return ev2.pull_request?.number ?? (ev2.issue?.pull_request ? ev2.issue.number : void 0);
   } catch {
     return void 0;

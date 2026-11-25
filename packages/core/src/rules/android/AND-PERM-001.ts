@@ -37,6 +37,17 @@ export const AND_PERM_001: Rule = {
       const why = SENSITIVE[p];
       if (why) out.push({ severity: "warning", confidence: "certain", message: `${p.replace("android.permission.", "")}: ${why}`, evidence: [a.manifest.permissionEvidence?.[p] ?? { file: a.manifestPath, detail: p }] });
     }
+    for (const s of a.manifest.boundServices ?? []) {
+      const vpn = /VPN/.test(s.permission);
+      out.push({
+        severity: "warning",
+        confidence: "certain",
+        message: vpn
+          ? `${s.name.split(".").pop()} is a VPN service: only apps whose core feature is a VPN (or parental control, security…) may use it, and Play needs the VPN service declaration.`
+          : `${s.name.split(".").pop()} is an accessibility service: Play needs the AccessibilityService declaration, a prominent disclosure and consent in the app.`,
+        evidence: [{ file: a.manifestPath, detail: `${s.name} (${s.permission})` }],
+      });
+    }
     return out;
   },
 };

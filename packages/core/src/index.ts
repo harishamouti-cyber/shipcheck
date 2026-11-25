@@ -28,6 +28,7 @@ export { planFixes, applyFixes, type FixAction, type FixPlan, type ManualStep } 
 export { SDK_SIGNATURES } from "./sdk-signatures.js";
 export { APPLE_LISTED_SDKS } from "./knowledge/apple-sdk-list.js";
 export { toText } from "./report/text.js";
+export { toJunit } from "./report/junit.js";
 export { toMarkdown } from "./report/markdown.js";
 export { toSarif } from "./report/sarif.js";
 export { toUploadPayload, type UploadMeta, type UploadPayload, type UploadResult } from "./report/upload.js";

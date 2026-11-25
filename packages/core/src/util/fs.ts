@@ -27,6 +27,8 @@ export type WalkOptions = {
   maxFiles?: number;
   /** Max file size to include, bytes. Default 2 MB. */
   maxSize?: number;
+  /** Also look inside asset catalogs (skipped by default: thousands of images). */
+  assets?: boolean;
 };
 
 /** Recursively list files under root (absolute paths), skipping vendor dirs. */
@@ -53,7 +55,7 @@ export function walk(root: string, opts: WalkOptions = {}): string[] {
         continue;
       }
       if (st.isDirectory()) {
-        if (skip.has(name) || name.endsWith(".xcassets")) continue;
+        if (skip.has(name) || (!opts.assets && name.endsWith(".xcassets"))) continue;
         stack.push(full);
       } else if (st.isFile()) {
         if (st.size > maxSize) continue;

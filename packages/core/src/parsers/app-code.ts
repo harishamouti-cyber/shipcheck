@@ -25,6 +25,7 @@ import {
   THIRD_PARTY_LOGIN_DEPS,
   type SignalPattern,
 } from "../knowledge/app-signals.js";
+import { findSecrets } from "../knowledge/secrets.js";
 import { SDK_SIGNATURES } from "../sdk-signatures.js";
 
 /** One searchable piece of text: a source file (with line numbers) or text pulled out of a binary. */
@@ -39,6 +40,9 @@ const STRING_EXTS = [".strings", ".xcstrings", ".storyboard", ".xib", ".arb"];
 const JS_EXTS = [".js", ".jsx", ".ts", ".tsx", ".mjs"];
 /** Folders in a React Native / Expo repo that are not the app's JS. */
 const JS_SKIP = new Set([...VENDOR_DIRS, "ios", "android", "web-build", "coverage", "__tests__", "__mocks__", "e2e", "scripts", "server", "backend", "functions", "supabase", "docs", ".storybook", "storybook"]);
+
+/** Android source sets that never ship: src/test, src/androidTest… */
+export const TEST_SRC = /\/src\/(?:test|androidTest|testFixtures|sharedTest)\w*\//;
 
 export type CodeSet = { files: string[]; searched: string[] };
 
@@ -55,7 +59,7 @@ export function collectAppCode(root: string, framework: Framework, native: { ios
     for (const f of walk(native.iosDir, { exts: STRING_EXTS, maxSize: 16 * 1024 * 1024 })) files.add(f);
   }
   for (const d of native.androidSrcDirs ?? []) {
-    for (const f of walk(d, { exts: [".kt", ".java"] })) files.add(f);
+    for (const f of walk(d, { exts: [".kt", ".java"] })) if (!TEST_SRC.test(f)) files.add(f);
     for (const f of walk(d, { exts: [".xml"] })) if (/\/res\/values[^/]*\/strings\.xml$/.test(f)) files.add(f);
   }
   if (framework === "flutter") {
@@ -86,7 +90,9 @@ export function readSources(root: string, files: string[]): TextSource[] {
   const out: TextSource[] = [];
   for (const f of files) {
     const text = readText(f);
-    if (text) out.push({ file: rel(root, f), text, lines: true, code: LANG_BY_EXT.some(([e]) => f.endsWith(e)) });
+    // A localized string's developer comment isn't shown to anyone: blank it, keeping positions.
+    const shown = text && /\.(?:swift|mm?)$/.test(f) ? text.replace(/\bcomment:\s*"(?:[^"\\\n]|\\.)*"/g, (c) => " ".repeat(c.length)) : text;
+    if (shown) out.push({ file: rel(root, f), text: shown, lines: true, code: LANG_BY_EXT.some(([e]) => f.endsWith(e)) });
   }
   return out;
 }
@@ -204,6 +210,7 @@ export function scanSignals(sources: TextSource[], deps: DetectedSdk[], opts: { 
   }
 
   return {
+    secrets: findSecrets(sources, !!opts.binary),
     signIn: find(SIGN_IN, 2),
     purchases,
     subscriptions: find(SUBSCRIPTION, 2),

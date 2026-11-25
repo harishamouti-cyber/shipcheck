@@ -1,6 +1,7 @@
 import { readdirSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { AppFacts, DetectedSdk, Evidence, Framework, NativeLib } from "../types.js";
+import { TEST_SRC } from "./app-code.js";
 import { exists, lineOf, readText, rel, walk } from "../util/fs.js";
 import { minLoadAlignment } from "../util/elf.js";
 import { readFileSync } from "node:fs";
@@ -70,9 +71,10 @@ export function parseAndroidProject(root: string, androidDir: string, framework:
   // ---- SDK levels
   const target = resolveSdkLevel(gradle, "targetSdk", catalog, props, rootGradle);
   const min = resolveSdkLevel(gradle, "minSdk", catalog, props, rootGradle);
+  const convention = target.value === undefined && !target.raw ? conventionSdkLevel(androidDir, "targetSdk", catalog) : undefined;
   const flutterDefault = /^flutter\./.test(target.raw ?? "") ? flutterSdkLevel(androidDir, "targetSdk") : undefined;
-  let targetSdk = target.value ?? flutterDefault ?? manifest.usesSdk?.targetSdk;
-  let targetSdkSource: Evidence | undefined = target.value || flutterDefault
+  let targetSdk = target.value ?? convention?.value ?? flutterDefault ?? manifest.usesSdk?.targetSdk;
+  let targetSdkSource: Evidence | undefined = convention ? { file: rel(root, convention.file), line: convention.line, detail: `targetSdk ${convention.value}` } : target.value || flutterDefault
     ? { ...where(target.index), detail: flutterDefault ? `${target.raw} (${flutterDefault} in the installed Flutter SDK)` : target.raw }
     : manifest.usesSdk?.targetSdk
       ? { file: rel(root, manifestPath), detail: "uses-sdk targetSdkVersion" }
@@ -106,7 +108,7 @@ export function parseAndroidProject(root: string, androidDir: string, framework:
   const billing = deps.find((d) => d.coord === "com.android.billingclient:billing" || d.coord === "com.android.billingclient:billing-ktx");
 
   // ---- sources
-  const sources = [moduleDir, ...localModules].flatMap((m) => walk(join(m, "src"), { exts: [".kt", ".java"] }));
+  const sources = [moduleDir, ...localModules].flatMap((m) => walk(join(m, "src"), { exts: [".kt", ".java"] })).filter((f) => !TEST_SRC.test(f));
   const startForegroundClasses: string[] = [];
   for (const f of sources) {
     const t = readText(f);
@@ -171,13 +173,18 @@ export function parseAndroidProject(root: string, androidDir: string, framework:
 const APP_PLUGIN = /(com\.android\.application|plugins\.android\.application|android\.application)/;
 
 /** True when a Gradle file applies the Android application plugin (ignoring `apply false` declarations). */
+const BUILD_LOGIC = /^(?:buildSrc|build-?(?:logic|plugins?|conventions?|tools?)|gradle-?plugins?|convention(?:-plugins?)?|plugins?)$/i;
+
 export function isAppModule(dir: string): boolean {
+  if (BUILD_LOGIC.test(basename(dir))) return false; // defines plugins, isn't an app
   for (const f of ["build.gradle.kts", "build.gradle"]) {
     const t = readText(join(dir, f));
     if (!t) continue;
     for (const line of t.split("\n")) {
       if (APP_PLUGIN.test(line) && !/apply\s*\(?\s*false/.test(line) && !/^\s*\/\//.test(line)) return true;
     }
+    // A convention plugin can apply com.android.application; only an app has an applicationId.
+    if (/^\s*applicationId\s*(?:=|\(|\s)\s*["']/m.test(t) && /\bandroid\s*\{|\bandroidComponents\b/.test(t)) return true;
   }
   return false;
 }
@@ -191,7 +198,10 @@ export function findAppModules(androidDir: string): string[] {
   for (const name of safeList(androidDir)) {
     if (!name.startsWith(".") && name !== "build" && name !== "gradle") dirs.add(join(androidDir, name));
   }
-  const apps = [...dirs].filter((d) => isDir(d) && isAppModule(d));
+  let apps = [...dirs].filter((d) => isDir(d) && isAppModule(d));
+  // Sample and test apps beside the real one aren't what ships.
+  const real = apps.filter((d) => !/(?:^|[/_-])(?:demos?|samples?|examples?|playground|catalog|benchmarks?|\w*tests?)(?=$|[/_-])/i.test(rel(androidDir, d)));
+  if (real.length) apps = real;
   apps.sort((a, b) => (basename(a) === "app" ? -1 : basename(b) === "app" ? 1 : a.localeCompare(b)));
   return apps;
 }
@@ -285,6 +295,38 @@ function readGradleProps(androidDir: string): Record<string, string> {
     if (m) out[m[1]!] = m[2]!;
   }
   return out;
+}
+
+/**
+ * targetSdk set by the project's own Gradle plugin (buildSrc, build-logic…), following one named constant or a
+ * version-catalog entry. Plugins for tests, benchmarks and samples are ignored; undefined when plugins disagree.
+ */
+export function conventionSdkLevel(androidDir: string, name: "targetSdk" | "minSdk", catalog: Catalog): { value: number; file: string; line?: number } | undefined {
+  const files = safeList(androidDir)
+    .filter((d) => BUILD_LOGIC.test(d) && isDir(join(androidDir, d)))
+    .flatMap((d) => walk(join(androidDir, d), { exts: [".kt", ".kts", ".gradle", ".java"], skipDirs: new Set(["build", ".gradle", ".git"]) }));
+  const texts = files.map((f) => ({ file: f, text: readText(f) ?? "" }));
+  const found: { value: number; file: string; line?: number }[] = [];
+  for (const { file, text } of texts) {
+    if (/test|benchmark|baselineprofile|sample|lint/i.test(basename(file))) continue;
+    for (const m of text.matchAll(new RegExp(`\\b${name}(?:Version)?\\s*(?:=|\\(|\\.set\\()\\s*([^\\n)}]+)`, "g"))) {
+      const raw = m[1]!.trim();
+      let value = /^\d+$/.test(raw) ? +raw : undefined;
+      const lib = raw.match(/libs\.versions\.([\w.]+?)\.get|findVersion\(\s*"([\w.-]+)"/);
+      if (value === undefined && lib) {
+        const want = normAlias((lib[1] ?? lib[2])!);
+        const key = Object.keys(catalog.versions).find((k) => normAlias(k) === want);
+        if (key) value = parseInt(catalog.versions[key]!, 10);
+      }
+      const ident = raw.match(/^(?:\w+\.)*([A-Za-z_]\w*)$/)?.[1];
+      if (value === undefined && ident) {
+        const all = new Set(texts.flatMap((t) => [...t.text.matchAll(new RegExp(`\\b${ident}\\b\\s*(?::\\s*Int\\s*)?=\\s*(\\d+)\\b`, "g"))].map((x) => +x[1]!)));
+        if (all.size === 1) value = [...all][0];
+      }
+      if (value !== undefined && Number.isFinite(value)) found.push({ value, file, line: lineOf(text, m.index) });
+    }
+  }
+  return new Set(found.map((f) => f.value)).size === 1 ? found[0] : undefined;
 }
 
 /** `flutter.targetSdkVersion` is the installed Flutter SDK's default: read it there instead of guessing. */

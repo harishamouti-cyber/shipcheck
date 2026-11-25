@@ -17,3 +17,15 @@ npx okayed init                 # add the GitHub Action to your repo
 Run `npx okayed --rules` for the full rule list, and `npx okayed --help` for options.
 
 > Okayed reduces rejection risk. It can't guarantee approval.
+
+### For AI coding tools (Claude Code, Cursor, Windsurf…)
+
+Okayed is also an MCP server, so your AI assistant can check the app, look up a rule and apply the safe fixes.
+It runs on your machine and uploads nothing.
+
+```bash
+claude mcp add okayed -- npx -y okayed mcp
+```
+
+Other tools: add `{ "mcpServers": { "okayed": { "command": "npx", "args": ["-y", "okayed", "mcp"] } } }` to their MCP settings.
+`npx okayed rules ITMS-90717` looks a rule up by ID, store error code, guideline or words.

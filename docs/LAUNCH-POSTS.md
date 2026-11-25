@@ -11,7 +11,7 @@ Links: npm `okayed` · github.com/useokayed/action · demo PR: github.com/useoka
 I kept losing days to App Store rejections for things a script could have caught: a missing camera permission text,
 an undeclared privacy-manifest API, Sparkle left in a Mac App Store build, a Play foreground service without its type.
 
-Okayed reads your project or the built app (.ipa, .apk, .aab, Mac .app/.pkg) and checks it against 43 rules from the
+Okayed reads your project or the built app (.ipa, .apk, .aab, Mac .app/.pkg) and checks it against 50 rules from the
 App Review Guidelines and Google Play policy. Plain code decides every pass/fail; each finding shows the file and line,
 says "certain" or "likely", and links the exact Apple or Google rule. It parses binaries and code signatures itself,
 so it runs on Linux CI with no Mac.
@@ -41,7 +41,7 @@ Read each subreddit's self-promotion rules before posting.
 ## Product Hunt
 
 **Tagline (60 chars):** Catch App Store & Google Play rejections before you submit
-**Description:** Okayed checks your iOS, macOS and Android app against 43 App Review and Play policy rules, from your
+**Description:** Okayed checks your iOS, macOS and Android app against 50 App Review and Play policy rules, from your
 project or the built app. Every finding shows the file, the line and the official rule. Free CLI and GitHub Action;
 auto-fixes the safe stuff; agencies get client-ready reports.
 **First comment:** the story from the Show HN post, plus what's next (dashboard, store-declaration checks, alerts).
