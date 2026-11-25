@@ -18994,7 +18994,7 @@ var policy_default = {
     minSdkSourceUrl: "https://developer.apple.com/news/upcoming-requirements/?id=04282026a"
   }
 };
-var VERSION = "0.1.0";
+var VERSION = "0.2.0";
 var DEFAULT_POLICY = policy_default;
 var NO_DECLARATION = {
   app_store: "App Store privacy label wasn't compared (IOS-PRIV-005): add .okayed/app-privacy.json, or add the label in the dashboard.",

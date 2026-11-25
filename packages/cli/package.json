@@ -1,6 +1,6 @@
 {
   "name": "okayed",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Catch App Store, Mac App Store and Google Play rejections before you submit. Reads your project or built app (iOS, macOS, Android), runs in CI, fixes what's safe.",
   "license": "MIT",
   "type": "module",
