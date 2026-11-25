@@ -14,7 +14,7 @@ What's in it today:
 | From | Test data |
 |---|---|
 | Phase 3 | Broken Demo, Broken Android Demo (CLI uploads) |
-| Phase 5 | 2 scan outcomes. The landing page shows "Caught 1 of the last 2" from these. |
+| Phase 5 | 2 scan outcomes. The landing page hides its accuracy line until 20 results exist, so these don't show. |
 | Phase 6 | Receipts Demo (Phase 6), Run Tracker (Phase 6), one store declaration each |
 | Phase 8 | com.example.storybook (2 Flutter .aab uploads) |
 | Phase 9 | org.p0deje.Maccy (4 Mac uploads), dev.zed.Zed (1 browser scan) |

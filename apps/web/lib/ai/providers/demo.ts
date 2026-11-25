@@ -344,6 +344,16 @@ const EXPLAIN: Record<string, Template> = {
     code: { language: "bash", fileHint: "Terminal", snippet: "codesign --verify --deep --strict --verbose=2 MyApp.app\ncodesign -dvv MyApp.app/Contents/Frameworks/Vendor.framework" },
     caveats: "A development build scanned by mistake looks ad-hoc signed; scan the exported build.",
   },
+  "SCAN-001": {
+    summary: "Okayed couldn't read part of the project, so this result is incomplete.",
+    why: "Rules that need the missing part couldn't run. A high score here doesn't mean the app was fully checked.",
+    steps: [
+      "Scan the folder that contains the .xcodeproj or the Gradle settings file.",
+      "Or scan the built app (.ipa, .apk, .aab, .app or .pkg): it always contains the final values.",
+    ],
+    code: { language: "bash", fileHint: "Terminal", snippet: "npx okayed ./build/App.ipa" },
+    caveats: "If the project builds fine but Okayed still can't read it, please report it.",
+  },
   "MAC-LOGIN-001": {
     summary: "The app can start at login without using SMAppService or without asking the user.",
     why: "Guideline 2.4.5(iii): Mac App Store apps may not auto-launch or run code at login without consent.",

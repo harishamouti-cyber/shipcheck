@@ -4,6 +4,9 @@ import { explainFinding, getQuota } from "@/lib/ai/service";
 import { aiErrorResponse, json, supabaseRpc } from "@/lib/ai/http";
 import type { FindingRow } from "@/lib/data";
 
+/** Seconds a hosted function may run (AI answers can take a while). */
+export const maxDuration = 60;
+
 /** POST { findingId } → a plain-English explanation and code fix for one finding. */
 export async function POST(request: Request) {
   const { supabase, user } = await getUser();

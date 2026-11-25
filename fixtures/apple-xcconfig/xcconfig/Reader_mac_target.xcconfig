@@ -1,0 +1,4 @@
+#include "./common/mac_common.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = $(ORGANIZATION_IDENTIFIER).reader.mac
+CODE_SIGN_ENTITLEMENTS = Mac/Reader.entitlements
+ENABLE_HARDENED_RUNTIME = YES

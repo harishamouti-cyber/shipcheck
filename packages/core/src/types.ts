@@ -288,6 +288,8 @@ export type AppFacts = {
     manifestPath?: string;
     targetSdk?: number;
     targetSdkSource?: Evidence;
+    /** targetSdk is `flutter.targetSdkVersion` and no Flutter SDK was found to read it from. */
+    targetSdkFromFlutter?: boolean;
     minSdk?: number;
     formFactor: "phone" | "wear" | "tv" | "auto" | "xr";
     permissions: string[];

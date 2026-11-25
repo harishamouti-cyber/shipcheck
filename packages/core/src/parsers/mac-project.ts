@@ -165,5 +165,12 @@ export function macProjectFacts(args: {
   return { macos, entitlements: mainEnts };
 }
 
+/** Signs that a Mac project ships outside the Mac App Store, when nobody told us. */
+export function looksDirect(m: MacFacts): string | undefined {
+  if (m.distributionSource !== "default" || (m.sandboxEnabled && !m.autoUpdaters.length)) return undefined;
+  const why = [m.autoUpdaters.length && m.autoUpdaters[0]!.name, m.installOutsideContainer.some((u) => u.key === "privileged-helper") && "a privileged helper", m.hardenedRuntime && "Hardened Runtime"].filter(Boolean);
+  return why.length ? `This Mac app looks like a direct download (${[!m.sandboxEnabled && "no App Sandbox", ...why].filter(Boolean).join(", ")}), but it was checked against Mac App Store rules. If you ship it yourself, run with --outside-store (or set "distribution": "direct" in .okayed/config.json).` : undefined;
+}
+
 /** What a project scan can't tell about a Developer ID build. */
 export const DIRECT_PROJECT_NOTE = "Developer ID certificate, secure timestamp and notarization are set when you export, so they weren't checked here. Scan the exported .app (or its .zip / .pkg) too.";

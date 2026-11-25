@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { AppFacts, DetectedSdk, Evidence, Framework, MacDistribution, PrivacyManifest } from "../types.js";
-import { DIRECT_PROJECT_NOTE, macProjectFacts } from "./mac-project.js";
+import { DIRECT_PROJECT_NOTE, looksDirect, macProjectFacts } from "./mac-project.js";
 import { exists, lineOf, readText, rel, walk } from "../util/fs.js";
 import { parsePlist, plistKeyLine } from "../util/plist.js";
 import { IOS_PROTECTED_RESOURCES, IOS_RESOURCE_HINTS } from "../knowledge/ios-resources.js";
@@ -10,7 +10,7 @@ import { REQUIRED_REASON_CATEGORIES } from "../knowledge/required-reason.js";
 import { findSignatureByNpm, findSignatureByPod, findSignatureByPub, findSignatureBySpm } from "../sdk-signatures.js";
 import { scanSources } from "./scan-code.js";
 import { readAppleListing, readAppleReviewInfo } from "./listing.js";
-import { mainTargetSettings } from "./pbxproj.js";
+import { mainAppTarget, mainTargetSettings, outOfScope } from "./pbxproj.js";
 
 const SOURCE_EXTS = [".swift", ".m", ".mm", ".h", ".c", ".cpp"];
 const NON_APP_TARGET = /(Tests?|UITests|Extension|Widget|Watch|Intents|Clip|NotificationService|Share|Keyboard)(\b|\/|$)/i;
@@ -26,9 +26,16 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
   if (!pbx) notAudited.push("No .xcodeproj found: build settings (bundle id, generated Info.plist keys) were not read.");
 
   // ---- Info.plist (file + INFOPLIST_KEY_* build settings for generated plists)
+  // The project's app target decides (its INFOPLIST_FILE); guessing by folder is the fallback for unusual projects.
+  const platform = opts.as ?? (pbx?.match(/SDKROOT = (\w+);/)?.[1] === "macosx" ? "macos" : "ios");
+  const mainTarget = pbx ? mainAppTarget(pbx, iosDir, platform, opts.distribution) : undefined;
+  const skip = pbx && mainTarget ? outOfScope(pbx, iosDir, platform) : () => false;
+  const inScope = (abs: string) => !skip(rel(iosDir, abs));
   const plists = walk(iosDir, { exts: ["Info.plist"] }).filter((p) => basename(p) === "Info.plist");
   const appPlists = plists.filter((p) => !NON_APP_TARGET.test(rel(iosDir, p)));
-  const chosen = pickMainPlist(appPlists.length ? appPlists : plists);
+  const declared = mainTarget?.resolve(mainTarget.settings.INFOPLIST_FILE)?.replace(/^\$[({](?:SRCROOT|PROJECT_DIR)[)}]\/?/, "").replace(/^\.\//, "");
+  const declaredAbs = declared && !/\$[({]/.test(declared) ? join(iosDir, declared) : undefined;
+  const chosen = declaredAbs && exists(declaredAbs) ? declaredAbs : mainTarget && !declared && mainTarget.settings.GENERATE_INFOPLIST_FILE ? undefined : pickMainPlist(appPlists.length ? appPlists : plists);
   let infoPlist: Record<string, unknown> = {};
   const infoPlistKeyEvidence: Record<string, Evidence> = {};
   if (chosen) {
@@ -40,7 +47,7 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
     }
   }
   // Build settings of the main app target (not extensions/tests), with xcconfig variables resolved.
-  const target = pbx ? mainTargetSettings(pbx, iosDir, chosen ? rel(iosDir, chosen) : undefined) : undefined;
+  const target = mainTarget ?? (pbx ? mainTargetSettings(pbx, iosDir, chosen ? rel(iosDir, chosen) : undefined) : undefined);
   if (target) {
     for (const [k, v] of Object.entries(target.settings)) {
       const key = k.match(/^INFOPLIST_KEY_(\w+)$/)?.[1];
@@ -66,7 +73,7 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
   // ---- privacy manifests (app-owned)
   const syncedGroups = !!pbx?.includes("PBXFileSystemSynchronizedRootGroup");
   const privacyManifests = walk(iosDir, { exts: [".xcprivacy"] })
-    .filter((p) => !NON_APP_TARGET.test(rel(iosDir, p)))
+    .filter((p) => !NON_APP_TARGET.test(rel(iosDir, p)) && inScope(p))
     .map((p) => {
       const raw = readText(p) ?? "";
       const data = (parsePlist(Buffer.from(raw)) ?? {}) as PrivacyManifest;
@@ -93,7 +100,7 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
   }
 
   // ---- code usage
-  const sources = walk(iosDir, { exts: SOURCE_EXTS });
+  const sources = walk(iosDir, { exts: SOURCE_EXTS }).filter(inScope);
   const usesProtectedResources = scanSources(root, sources, IOS_PROTECTED_RESOURCES.map((r) => ({ key: r.id, patterns: r.patterns })));
   const usesRequiredReasonApis = scanSources(root, sources, REQUIRED_REASON_CATEGORIES.map((c) => ({ key: c.key, patterns: c.patterns })));
 
@@ -109,7 +116,7 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
 
   // App code in the framework's own language (Dart for Flutter, JS/TS for React Native / Expo) plus UI strings.
   const code = collectAppCode(root, framework, { iosDir });
-  const texts = readSources(root, code.files);
+  const texts = readSources(root, code.files.filter((f) => !f.startsWith(iosDir) || inScope(f)));
   const crossTexts = texts.filter((t) => /\.(dart|[jt]sx?|mjs)$/.test(t.file));
   if (crossTexts.length) {
     for (const u of scanPatterns(crossTexts, Object.entries(IOS_RESOURCE_HINTS).map(([key, h]) => ({ key, patterns: h.crossPatterns })), "plugin")) {
@@ -135,6 +142,8 @@ export function parseIosProject(root: string, iosDir: string, framework: Framewo
     : undefined;
   if (mac) entitlements = mac.entitlements;
   if (mac?.macos.distribution === "direct") notAudited.push(DIRECT_PROJECT_NOTE);
+  const hint = mac ? looksDirect(mac.macos) : undefined;
+  if (hint) notAudited.unshift(hint);
   if (mac?.macos.catalyst) notAudited.push("This is the Mac Catalyst build of an iPad app target; Mac App Store rules were run on its Mac settings (`[sdk=macosx*]` overrides).");
 
   return {

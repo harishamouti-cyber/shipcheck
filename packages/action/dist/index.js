@@ -10904,7 +10904,7 @@ var require_bplistParser = __commonJS({
 
 // src/index.ts
 import { appendFileSync, readFileSync as readFileSync8, writeFileSync as writeFileSync2 } from "fs";
-import { join as join13, relative as relative2, resolve as resolve2 } from "path";
+import { join as join14, relative as relative2, resolve as resolve2 } from "path";
 
 // ../core/dist/index.js
 var import_plist = __toESM(require_plist(), 1);
@@ -10913,8 +10913,8 @@ import { readdirSync as readdirSync6, statSync as statSync5 } from "fs";
 import { join as join2 } from "path";
 import { readdirSync, statSync, readFileSync, existsSync } from "fs";
 import { join, relative, sep } from "path";
-import { join as join11, resolve } from "path";
-import { dirname as dirname3 } from "path";
+import { join as join12, resolve } from "path";
+import { dirname as dirname4 } from "path";
 import { readFileSync as readFileSync2 } from "fs";
 import { constants, inflateRawSync } from "zlib";
 import { closeSync, lstatSync, openSync, readFileSync as readFileSync3, readSync, readdirSync as readdirSync2, readlinkSync } from "fs";
@@ -12543,18 +12543,18 @@ var XMLParser = class {
 };
 
 // ../core/dist/index.js
-import { join as join6 } from "path";
-import { basename as basename2 } from "path";
-import { readdirSync as readdirSync4, statSync as statSync3 } from "fs";
-import { basename as basename3, dirname, join as join8 } from "path";
-import { readdirSync as readdirSync3, statSync as statSync2 } from "fs";
 import { join as join7 } from "path";
+import { basename as basename2, dirname, join as join6 } from "path";
+import { readdirSync as readdirSync4, statSync as statSync3 } from "fs";
+import { basename as basename3, dirname as dirname2, join as join9 } from "path";
+import { readdirSync as readdirSync3, statSync as statSync2 } from "fs";
+import { join as join8 } from "path";
 import { readdirSync as readdirSync5, statSync as statSync4 } from "fs";
-import { basename as basename4, dirname as dirname2, join as join9 } from "path";
+import { basename as basename4, dirname as dirname3, join as join10 } from "path";
 import { readFileSync as readFileSync6 } from "fs";
-import { join as join10 } from "path";
+import { join as join11 } from "path";
 import { existsSync as existsSync2, mkdirSync, readFileSync as readFileSync7, writeFileSync } from "fs";
-import { dirname as dirname4, join as join12 } from "path";
+import { dirname as dirname5, join as join13 } from "path";
 var import_plist2 = __toESM(require_plist(), 1);
 import { basename as basename6 } from "path";
 var BUILT_INPUT_KINDS = ["ipa", "apk", "aab", "mac-app", "pkg"];
@@ -15024,6 +15024,12 @@ function parsePkg(path, opts = {}) {
   if (apps.length > 1) notAudited.push(`The package installs ${apps.length} apps; only ${apps[0]} was checked.`);
   return [parseMacApp(fs, apps[0], { root: path, inputKind: "pkg", distribution: opts.distribution, notAudited, installer })];
 }
+function baseConfigName(body) {
+  const rel2 = body.match(/baseConfigurationReferenceRelativePath = ("(?:[^"\\]|\\.)*"|[^;]+);/)?.[1];
+  if (rel2) return basename2(rel2.replace(/^"|"$/g, "").trim());
+  const named = body.match(/baseConfigurationReference = \w+ \/\* (.+?) \*\//)?.[1];
+  return named ? basename2(named) : void 0;
+}
 function parseBuildConfigs(pbx) {
   const out = [];
   let from = 0;
@@ -15033,7 +15039,7 @@ function parseBuildConfigs(pbx) {
     const bsKey = pbx.indexOf("buildSettings = {", at);
     if (bsKey < 0) break;
     const header = pbx.slice(at, bsKey);
-    const baseConfigFile = header.match(/baseConfigurationReference = \w+ \/\* (.+?) \*\//)?.[1];
+    const baseConfigFile = baseConfigName(header);
     let depth = 0;
     let i = bsKey + "buildSettings = ".length;
     const start = i;
@@ -15072,17 +15078,28 @@ function parseBuildConfigs(pbx) {
   }
   return out;
 }
+function readXcconfig(file, seen = /* @__PURE__ */ new Set()) {
+  if (seen.has(file)) return {};
+  seen.add(file);
+  const vars = {};
+  for (const line of (readText(file) ?? "").split("\n")) {
+    const inc = line.match(/^\s*#include\??\s+"([^"]+)"/);
+    if (inc) {
+      Object.assign(vars, readXcconfig(join6(dirname(file), inc[1]), seen));
+      continue;
+    }
+    const l = line.replace(/(^|\s)\/\/.*$/, "").trim();
+    const m = l.match(/^([A-Za-z0-9_]+)(\[[^\]]*\])?\s*=\s*(.*)$/);
+    if (!m) continue;
+    const key = m[1] + (m[2] && /sdk=macosx/.test(m[2]) ? "[sdk=macosx*]" : "");
+    if (m[2] && !key.includes("[")) continue;
+    vars[key] = m[3].trim().replace(/;+$/, "").trim();
+  }
+  return vars;
+}
 function readXcconfigs(dir) {
   const out = /* @__PURE__ */ new Map();
-  for (const f of walk(dir, { exts: [".xcconfig", ".xcconfig.template"] })) {
-    const vars = {};
-    for (const line of (readText(f) ?? "").split("\n")) {
-      const l = line.replace(/\/\/.*$/, "").trim();
-      const m = l.match(/^([A-Za-z0-9_]+)(?:\[[^\]]*\])?\s*=\s*(.*)$/);
-      if (m) vars[m[1]] = m[2].trim();
-    }
-    out.set(basename2(f), vars);
-  }
+  for (const f of walk(dir, { exts: [".xcconfig", ".xcconfig.template"] })) out.set(basename2(f), readXcconfig(f));
   return out;
 }
 var NON_APP_BUNDLE = /(tests?|uitests|extension|widget|watch|intents|clip|notification|share|keyboard|action)(\b|$)/i;
@@ -15174,12 +15191,16 @@ function parseTargets(pbx, iosDir) {
     const cfgs = ids.map((id) => objs.get(id) ?? "").filter(Boolean);
     const release = cfgs.find((c2) => /\bname = "?Release"?;/.test(c2)) ?? cfgs[0];
     if (!release) return void 0;
-    const base = release.match(/baseConfigurationReference = \w+ \/\* (.+?) \*\//)?.[1];
+    const base = baseConfigName(release);
     return { settings: settingsOf(release), base };
   };
   const projectBody = [...objs.values()].find((b) => /\bisa = PBXProject;/.test(b));
   const project = configsOf(projectBody?.match(/buildConfigurationList = ([0-9A-Fa-f]{24})/)?.[1]);
   const xc = (file) => file ? xcconfigs.get(file) ?? xcconfigs.get(file + ".template") : void 0;
+  const anyXcconfig = (key) => {
+    for (const vars of xcconfigs.values()) if (vars[key] !== void 0) return vars[key];
+    return void 0;
+  };
   const out = [];
   for (const [id, body] of objs) {
     if (!/\bisa = PBXNativeTarget;/.test(body)) continue;
@@ -15189,13 +15210,73 @@ function parseTargets(pbx, iosDir) {
       if (value === void 0) return void 0;
       let v = value;
       for (let pass = 0; pass < 5 && /\$[({]/.test(v); pass++) {
-        v = v.replace(/\$[({]([A-Za-z0-9_]+)(?::[^)}]*)?[)}]/g, (whole, key) => key === "inherited" ? "" : key === "TARGET_NAME" || key === "PRODUCT_NAME" && !settings.PRODUCT_NAME ? field(body, "name") ?? whole : settings[key] ?? whole);
+        v = v.replace(/\$[({]([A-Za-z0-9_]+)(?::[^)}]*)?[)}]/g, (whole, key) => key === "inherited" ? "" : key === "TARGET_NAME" || key === "PRODUCT_NAME" && !settings.PRODUCT_NAME ? field(body, "name") ?? whole : settings[key] ?? anyXcconfig(key) ?? whole);
       }
       return v.trim();
     };
     out.push({ id, name: field(body, "name") ?? id, productType: field(body, "productType") ?? "", settings, resolve: resolve22 });
   }
   return out;
+}
+var APP_TYPE = "com.apple.product-type.application";
+var TEST_TYPE = /bundle\.(?:unit-test|ui-testing)/;
+function buildsForIos(t) {
+  const sdk = t.resolve(t.settings.SDKROOT) ?? "";
+  const supported = t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "";
+  if (sdk === "iphoneos" || /\biphoneos\b/.test(supported)) return true;
+  return !sdk && !supported;
+}
+function buildsForMac(t) {
+  const sdk = t.resolve(t.settings.SDKROOT) ?? "";
+  return sdk === "macosx" || /\bmacosx\b/.test(t.resolve(t.settings.SUPPORTED_PLATFORMS) ?? "") || /^YES$/i.test(t.resolve(t.settings.SUPPORTS_MACCATALYST) ?? "");
+}
+function mainAppTarget(pbx, dir, platform, distribution) {
+  const apps = parseTargets(pbx, dir).filter((t) => t.productType === APP_TYPE && (platform === "macos" ? buildsForMac(t) : buildsForIos(t)));
+  const store = (t) => /app.?store|\bmas\b/i.test(t.name);
+  const id = (t) => t.resolve(t.settings.PRODUCT_BUNDLE_IDENTIFIER) ?? "";
+  return [...apps].sort((a, b) => {
+    if (platform === "macos" && store(a) !== store(b)) return store(a) === (distribution !== "direct") ? -1 : 1;
+    return id(a).length - id(b).length || a.name.length - b.name.length;
+  })[0];
+}
+function groupPaths(objs) {
+  const parent = /* @__PURE__ */ new Map();
+  const ids = (body, field) => body.match(new RegExp(`\\b${field} = \\(([^)]*)\\)`))?.[1]?.match(/[0-9A-Fa-f]{24}/g) ?? [];
+  for (const [id, b] of objs) if (/isa = PBX(?:Group|VariantGroup);/.test(b)) for (const c2 of ids(b, "children")) parent.set(c2, id);
+  const pathOf = (id) => {
+    const b = objs.get(id) ?? "";
+    const own = b.match(/\bpath = ("(?:[^"\\]|\\.)*"|[^;]+);/)?.[1]?.replace(/^"|"$/g, "") ?? "";
+    const tree = b.match(/sourceTree = ("[^"]*"|\w+);/)?.[1]?.replace(/"/g, "");
+    const up = parent.get(id);
+    const base = tree === "SOURCE_ROOT" || !up ? "" : pathOf(up);
+    return [base, own].filter(Boolean).join("/");
+  };
+  const out = /* @__PURE__ */ new Map();
+  for (const id of objs.keys()) out.set(id, pathOf(id));
+  return out;
+}
+function outOfScope(pbx, dir, platform) {
+  const objs = pbxObjects(pbx);
+  const paths = groupPaths(objs);
+  const keepFiles = /* @__PURE__ */ new Set(), dropFiles = /* @__PURE__ */ new Set(), keepDirs = [], dropDirs = [];
+  for (const t of parseTargets(pbx, dir)) {
+    const body = objs.get(t.id) ?? "";
+    const inScope = !TEST_TYPE.test(t.productType) && (platform === "macos" ? buildsForMac(t) : buildsForIos(t));
+    const groups = body.match(/fileSystemSynchronizedGroups = \(([^)]*)\)/)?.[1]?.match(/[0-9A-Fa-f]{24}/g) ?? [];
+    for (const g of groups) (inScope ? keepDirs : dropDirs).push(`${paths.get(g) ?? ""}/`);
+    const phases = body.match(/buildPhases = \(([^)]*)\)/)?.[1]?.match(/[0-9A-Fa-f]{24}/g) ?? [];
+    for (const ph of phases) {
+      const pb = objs.get(ph) ?? "";
+      if (!/isa = PBXSourcesBuildPhase;/.test(pb)) continue;
+      for (const bf of pb.match(/files = \(([^)]*)\)/)?.[1]?.match(/[0-9A-Fa-f]{24}/g) ?? []) {
+        const ref = (objs.get(bf) ?? "").match(/fileRef = ([0-9A-Fa-f]{24})/)?.[1];
+        const p = ref ? paths.get(ref) : void 0;
+        if (p) (inScope ? keepFiles : dropFiles).add(p);
+      }
+    }
+  }
+  const under = (p, dirs) => dirs.some((d) => d.length > 1 && p.startsWith(d));
+  return (p) => !keepFiles.has(p) && !under(p, keepDirs) && (dropFiles.has(p) || under(p, dropDirs));
 }
 var ROLE_BY_TYPE = {
   "com.apple.product-type.application": "helper-app",
@@ -15261,7 +15342,7 @@ function macProjectFacts(args) {
     else if (role === "helper-app" && /launcher|login.?(item|helper)|autostart/i.test(`${t.name} ${t.settings.PRODUCT_BUNDLE_IDENTIFIER ?? ""}`)) role = "login-item";
     const executable = role !== "framework";
     const entFile = t.resolve(t.settings.CODE_SIGN_ENTITLEMENTS)?.replace(/^\$[({]SRCROOT[)}]\/?/, "").replace(/^\.\//, "");
-    const entAbs = entFile ? join6(iosDir, entFile) : void 0;
+    const entAbs = entFile ? join7(iosDir, entFile) : void 0;
     const entText = entAbs && exists(entAbs) ? readText(entAbs) : void 0;
     const fromFile = entText && parsePlist(Buffer.from(entText)) || {};
     const fromSettings = entitlementsFromBuildSettings(t.settings, t.resolve);
@@ -15294,7 +15375,7 @@ function macProjectFacts(args) {
     const key = u.plistKeys.find((k) => k in args.infoPlist);
     if (key) sig.autoUpdaters.push({ id: u.id, name: u.name, via: "config", evidence: { file: args.infoPlistPath, detail: `Info.plist ${key}` } });
   }
-  const cart = readText(join6(iosDir, "Cartfile.resolved")) ?? readText(join6(root, "Cartfile.resolved"));
+  const cart = readText(join7(iosDir, "Cartfile.resolved")) ?? readText(join7(root, "Cartfile.resolved"));
   const cartHit = cart?.match(/^github "sparkle-project\/Sparkle".*$/m);
   if (cartHit) sig.autoUpdaters.unshift({ id: "sparkle", name: "Sparkle", via: "dependency", evidence: { file: "Cartfile.resolved", line: lineOf(cart, cartHit.index), detail: cartHit[0] } });
   for (const d of args.linkedSdks) {
@@ -15322,6 +15403,11 @@ function macProjectFacts(args) {
     screenshots: readScreenshots(root, [iosDir, root])
   };
   return { macos, entitlements: mainEnts };
+}
+function looksDirect(m) {
+  if (m.distributionSource !== "default" || m.sandboxEnabled && !m.autoUpdaters.length) return void 0;
+  const why = [m.autoUpdaters.length && m.autoUpdaters[0].name, m.installOutsideContainer.some((u) => u.key === "privileged-helper") && "a privileged helper", m.hardenedRuntime && "Hardened Runtime"].filter(Boolean);
+  return why.length ? `This Mac app looks like a direct download (${[!m.sandboxEnabled && "no App Sandbox", ...why].filter(Boolean).join(", ")}), but it was checked against Mac App Store rules. If you ship it yourself, run with --outside-store (or set "distribution": "direct" in .okayed/config.json).` : void 0;
 }
 var DIRECT_PROJECT_NOTE = "Developer ID certificate, secure timestamp and notarization are set when you export, so they weren't checked here. Scan the exported .app (or its .zip / .pkg) too.";
 var REQUIRED_REASON_CATEGORIES = [
@@ -15411,16 +15497,16 @@ var APPLE_FIELDS = /* @__PURE__ */ new Set([
 function readAppleListing(root, searchDirs) {
   const out = [];
   for (const dir of searchDirs) {
-    const meta = join7(dir, "fastlane", "metadata");
+    const meta = join8(dir, "fastlane", "metadata");
     if (!exists(meta)) continue;
     for (const locale of safeList(meta)) {
-      const ldir = join7(meta, locale);
+      const ldir = join8(meta, locale);
       if (locale === "android" || locale === "review_information" || !isDir(ldir)) continue;
       for (const f of safeList(ldir)) {
         const field = f.replace(/\.txt$/, "");
         if (!f.endsWith(".txt") || !APPLE_FIELDS.has(field)) continue;
-        const text = readText(join7(ldir, f));
-        if (text !== void 0) out.push({ locale, field, text, file: rel(root, join7(ldir, f)) });
+        const text = readText(join8(ldir, f));
+        if (text !== void 0) out.push({ locale, field, text, file: rel(root, join8(ldir, f)) });
       }
     }
     if (out.length) break;
@@ -15429,9 +15515,9 @@ function readAppleListing(root, searchDirs) {
 }
 function readAppleReviewInfo(root, searchDirs) {
   for (const dir of searchDirs) {
-    const ri = join7(dir, "fastlane", "metadata", "review_information");
+    const ri = join8(dir, "fastlane", "metadata", "review_information");
     if (!exists(ri) || !isDir(ri)) continue;
-    const read = (f) => readText(join7(ri, f))?.trim() || void 0;
+    const read = (f) => readText(join8(ri, f))?.trim() || void 0;
     return { demoUser: read("demo_user.txt"), demoPassword: read("demo_password.txt") ? "set" : void 0, notes: read("notes.txt"), file: rel(root, ri) };
   }
   return void 0;
@@ -15457,9 +15543,15 @@ function parseIosProject(root, iosDir, framework, opts = {}) {
   const pbxPath = findPbxproj(iosDir);
   const pbx = pbxPath ? readText(pbxPath) : void 0;
   if (!pbx) notAudited.push("No .xcodeproj found: build settings (bundle id, generated Info.plist keys) were not read.");
+  const platform = opts.as ?? (pbx?.match(/SDKROOT = (\w+);/)?.[1] === "macosx" ? "macos" : "ios");
+  const mainTarget = pbx ? mainAppTarget(pbx, iosDir, platform, opts.distribution) : void 0;
+  const skip = pbx && mainTarget ? outOfScope(pbx, iosDir, platform) : () => false;
+  const inScope = (abs) => !skip(rel(iosDir, abs));
   const plists = walk(iosDir, { exts: ["Info.plist"] }).filter((p) => basename3(p) === "Info.plist");
   const appPlists = plists.filter((p) => !NON_APP_TARGET.test(rel(iosDir, p)));
-  const chosen = pickMainPlist(appPlists.length ? appPlists : plists);
+  const declared = mainTarget?.resolve(mainTarget.settings.INFOPLIST_FILE)?.replace(/^\$[({](?:SRCROOT|PROJECT_DIR)[)}]\/?/, "").replace(/^\.\//, "");
+  const declaredAbs = declared && !/\$[({]/.test(declared) ? join9(iosDir, declared) : void 0;
+  const chosen = declaredAbs && exists(declaredAbs) ? declaredAbs : mainTarget && !declared && mainTarget.settings.GENERATE_INFOPLIST_FILE ? void 0 : pickMainPlist(appPlists.length ? appPlists : plists);
   let infoPlist = {};
   const infoPlistKeyEvidence = {};
   if (chosen) {
@@ -15470,7 +15562,7 @@ function parseIosProject(root, iosDir, framework, opts = {}) {
       infoPlistKeyEvidence[key] = { file: rel(root, chosen), line };
     }
   }
-  const target = pbx ? mainTargetSettings(pbx, iosDir, chosen ? rel(iosDir, chosen) : void 0) : void 0;
+  const target = mainTarget ?? (pbx ? mainTargetSettings(pbx, iosDir, chosen ? rel(iosDir, chosen) : void 0) : void 0);
   if (target) {
     for (const [k, v] of Object.entries(target.settings)) {
       const key = k.match(/^INFOPLIST_KEY_(\w+)$/)?.[1];
@@ -15491,7 +15583,7 @@ function parseIosProject(root, iosDir, framework, opts = {}) {
   const version2 = pick(infoPlist.CFBundleShortVersionString, "MARKETING_VERSION");
   if (!bundleId) notAudited.push("Bundle identifier could not be resolved (it may come from an xcconfig file that isn't in the repo).");
   const syncedGroups = !!pbx?.includes("PBXFileSystemSynchronizedRootGroup");
-  const privacyManifests = walk(iosDir, { exts: [".xcprivacy"] }).filter((p) => !NON_APP_TARGET.test(rel(iosDir, p))).map((p) => {
+  const privacyManifests = walk(iosDir, { exts: [".xcprivacy"] }).filter((p) => !NON_APP_TARGET.test(rel(iosDir, p)) && inScope(p)).map((p) => {
     const raw = readText(p) ?? "";
     const data = parsePlist(Buffer.from(raw)) ?? {};
     const inBuild = !pbx ? void 0 : syncedGroups || pbx.includes(basename3(p));
@@ -15505,12 +15597,12 @@ function parseIosProject(root, iosDir, framework, opts = {}) {
   const linkedSdks = detectIosSdks(root, iosDir);
   for (const sdk of linkedSdks) {
     if (sdk.via !== "pod" || !sdk.filesAvailable || !sdk.hasPrivacyManifest) continue;
-    for (const p of walk(join8(iosDir, "Pods", sdk.name), { exts: [".xcprivacy"], skipDirs: /* @__PURE__ */ new Set() })) {
+    for (const p of walk(join9(iosDir, "Pods", sdk.name), { exts: [".xcprivacy"], skipDirs: /* @__PURE__ */ new Set() })) {
       const data = parsePlist(Buffer.from(readText(p) ?? "")) ?? {};
       privacyManifests.push({ path: rel(root, p), owner: sdk.name, data, inBuild: true });
     }
   }
-  const sources = walk(iosDir, { exts: SOURCE_EXTS });
+  const sources = walk(iosDir, { exts: SOURCE_EXTS }).filter(inScope);
   const usesProtectedResources = scanSources(root, sources, IOS_PROTECTED_RESOURCES.map((r) => ({ key: r.id, patterns: r.patterns })));
   const usesRequiredReasonApis = scanSources(root, sources, REQUIRED_REASON_CATEGORIES.map((c2) => ({ key: c2.key, patterns: c2.patterns })));
   for (const sdk of linkedSdks) {
@@ -15522,7 +15614,7 @@ function parseIosProject(root, iosDir, framework, opts = {}) {
     }
   }
   const code = collectAppCode(root, framework, { iosDir });
-  const texts = readSources(root, code.files);
+  const texts = readSources(root, code.files.filter((f) => !f.startsWith(iosDir) || inScope(f)));
   const crossTexts = texts.filter((t) => /\.(dart|[jt]sx?|mjs)$/.test(t.file));
   if (crossTexts.length) {
     for (const u of scanPatterns(crossTexts, Object.entries(IOS_RESOURCE_HINTS).map(([key, h]) => ({ key, patterns: h.crossPatterns })), "plugin")) {
@@ -15531,7 +15623,7 @@ function parseIosProject(root, iosDir, framework, opts = {}) {
       usesProtectedResources.push(u);
     }
   }
-  const projectDir = framework === "native" ? iosDir : dirname(iosDir);
+  const projectDir = framework === "native" ? iosDir : dirname2(iosDir);
   const allDeps = [...linkedSdks, ...framework === "native" ? [] : crossPlatformDeps(root, projectDir).filter((d) => !linkedSdks.some((l) => l.name === d.name))];
   const signals = scanSignals(texts, allDeps, { searched: code.searched, entitlements });
   if ((framework === "flutter" || framework === "react-native" || framework === "expo") && !crossTexts.length) {
@@ -15543,6 +15635,8 @@ function parseIosProject(root, iosDir, framework, opts = {}) {
   const mac = isMac && pbx && pbxPath ? macProjectFacts({ root, iosDir, pbx, pbxPath, bundleId, infoPlist, infoPlistPath: chosen ? rel(root, chosen) : void 0, linkedSdks, texts, distribution: opts.distribution }) : void 0;
   if (mac) entitlements = mac.entitlements;
   if (mac?.macos.distribution === "direct") notAudited.push(DIRECT_PROJECT_NOTE);
+  const hint = mac ? looksDirect(mac.macos) : void 0;
+  if (hint) notAudited.unshift(hint);
   if (mac?.macos.catalyst) notAudited.push("This is the Mac Catalyst build of an iPad app target; Mac App Store rules were run on its Mac settings (`[sdk=macosx*]` overrides).");
   return {
     platform: isMac ? "macos" : "ios",
@@ -15575,7 +15669,7 @@ function findPbxproj(dir) {
   const candidates = [];
   for (const name of safeList2(dir)) {
     if (name.endsWith(".xcodeproj") && name !== "Pods.xcodeproj") {
-      const p = join8(dir, name, "project.pbxproj");
+      const p = join9(dir, name, "project.pbxproj");
       if (exists(p)) candidates.push(p);
     }
   }
@@ -15610,8 +15704,8 @@ function detectIosSdks(root, iosDir) {
     seen.add(k);
     sdks.push(s);
   };
-  const podLock = join8(iosDir, "Podfile.lock");
-  const podsDir = join8(iosDir, "Pods");
+  const podLock = join9(iosDir, "Podfile.lock");
+  const podsDir = join9(iosDir, "Pods");
   const lockText = readText(podLock);
   if (lockText) {
     const podsSection = lockText.split(/\n(?=[A-Z ]+:\n)/)[0] ?? "";
@@ -15623,7 +15717,7 @@ function detectIosSdks(root, iosDir) {
       if (!rootNames.has(rootName)) rootNames.set(rootName, m[2]);
     }
     for (const [name, version2] of rootNames) {
-      const podDir = join8(podsDir, name);
+      const podDir = join9(podsDir, name);
       const filesAvailable = exists(podDir) && isDir2(podDir);
       add({
         id: findSignatureByPod(name)?.id ?? name,
@@ -15658,7 +15752,7 @@ function detectIosSdks(root, iosDir) {
     } catch {
     }
   }
-  const pkgJson = join8(dirname(iosDir), "package.json");
+  const pkgJson = join9(dirname2(iosDir), "package.json");
   const pkgText = iosDir !== root || exists(pkgJson) ? readText(pkgJson) : void 0;
   if (pkgText) {
     try {
@@ -15671,7 +15765,7 @@ function detectIosSdks(root, iosDir) {
     } catch {
     }
   }
-  const pubLock = join8(dirname(iosDir), "pubspec.lock");
+  const pubLock = join9(dirname2(iosDir), "pubspec.lock");
   const pubText = readText(pubLock);
   if (pubText) {
     const re = /^ {2}([a-z0-9_]+):\n(?:\s{4}.*\n)*?\s{4}version: "([^"]+)"/gm;
@@ -15685,15 +15779,15 @@ function detectIosSdks(root, iosDir) {
 }
 function findPackageResolved(iosDir) {
   const out = [];
-  const direct = join8(iosDir, "Package.resolved");
+  const direct = join9(iosDir, "Package.resolved");
   if (exists(direct)) out.push(direct);
   for (const name of safeList2(iosDir)) {
     if (name.endsWith(".xcworkspace")) {
-      const p = join8(iosDir, name, "xcshareddata", "swiftpm", "Package.resolved");
+      const p = join9(iosDir, name, "xcshareddata", "swiftpm", "Package.resolved");
       if (exists(p)) out.push(p);
     }
     if (name.endsWith(".xcodeproj")) {
-      const p = join8(iosDir, name, "project.xcworkspace", "xcshareddata", "swiftpm", "Package.resolved");
+      const p = join9(iosDir, name, "project.xcworkspace", "xcshareddata", "swiftpm", "Package.resolved");
       if (exists(p)) out.push(p);
     }
   }
@@ -15709,7 +15803,7 @@ function isDir2(p) {
 function frameworkEvidenceFor(root, framework) {
   if (framework === "flutter") return { file: "pubspec.yaml", detail: "Flutter project (pubspec.yaml)" };
   if (framework === "react-native") return { file: "package.json", detail: "react-native dependency" };
-  if (framework === "expo") return { file: exists(join8(root, "app.json")) ? "app.json" : "package.json", detail: "Expo project" };
+  if (framework === "expo") return { file: exists(join9(root, "app.json")) ? "app.json" : "package.json", detail: "Expo project" };
   return void 0;
 }
 function minLoadAlignment(b) {
@@ -15970,7 +16064,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   const notAudited = [];
   const moduleDir = moduleDirArg ?? findAppModules(androidDir)[0];
   if (!moduleDir) throw new Error(`No Android application module (com.android.application) found in ${androidDir}`);
-  const gradleFile = ["build.gradle.kts", "build.gradle"].map((f) => join9(moduleDir, f)).find(exists);
+  const gradleFile = ["build.gradle.kts", "build.gradle"].map((f) => join10(moduleDir, f)).find(exists);
   const segments = withAppliedScripts(gradleFile, moduleDir);
   const gradle = segments.map((x) => x.text).join("\n");
   const where = (index) => {
@@ -15981,8 +16075,8 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   };
   const catalog = readCatalog(androidDir);
   const props = readGradleProps(androidDir);
-  const rootGradle = ["build.gradle.kts", "build.gradle"].map((f) => readText(join9(androidDir, f))).find(Boolean) ?? "";
-  const manifestPath = join9(moduleDir, "src", "main", "AndroidManifest.xml");
+  const rootGradle = ["build.gradle.kts", "build.gradle"].map((f) => readText(join10(androidDir, f))).find(Boolean) ?? "";
+  const manifestPath = join10(moduleDir, "src", "main", "AndroidManifest.xml");
   const manifestText = readText(manifestPath);
   const manifest = manifestText ? manifestFromTree(parseManifestXml(manifestText)) : { permissions: [], features: [], services: [], metaData: {}, launcherCategories: [] };
   if (!manifestText) notAudited.push("No src/main/AndroidManifest.xml found in the app module.");
@@ -15991,7 +16085,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   const localModules = collectLocalModules(gradle, androidDir);
   const moduleSegments = [];
   for (const mod of localModules) {
-    const libManifestPath = join9(mod, "src", "main", "AndroidManifest.xml");
+    const libManifestPath = join10(mod, "src", "main", "AndroidManifest.xml");
     const libText = readText(libManifestPath);
     if (libText) {
       const lib = manifestFromTree(parseManifestXml(libText));
@@ -16004,7 +16098,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
       manifest.features.push(...lib.features);
       manifest.metaData = { ...lib.metaData, ...manifest.metaData };
     }
-    const g = ["build.gradle.kts", "build.gradle"].map((f) => join9(mod, f)).find(exists);
+    const g = ["build.gradle.kts", "build.gradle"].map((f) => join10(mod, f)).find(exists);
     if (g) moduleSegments.push({ file: g, text: readText(g) ?? "", offset: 0 });
   }
   notAudited.push(
@@ -16012,8 +16106,9 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   );
   const target = resolveSdkLevel(gradle, "targetSdk", catalog, props, rootGradle);
   const min = resolveSdkLevel(gradle, "minSdk", catalog, props, rootGradle);
-  let targetSdk = target.value ?? manifest.usesSdk?.targetSdk;
-  let targetSdkSource = target.value ? { ...where(target.index), detail: target.raw } : manifest.usesSdk?.targetSdk ? { file: rel(root, manifestPath), detail: "uses-sdk targetSdkVersion" } : void 0;
+  const flutterDefault = /^flutter\./.test(target.raw ?? "") ? flutterSdkLevel(androidDir, "targetSdk") : void 0;
+  let targetSdk = target.value ?? flutterDefault ?? manifest.usesSdk?.targetSdk;
+  let targetSdkSource = target.value || flutterDefault ? { ...where(target.index), detail: flutterDefault ? `${target.raw} (${flutterDefault} in the installed Flutter SDK)` : target.raw } : manifest.usesSdk?.targetSdk ? { file: rel(root, manifestPath), detail: "uses-sdk targetSdkVersion" } : void 0;
   if (targetSdk === void 0) {
     notAudited.push(
       target.raw ? `targetSdk is set indirectly (${target.raw}) and could not be resolved. Scan the built APK to check it.` : "targetSdk could not be found in the app module build file."
@@ -16035,22 +16130,22 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
   }));
   linkedSdks.push(...crossPlatformSdks(root, root));
   const billing = deps.find((d) => d.coord === "com.android.billingclient:billing" || d.coord === "com.android.billingclient:billing-ktx");
-  const sources = [moduleDir, ...localModules].flatMap((m) => walk(join9(m, "src"), { exts: [".kt", ".java"] }));
+  const sources = [moduleDir, ...localModules].flatMap((m) => walk(join10(m, "src"), { exts: [".kt", ".java"] }));
   const startForegroundClasses = [];
   for (const f of sources) {
     const t = readText(f);
     if (t && /\bstartForeground\s*\(/.test(t)) startForegroundClasses.push(basename4(f).replace(/\.(kt|java)$/, ""));
   }
-  const code = collectAppCode(root, framework, { androidSrcDirs: [moduleDir, ...localModules].map((m) => join9(m, "src")) });
+  const code = collectAppCode(root, framework, { androidSrcDirs: [moduleDir, ...localModules].map((m) => join10(m, "src")) });
   const texts = readSources(root, code.files);
   const crossDeps = framework === "native" ? [] : crossPlatformDeps(root, root);
   const allDeps = [...linkedSdks, ...crossDeps.filter((d) => !linkedSdks.some((l) => l.name === d.name))];
   const signals = scanSignals(texts, allDeps, { searched: code.searched });
   const permissionUsage = texts.length ? findPermissionUsage(manifest.permissions, texts, allDeps) : void 0;
   const nativeLibs = [];
-  const jni = join9(moduleDir, "src", "main", "jniLibs");
+  const jni = join10(moduleDir, "src", "main", "jniLibs");
   for (const so of exists(jni) ? walk(jni, { exts: [".so"], maxSize: 512 * 1024 * 1024 }) : []) {
-    const abi = basename4(dirname2(so));
+    const abi = basename4(dirname3(so));
     let minAlign;
     try {
       minAlign = minLoadAlignment(readFileSync6(so));
@@ -16075,6 +16170,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
       manifestPath: manifestText ? rel(root, manifestPath) : void 0,
       targetSdk,
       targetSdkSource,
+      targetSdkFromFlutter: targetSdk === void 0 && /^flutter\./.test(target.raw ?? "") ? true : void 0,
       minSdk: min.value ?? manifest.usesSdk?.minSdk,
       formFactor: formFactorOf(manifest),
       permissions: manifest.permissions,
@@ -16092,7 +16188,7 @@ function parseAndroidProject(root, androidDir, framework, moduleDirArg) {
 var APP_PLUGIN = /(com\.android\.application|plugins\.android\.application|android\.application)/;
 function isAppModule(dir) {
   for (const f of ["build.gradle.kts", "build.gradle"]) {
-    const t = readText(join9(dir, f));
+    const t = readText(join10(dir, f));
     if (!t) continue;
     for (const line of t.split("\n")) {
       if (APP_PLUGIN.test(line) && !/apply\s*\(?\s*false/.test(line) && !/^\s*\/\//.test(line)) return true;
@@ -16103,10 +16199,10 @@ function isAppModule(dir) {
 function findAppModules(androidDir) {
   if (isAppModule(androidDir)) return [androidDir];
   const dirs = /* @__PURE__ */ new Set();
-  const settings = ["settings.gradle.kts", "settings.gradle"].map((f) => readText(join9(androidDir, f))).find(Boolean) ?? "";
-  for (const m of settings.matchAll(/["']:([\w\-:.]+)["']/g)) dirs.add(join9(androidDir, ...m[1].split(":")));
+  const settings = ["settings.gradle.kts", "settings.gradle"].map((f) => readText(join10(androidDir, f))).find(Boolean) ?? "";
+  for (const m of settings.matchAll(/["']:([\w\-:.]+)["']/g)) dirs.add(join10(androidDir, ...m[1].split(":")));
   for (const name of safeList3(androidDir)) {
-    if (!name.startsWith(".") && name !== "build" && name !== "gradle") dirs.add(join9(androidDir, name));
+    if (!name.startsWith(".") && name !== "build" && name !== "gradle") dirs.add(join10(androidDir, name));
   }
   const apps = [...dirs].filter((d) => isDir3(d) && isAppModule(d));
   apps.sort((a, b) => basename4(a) === "app" ? -1 : basename4(b) === "app" ? 1 : a.localeCompare(b));
@@ -16118,10 +16214,10 @@ function collectLocalModules(appGradle, androidDir) {
   while (queue.length && found.size < 300) {
     const text = queue.shift();
     for (const m of text.matchAll(/project\s*\(\s*(?:path\s*[:=]\s*)?["']:([\w\-:.]+)["']\s*\)/g)) {
-      const dir = join9(androidDir, ...m[1].split(":"));
+      const dir = join10(androidDir, ...m[1].split(":"));
       if (found.has(dir) || !isDir3(dir)) continue;
       found.add(dir);
-      const g = ["build.gradle.kts", "build.gradle"].map((f) => readText(join9(dir, f))).find(Boolean);
+      const g = ["build.gradle.kts", "build.gradle"].map((f) => readText(join10(dir, f))).find(Boolean);
       if (g) queue.push(g);
     }
   }
@@ -16132,7 +16228,7 @@ function withAppliedScripts(gradleFile, moduleDir) {
   const segs = [{ file: gradleFile, text: main2, offset: 0 }];
   let offset = main2.length + 1;
   for (const m of main2.matchAll(/apply\s*\(?\s*from\s*[:=]\s*["']([^"']+\.gradle(?:\.kts)?)["']/g)) {
-    const file = join9(moduleDir, m[1]);
+    const file = join10(moduleDir, m[1]);
     const text = readText(file);
     if (!text) continue;
     segs.push({ file, text, offset });
@@ -16142,7 +16238,7 @@ function withAppliedScripts(gradleFile, moduleDir) {
 }
 function readCatalog(androidDir) {
   const out = { versions: {}, libraries: {} };
-  const text = readText(join9(androidDir, "gradle", "libs.versions.toml"));
+  const text = readText(join10(androidDir, "gradle", "libs.versions.toml"));
   if (!text) return out;
   let section = "";
   for (const rawLine of text.split("\n")) {
@@ -16180,12 +16276,23 @@ function readCatalog(androidDir) {
 var normAlias = (k) => k.replace(/[-_]/g, ".").toLowerCase();
 function readGradleProps(androidDir) {
   const out = {};
-  const text = readText(join9(androidDir, "gradle.properties")) ?? "";
+  const text = readText(join10(androidDir, "gradle.properties")) ?? "";
   for (const line of text.split("\n")) {
     const m = line.match(/^\s*([\w.]+)\s*=\s*(.+?)\s*$/);
     if (m) out[m[1]] = m[2];
   }
   return out;
+}
+function flutterSdkLevel(androidRoot, name) {
+  const local = readText(join10(androidRoot, "local.properties"));
+  const sdk = local?.match(/^\s*flutter\.sdk\s*=\s*(.+?)\s*$/m)?.[1]?.replace(/\\(.)/g, "$1");
+  if (!sdk) return void 0;
+  const dir = join10(sdk, "packages", "flutter_tools", "gradle", "src", "main");
+  for (const f of ["kotlin/FlutterExtension.kt", "groovy/FlutterExtension.groovy", "groovy/flutter.groovy"]) {
+    const v = readText(join10(dir, f))?.match(new RegExp(`\\b${name}Version\\b\\s*(?::\\s*Int\\s*)?=\\s*(\\d+)`))?.[1];
+    if (v) return +v;
+  }
+  return void 0;
 }
 function resolveSdkLevel(gradle, name, catalog, props, rootGradle) {
   const re = new RegExp(`\\b${name}(?:Version)?\\b\\s*(?:=|\\()?\\s*([^\\n]+)`, "g");
@@ -16238,24 +16345,24 @@ function gradleDependencies(gradle, catalog) {
 }
 function crossPlatformSdks(root, projectDir) {
   const out = [];
-  const pkgText = readText(join9(projectDir, "package.json"));
+  const pkgText = readText(join10(projectDir, "package.json"));
   if (pkgText) {
     try {
       const pkg = JSON.parse(pkgText);
       for (const [name, version2] of Object.entries(pkg.dependencies ?? {})) {
         const sig = findSignatureByNpm(name);
-        if (sig) out.push({ id: sig.id, name, via: "npm", version: version2, evidence: { file: rel(root, join9(projectDir, "package.json")), detail: `${name}@${version2}` }, filesAvailable: false });
+        if (sig) out.push({ id: sig.id, name, via: "npm", version: version2, evidence: { file: rel(root, join10(projectDir, "package.json")), detail: `${name}@${version2}` }, filesAvailable: false });
       }
     } catch {
     }
   }
-  const pub = readText(join9(projectDir, "pubspec.lock"));
+  const pub = readText(join10(projectDir, "pubspec.lock"));
   if (pub) {
     const re = /^ {2}([a-z0-9_]+):\n(?:\s{4}.*\n)*?\s{4}version: "([^"]+)"/gm;
     let m;
     while (m = re.exec(pub)) {
       const sig = findSignatureByPub(m[1]);
-      if (sig) out.push({ id: sig.id, name: m[1], via: "pub", version: m[2], evidence: { file: rel(root, join9(projectDir, "pubspec.lock")), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
+      if (sig) out.push({ id: sig.id, name: m[1], via: "pub", version: m[2], evidence: { file: rel(root, join10(projectDir, "pubspec.lock")), detail: `${m[1]} (${m[2]})` }, filesAvailable: false });
     }
   }
   return out;
@@ -16858,7 +16965,7 @@ var EXPO_PLUGINS = {
 };
 function readExpoConfig(root) {
   for (const name of [".okayed/expo-config.json", "app.json"]) {
-    const file = join10(root, name);
+    const file = join11(root, name);
     const text = readText(file);
     if (!text) continue;
     try {
@@ -16874,7 +16981,7 @@ function parseExpoProject(root, platforms) {
   const cfg = read?.config ?? {};
   const cfgFile = read?.file ?? "package.json";
   const where = (needle) => ({ file: cfgFile, line: read && read.text.includes(needle) ? lineOf(read.text, read.text.indexOf(needle)) : void 0 });
-  const hasDynamicConfig = ["app.config.js", "app.config.ts", "app.config.mjs", "app.config.cjs"].find((f) => exists(join10(root, f)));
+  const hasDynamicConfig = ["app.config.js", "app.config.ts", "app.config.mjs", "app.config.cjs"].find((f) => exists(join11(root, f)));
   const baseNotes = [
     "Expo managed project: native files are generated at prebuild. Results come from app.json, its config plugins, package.json and your JS/TS code; scan the built .ipa / .aab for the final word."
   ];
@@ -17007,7 +17114,7 @@ function parseInput(input, opts = {}) {
   if (!exists(path)) throw new Error(`Path not found: ${input}`);
   const st = statSync5(path);
   const lower = path.toLowerCase();
-  const distribution = opts.distribution ?? readDistributionConfig(st.isFile() ? dirname3(path) : path);
+  const distribution = opts.distribution ?? readDistributionConfig(st.isFile() ? dirname4(path) : path);
   if (st.isFile()) {
     if (lower.endsWith(".ipa")) return [parseIpa(path)];
     if (lower.endsWith(".apk")) return [parseApk(path)];
@@ -17016,8 +17123,8 @@ function parseInput(input, opts = {}) {
     if (lower.endsWith(".zip")) return [parseZip(path, distribution)];
     throw new Error(`Unsupported file type: ${input}. Pass a project folder, .ipa, .apk, .aab, a macOS .app (or .zip of one) or .pkg.`);
   }
-  if (/\.app\/?$/.test(lower) && exists(join11(path, "Contents", "Info.plist"))) {
-    const fs = new DirBundleFS(dirname3(path), path);
+  if (/\.app\/?$/.test(lower) && exists(join12(path, "Contents", "Info.plist"))) {
+    const fs = new DirBundleFS(dirname4(path), path);
     return [parseMacApp(fs, findAppBundles(fs)[0] ?? path.split("/").pop(), { root: path, inputKind: "mac-app", distribution })];
   }
   const framework = detectFramework(path);
@@ -17034,7 +17141,7 @@ function parseInput(input, opts = {}) {
     }
     if (!results.length && opts.platform === "macos") throw new Error(`The Xcode project in ${input} has no macOS app target.`);
   }
-  const macDir = framework !== "native" ? [join11(path, "macos"), join11(path, "macOS")].find(hasXcodeproj) : void 0;
+  const macDir = framework !== "native" ? [join12(path, "macos"), join12(path, "macOS")].find(hasXcodeproj) : void 0;
   if (wantMac && macDir && macDir !== iosDir) results.push(parseIosProject(path, macDir, framework, { as: "macos", distribution }));
   const androidDir = findAndroidDir(path);
   if (wantAndroid && androidDir) {
@@ -17053,9 +17160,9 @@ function parseInput(input, opts = {}) {
   return results;
 }
 function detectFramework(dir) {
-  const pubspec = readText(join11(dir, "pubspec.yaml"));
+  const pubspec = readText(join12(dir, "pubspec.yaml"));
   if (pubspec && /^\s+sdk:\s*flutter\b/m.test(pubspec)) return "flutter";
-  const pkgText = readText(join11(dir, "package.json"));
+  const pkgText = readText(join12(dir, "package.json"));
   let deps = {};
   if (pkgText) {
     try {
@@ -17067,25 +17174,25 @@ function detectFramework(dir) {
     }
   }
   if (deps.expo) return "expo";
-  const appJson = readText(join11(dir, "app.json"));
+  const appJson = readText(join12(dir, "app.json"));
   if (appJson && /^\s*\{\s*"expo"\s*:/.test(appJson) && (deps["react-native"] || readExpoConfig(dir))) return "expo";
   if (deps["react-native"]) return "react-native";
   if (pubspec) return "flutter";
   return "native";
 }
 function findIosDir(root) {
-  for (const dir of [root, join11(root, "ios"), join11(root, "iOS")]) {
+  for (const dir of [root, join12(root, "ios"), join12(root, "iOS")]) {
     if (hasXcodeproj(dir)) return dir;
   }
   for (const name of list(root)) {
-    const d = join11(root, name);
+    const d = join12(root, name);
     if (!name.startsWith(".") && name !== "node_modules" && name !== "Pods" && isDir4(d) && hasXcodeproj(d)) return d;
   }
   return void 0;
 }
 function findPbx(dir) {
   for (const n of list(dir)) if (n.endsWith(".xcodeproj") && n !== "Pods.xcodeproj") {
-    const t = readText(join11(dir, n, "project.pbxproj"));
+    const t = readText(join12(dir, n, "project.pbxproj"));
     if (t) return t;
   }
   return void 0;
@@ -17101,8 +17208,8 @@ function hasXcodeproj(dir) {
   return list(dir).some((n) => n.endsWith(".xcodeproj") && n !== "Pods.xcodeproj");
 }
 function findAndroidDir(root) {
-  for (const dir of [root, join11(root, "android")]) {
-    if ((exists(join11(dir, "settings.gradle")) || exists(join11(dir, "settings.gradle.kts")) || exists(join11(dir, "build.gradle")) || exists(join11(dir, "build.gradle.kts"))) && findAppModules(dir).length) {
+  for (const dir of [root, join12(root, "android")]) {
+    if ((exists(join12(dir, "settings.gradle")) || exists(join12(dir, "settings.gradle.kts")) || exists(join12(dir, "build.gradle")) || exists(join12(dir, "build.gradle.kts"))) && findAppModules(dir).length) {
       return dir;
     }
   }
@@ -17122,6 +17229,52 @@ function isDir4(p) {
     return false;
   }
 }
+function unreadable(facts) {
+  const out = [];
+  const project = facts.inputKind === "xcode-project" || facts.inputKind === "android-project";
+  if (facts.ios) {
+    if (facts.inputKind !== "expo-config" && !Object.keys(facts.ios.infoPlist).length) out.push("the app's Info.plist (purpose strings, background modes and export compliance weren't checked)");
+    if (!facts.bundleId && facts.inputKind !== "expo-config") out.push("the bundle identifier (the wrong target may have been scanned)");
+    else if (facts.bundleId && /\b(?:ui)?tests?$/i.test(facts.bundleId)) out.push(`the app target (found ${facts.bundleId}, which looks like a test target)`);
+  }
+  if (facts.android && facts.inputKind === "android-project") {
+    if (facts.android.targetSdk === void 0 && !facts.android.targetSdkFromFlutter) out.push("targetSdk (the Google Play target API rule couldn't run)");
+    if (!facts.android.manifestPath && !facts.android.manifest.packageName && !facts.android.permissions.length) out.push("AndroidManifest.xml (permissions and services weren't checked)");
+  }
+  if (project && facts.signals && !facts.signals.codeScanned) out.push("app source code (account, login, purchase and AI rules couldn't run)");
+  if (facts.macos?.builtBinary && facts.macos.code[0]?.signed === false) out.push("the app's entitlements (it isn't code-signed)");
+  return out;
+}
+var SCAN_001 = {
+  id: "SCAN-001",
+  platform: "all",
+  distribution: "any",
+  title: "Some checks couldn't run",
+  guideline: "Okayed scan coverage",
+  severity: "warning",
+  confidence: "certain",
+  fix: "Scan the folder that holds the .xcodeproj or Gradle settings, or scan the built app (.ipa, .apk, .aab, Mac .app/.pkg), which always contains the final values. If the project uses an unusual setup, please report it so Okayed can read it.",
+  sourceUrl: "https://github.com/useokayed/action#readme",
+  lastVerified: "2026-11-25",
+  check(facts) {
+    const list2 = unreadable(facts);
+    if (!list2.length) {
+      if (!facts.android?.targetSdkFromFlutter) return [];
+      return [{
+        severity: "info",
+        confidence: "certain",
+        message: "targetSdk is your Flutter SDK's default (flutter.targetSdkVersion), so the Google Play target API rule couldn't run here. Run `flutter pub get` first or scan the .aab to check it.",
+        evidence: facts.android.manifestPath ? [{ file: facts.android.manifestPath }] : []
+      }];
+    }
+    return [{
+      severity: "warning",
+      confidence: "certain",
+      message: `Okayed couldn't read ${list2.join("; ")}. Treat this result as incomplete: a clean score here doesn't mean the app was fully checked.`,
+      evidence: []
+    }];
+  }
+};
 var VERIFIED = "2026-11-22";
 var VERIFIED_P8 = "2026-11-23";
 var VERIFIED_P9 = "2026-11-23";
@@ -18894,6 +19047,7 @@ var AND_ACCT_001 = {
   }
 };
 var BUILTIN_RULES = [
+  SCAN_001,
   IOS_PERM_001,
   IOS_PERM_002,
   IOS_PERM_003,
@@ -19073,7 +19227,7 @@ function baselineKey(ruleId, file, message) {
 }
 var keyOf = (f) => baselineKey(f.ruleId, f.evidence.find((e) => e.file)?.file, f.message);
 function loadBaseline(root) {
-  const p = join12(root, BASELINE_FILE);
+  const p = join13(root, BASELINE_FILE);
   if (!existsSync2(p)) return void 0;
   try {
     const j = JSON.parse(readFileSync7(p, "utf8"));
@@ -19334,7 +19488,7 @@ async function main() {
   const key = `${inputPath}${platform ? `:${platform}` : ""}`;
   const marker = `<!-- okayed-report:${key} -->`;
   let markdown = toMarkdown(reports).replace("<!-- okayed-report -->", marker);
-  const sarifFile = join13(env("RUNNER_TEMP", workspace), `okayed-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
+  const sarifFile = join14(env("RUNNER_TEMP", workspace), `okayed-${key.replace(/[^\w.-]+/g, "_")}.sarif`);
   writeFileSync2(sarifFile, JSON.stringify(toSarif(reports), null, 2));
   const summaryFile = env("GITHUB_STEP_SUMMARY");
   if (summaryFile) appendFileSync(summaryFile, markdown.replace(marker, "") + "\n");

@@ -63,8 +63,11 @@ export function parseSpec(form: FormData, existingRuleIds: Set<string>): Parsed<
   };
 }
 
-/** "caught 7 of the last 9 real rejections", or null when nothing has been reported yet. */
+/** Below this many reports, a public percentage would say more about luck than about the rules. */
+export const MIN_PUBLIC_REJECTIONS = 20;
+
+/** "Caught 17 of the last 24 real rejections", or null until enough real results were reported to mean something. */
 export function accuracyLine(a: { caught: number; rejections: number } | null): string | null {
-  if (!a || a.rejections === 0) return null;
-  return `Caught ${a.caught} of the last ${a.rejections} real rejection${a.rejections === 1 ? "" : "s"}`;
+  if (!a || a.rejections < MIN_PUBLIC_REJECTIONS) return null;
+  return `Caught ${a.caught} of the last ${a.rejections} real rejections`;
 }

@@ -1,0 +1,4 @@
+#include "./ids.xcconfig"
+#include? "../../../LocalOverrides/DeveloperSettings.xcconfig"
+SDKROOT = iphoneos;
+INFOPLIST_FILE = iOS/Info.plist
