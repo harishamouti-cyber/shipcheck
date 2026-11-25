@@ -20,6 +20,10 @@ export { APPLE_DATA_TYPES, appleDataType, appleLabel, type AppleDataType } from 
 export { PLAY_DATA_TYPES, playDataType, playLabel, type PlayDataType } from "./declarations/play-types.js";
 export { APP_PRIVACY_FILE, DATA_SAFETY_FILE } from "./declarations/load.js";
 export { BUILTIN_RULES } from "./rules/index.js";
+export { privacyDraft, type PrivacyDraft, type PrivacyRow } from "./assist/privacy.js";
+export { reviewNotes, type NoteSection } from "./assist/notes.js";
+export { deadlines, type Deadline } from "./assist/deadlines.js";
+export { loadBaseline, applyBaseline, acceptFindings, BASELINE_FILE, MAX_BLOCKER_DAYS, type Baseline, type BaselineEntry } from "./baseline.js";
 export { planFixes, applyFixes, type FixAction, type FixPlan, type ManualStep } from "./fix/index.js";
 export { SDK_SIGNATURES } from "./sdk-signatures.js";
 export { APPLE_LISTED_SDKS } from "./knowledge/apple-sdk-list.js";

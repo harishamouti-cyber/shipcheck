@@ -1,12 +1,18 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { uploadReports, gitMeta } from "./upload.js";
 import {
   BUILTIN_RULES,
   applyFixes,
+  acceptFindings,
+  applyBaseline,
+  deadlines,
+  loadBaseline,
   planFixes,
+  privacyDraft,
+  reviewNotes,
   VERSION,
   parseInput,
   runRules,
@@ -25,6 +31,10 @@ Usage
   npx okayed [path] [options]
   npx okayed fix [path] [--write]   Fix what can be fixed safely; list the rest
   npx okayed init [path] [--force]  Add the GitHub Action workflow to this repo
+  npx okayed privacy [path] [--write]   Draft the App Privacy label / Play Data safety answers from the build
+  npx okayed notes [path] [--write]     Draft App Review notes (demo account, entitlements, AI, deletion…)
+  npx okayed deadlines [path]           Store requirement dates that affect this app
+  npx okayed baseline [path] --reason "why" [--rule ID]   Accept current findings; CI then fails only on new ones
 
   path            Project folder (Xcode, Android, Flutter, React Native, Expo), .ipa, .apk, .aab,
                   a macOS .app (or a .zip of one) or .pkg. Default: .
@@ -40,6 +50,7 @@ Options
       --outside-store Same as --distribution direct
       --fail-on   blocker | warning | never   Exit 1 when findings at this level exist (default: blocker)
       --disable   Comma-separated rule IDs to skip
+      --no-baseline  Ignore .okayed/baseline.json and show every finding
       --rules     List all built-in rules and exit
 
 Dashboard upload (opt-in; sends scan results only, never source code)
@@ -76,6 +87,9 @@ async function main(): Promise<number> {
         version: { type: "boolean", short: "v" },
         write: { type: "boolean" },
         force: { type: "boolean" },
+        reason: { type: "string" },
+        rule: { type: "string" },
+        "no-baseline": { type: "boolean" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -99,6 +113,9 @@ async function main(): Promise<number> {
   const distribution = o["outside-store"] ? "direct" : (o.distribution as MacDistribution | undefined);
   if (distribution && distribution !== "app-store" && distribution !== "direct") return fail(`Unknown --distribution ${distribution} (use app-store or direct)`);
 
+  const command = args.positionals[0];
+  if (command === "privacy" || command === "notes" || command === "deadlines" || command === "baseline")
+    return runAssist(command, args.positionals[1] ?? ".", { platform, distribution, write: !!o.write, reason: o.reason ? String(o.reason) : undefined, rule: o.rule ? String(o.rule) : undefined });
   if (args.positionals[0] === "init") return runInit(args.positionals[1] ?? ".", { force: !!o.force, distribution });
   if (args.positionals[0] === "fix") return runFix(args.positionals[1] ?? ".", { platform, distribution, write: !!o.write });
   const target = args.positionals[0] ?? ".";
@@ -114,7 +131,8 @@ async function main(): Promise<number> {
   let reports: ScanReport[];
   try {
     const disabled = o.disable ? String(o.disable).split(",").map((s) => s.trim()) : undefined;
-    reports = parseInput(target, { platform, distribution }).map((facts) => runRules(facts, { disabled }));
+    const baseline = o["no-baseline"] ? undefined : baselineFor(target);
+    reports = parseInput(target, { platform, distribution }).map((facts) => applyBaseline(runRules(facts, { disabled }), baseline));
   } catch (e) {
     return fail((e as Error).message);
   }
@@ -183,6 +201,55 @@ function runFix(target: string, opts: { platform?: Platform; distribution?: MacD
   }
   print(`\n${opts.write ? `Applied ${total} fix${total === 1 ? "" : "es"}.` : total ? `${total} fix${total === 1 ? "" : "es"} ready: run \`npx okayed fix ${target} --write\`.` : ""} ${blockersLeft ? `${blockersLeft} blocker${blockersLeft === 1 ? "" : "s"} still need${blockersLeft === 1 ? "s" : ""} you.` : ""}`.trim());
   return blockersLeft ? 1 : 0;
+}
+
+/** The folder whose .okayed/ files apply: the scanned project folder, or the current folder when a built file is scanned. */
+function okayedDir(target: string): string {
+  const abs = resolve(target);
+  return existsSync(abs) && statSync(abs).isDirectory() && !/\.app$/.test(abs) ? abs : process.cwd();
+}
+function baselineFor(target: string) {
+  return loadBaseline(okayedDir(target));
+}
+
+/** `okayed privacy | notes | deadlines | baseline`. */
+function runAssist(command: "privacy" | "notes" | "deadlines" | "baseline", target: string, opts: { platform?: Platform; distribution?: MacDistribution; write: boolean; reason?: string; rule?: string }): number {
+  if (command === "baseline" && !opts.reason?.trim()) return fail('okayed baseline needs --reason "why these are OK" (everyone on the team sees it).');
+  const dir = okayedDir(target);
+  try {
+    const all = parseInput(target, { platform: opts.platform, distribution: opts.distribution });
+    const many = all.length > 1;
+    for (const facts of all) {
+      const suffix = many ? `-${facts.platform}${facts.module ? `-${facts.module}` : ""}` : "";
+      const save = (name: string, text: string) => {
+        const file = join(dir, ".okayed", `${name}${suffix}.md`);
+        mkdirSync(join(dir, ".okayed"), { recursive: true });
+        writeFileSync(file, text);
+        print(`Wrote ${relative(process.cwd(), file)}`);
+      };
+      if (command === "privacy") {
+        const d = privacyDraft(facts);
+        if (!d) return fail("Nothing to draft: no iOS, macOS or Android app found.");
+        opts.write ? save(d.store === "app_store" ? "app-privacy-draft" : "data-safety-draft", d.markdown) : print(d.markdown);
+      } else if (command === "notes") {
+        const n = reviewNotes(facts);
+        opts.write ? save("review-notes", n.markdown) : print(n.markdown);
+      } else if (command === "deadlines") {
+        const list = deadlines(facts);
+        print(`\nStore deadlines · ${facts.platform}${facts.module ? ` (${facts.module})` : ""} · ${facts.bundleId ?? ""}`);
+        if (!list.length) print("  No dated store requirements apply to this app.");
+        for (const d of list) print(`  ${d.status === "overdue" ? "✖ OVERDUE " : d.status === "due" ? "▲ DUE SOON" : d.status === "upcoming" ? "● UPCOMING" : d.status === "check" ? "? CHECK   " : "✔ OK      "} ${d.date}  ${d.title}\n      ${d.detail}${d.url ? `\n      ${d.url}` : ""}`);
+      } else {
+        const report = runRules(facts);
+        const pick = opts.rule ? report.findings.filter((f) => f.ruleId === opts.rule) : report.findings;
+        const r = acceptFindings(dir, pick, opts.reason!.trim());
+        print(`Accepted ${r.added} finding${r.added === 1 ? "" : "s"} of ${pick.length} in .okayed/baseline.json. Blockers expire after 180 days. Commit the file and review changes to it like code.`);
+      }
+    }
+  } catch (e) {
+    return fail((e as Error).message);
+  }
+  return 0;
 }
 
 /** `okayed init`: write .github/workflows/okayed.yml for the apps found in this repo. */

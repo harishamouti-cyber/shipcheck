@@ -24,7 +24,8 @@ export type UploadPayload = {
 export function toUploadPayload(reports: ScanReport[], meta: UploadMeta): UploadPayload {
   const clean = Object.fromEntries(Object.entries(meta).filter(([, v]) => v !== undefined && v !== "")) as UploadMeta;
   return {
-    reports: reports.map((r) => ({ ...r, facts: { ...r.facts, root: basename(r.facts.root) } })),
+    // Accepted findings are summarised in notAudited; the full list stays local.
+    reports: reports.map(({ accepted: _accepted, ...r }) => ({ ...r, facts: { ...r.facts, root: basename(r.facts.root) } })),
     meta: clean,
   };
 }

@@ -35,6 +35,17 @@ Okayed makes the mechanical fixes itself:
 
 Anything that's a statement to Apple or Google stays with you, listed with the exact file, line and fix: purpose-string wording, export compliance, and the data you collect.
 
+## Beyond finding problems
+
+```bash
+npx okayed privacy ./MyApp       # drafts your App Privacy label / Play Data safety answers from the build, with the reason for each
+npx okayed notes ./MyApp         # drafts App Review notes: demo account, background modes, entitlements, AI, account deletion
+npx okayed deadlines ./MyApp     # Apple and Google requirement dates that affect this app
+npx okayed baseline ./MyApp --reason "fixing in 3.2"   # accept known findings; CI then fails only on new ones
+```
+
+Drafts are starting points: lines the build can't prove are marked TODO or "check". Accepted findings stay visible (blockers expire after 180 days).
+
 ## GitHub Action
 
 ```yaml

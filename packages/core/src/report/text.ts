@@ -32,6 +32,11 @@ export function toText(reports: ScanReport[]): string {
       }
       lines.push("");
     });
+    if (r.accepted?.length) {
+      lines.push(dim("  Accepted in .okayed/baseline.json (not scored):"));
+      for (const a of r.accepted) lines.push(dim(`    ✓ ${a.ruleId} ${a.rule.title}: ${a.acceptedReason}${a.acceptedUntil ? ` (until ${a.acceptedUntil})` : ""}`));
+      lines.push("");
+    }
     if (f.notAudited.length) {
       lines.push(dim("  Not audited:"));
       for (const n of f.notAudited) lines.push(dim(`    – ${n}`));

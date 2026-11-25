@@ -393,6 +393,8 @@ export type ScanReport = {
   findings: (Finding & { rule: Omit<Rule, "check"> })[];
   /** The build's data use, so the dashboard can compare it with a store declaration later. */
   dataUse?: DataUse;
+  /** Findings accepted in .okayed/baseline.json: shown, but not scored and not failing CI. */
+  accepted?: (ScanReport["findings"][number] & { acceptedReason: string; acceptedUntil?: string })[];
   summary: {
     blocker: number;
     warning: number;
