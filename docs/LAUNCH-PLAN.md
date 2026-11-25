@@ -41,9 +41,9 @@ Everything except the domain can run free. A domain costs about $10–15 a year 
 | 1 | Pick the name: **Okayed** ✓ | Done |
 | 2 | Rename the code, website and docs to it. | Done |
 | 3 | Buy the domain. | You |
-| 4 | Create the npm account and the GitHub organization (both free, both with 2-factor login). | You |
-| 5 | Get the CLI ready to publish (package details, README for npm). Put the GitHub Action in its own public repository, ready for the Marketplace. The scanner, CLI and Action are open source (MIT), as the strategy says; the dashboard stays private. | Me |
-| 6 | Publish to npm and the Marketplace (one command each once you're signed in; I can walk you through it). | You, with me |
+| 4 | Create the npm account and the GitHub organization (both free, both with 2-factor login). | Done (npm `hariskhan90`, org `useokayed`) |
+| 5 | Get the CLI ready to publish and put the Action in its own public repository. | Done |
+| 6 | Publish: npm `okayed@0.1.0` ✓, github.com/useokayed/action `v1` ✓, demo PR github.com/useokayed/okayed-demo/pull/1 ✓. Marketplace listing: accept the Marketplace Developer Agreement on the release page. | Marketplace click: you |
 | 7 | In-browser scanning is built. Deploy to Vercel. Connect Resend to Supabase. Set the live settings from `docs/PRE-LAUNCH.md`. | You make the (free) accounts; I set them up |
 | 8 | Clean the test data (`docs/PRE-LAUNCH.md` step 1). Do a full test in the browser on the live address. | Me |
 | 9 | Launch week (see below). | You post; I draft |

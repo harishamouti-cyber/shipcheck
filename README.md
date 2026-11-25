@@ -3,6 +3,8 @@
 **Catch App Store and Google Play rejections before you submit.**
 iOS, macOS and Android, all in one tool, running in your CI on every pull request.
 
+[npm: `okayed`](https://www.npmjs.com/package/okayed) · [GitHub Action: `useokayed/action`](https://github.com/useokayed/action) · [See it on a real pull request](https://github.com/useokayed/okayed-demo/pull/1)
+
 ```bash
 npx okayed ./MyApp            # Xcode (iOS or macOS), Android, Flutter, React Native or Expo project
 npx okayed build/MyApp.ipa    # or a built .ipa / .apk / .aab
